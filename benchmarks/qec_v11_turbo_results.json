@@ -1,0 +1,3776 @@
+{
+  "mission": "pinforge_mission_1_qec_v11_turbo",
+  "version": "1.1.0",
+  "generated_at_utc": "2026-12-22T12:01:09.143244+00:00",
+  "software": {
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "numpy": "2.3.5",
+    "has_numba": true,
+    "native_cpp": {
+      "available": true,
+      "compiler": "/usr/bin/clang++",
+      "compiler_version": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
+      "library_path": "cavity_core_32fe0ed634ced674.dylib",
+      "abi_version": 110,
+      "error": null
+    }
+  },
+  "latency_disclosure": "PyMatching decode_batch uses single-thread C++ sparse blossom. PinForge-Cavity C++17 reports both 1-thread apples-to-apples latency (measured on a deterministic prefix slice) and 8-thread dynamic work-stealing wall-clock batch latency. For Stim surface codes, total_e2e_us includes PyMatching CorrMWPM fallback executed strictly on non-converged shots; kernel_us reports pure C++17 Relay-BP time. For IBM BB qLDPC codes, zero PyMatching code runs: 100% native C++17 Relay-BP + bitpacked uint64_t GF(2) OSD-CS.",
+  "numba_cpp_exact_parity": {
+    "verified": true,
+    "checks": [
+      {
+        "distance": 3,
+        "p": 0.007,
+        "shots": 5000,
+        "prediction_diffs": 0,
+        "exact_bit_parity": true,
+        "numba_8t_us_per_shot": 5.8307749990490265,
+        "cpp17_mode0_8t_us_per_shot": 3.3367916010320187,
+        "cpp17_mode0_1t_us_per_shot": 16.98441699409159,
+        "speedup_vs_numba_8t": 1.7474195863013011,
+        "numba_conv_rate": 1.0,
+        "cpp17_conv_rate": 1.0
+      },
+      {
+        "distance": 5,
+        "p": 0.005,
+        "shots": 2000,
+        "prediction_diffs": 0,
+        "exact_bit_parity": true,
+        "numba_8t_us_per_shot": 323.52493749931455,
+        "cpp17_mode0_8t_us_per_shot": 186.49912500040955,
+        "cpp17_mode0_1t_us_per_shot": 925.0375410047127,
+        "speedup_vs_numba_8t": 1.7347263023277137,
+        "numba_conv_rate": 0.973,
+        "cpp17_conv_rate": 0.973
+      }
+    ]
+  },
+  "google_stim_v11_turbo": {
+    "benchmark_task": "surface_code:rotated_memory_x",
+    "test_seed": 20261223,
+    "distances": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "error_rates": [
+      0.002,
+      0.003,
+      0.005
+    ],
+    "turbo_config": {
+      "fast_leg0_iters": 8,
+      "n_legs": 3,
+      "leg_iters": 8,
+      "max_solutions": 2,
+      "scale": 0.88,
+      "damping": 0.2,
+      "gamma_low": -0.3,
+      "gamma_high": 0.75,
+      "energy_gate": 999.0,
+      "dirty_eps": 0.15,
+      "llr_clip": 30.0
+    },
+    "fast_l0_config": {
+      "fast_leg0_iters": 8,
+      "n_legs": 1,
+      "leg_iters": 8,
+      "max_solutions": 1,
+      "scale": 0.88,
+      "damping": 0.2,
+      "gamma_low": -0.3,
+      "gamma_high": 0.75,
+      "energy_gate": 999.0,
+      "dirty_eps": 0.1,
+      "llr_clip": 30.0
+    },
+    "summary": {
+      "total_shots": 510000,
+      "num_cells": 12,
+      "wins_vs_pymatching_mwpm": 11,
+      "wins_vs_pymatching_corr": 9,
+      "ties_or_wins_vs_pymatching_corr": 12,
+      "pooled_mwpm_ler": 0.006652941176470588,
+      "pooled_corr_ler": 0.005172549019607843,
+      "pooled_turbo_ler": 0.004762745098039215,
+      "pooled_vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 28.411435307987038,
+        "error_suppression_ratio": 1.3968711403869907,
+        "mcnemar": {
+          "n10_fixed": 1615,
+          "n01_broken": 651,
+          "net_saved": 964,
+          "discordant": 2266,
+          "p_value": 6.87454325524453e-94,
+          "odds_ratio": 2.4807987711213517,
+          "odds_ratio_inf": false
+        }
+      },
+      "pooled_vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 7.922668688400315,
+        "error_suppression_ratio": 1.0860436393577606,
+        "mcnemar": {
+          "n10_fixed": 483,
+          "n01_broken": 274,
+          "net_saved": 209,
+          "discordant": 757,
+          "p_value": 2.784955956402013e-14,
+          "odds_ratio": 1.7627737226277371,
+          "odds_ratio_inf": false
+        }
+      },
+      "turbo_speedup_range_vs_v10_numba": [
+        3.7263439103821256,
+        12.405769361189396
+      ],
+      "turbo_geomean_speedup_vs_v10_numba": 7.722234908997574,
+      "fast_l0_speedup_range_vs_v10_numba": [
+        4.866195946238658,
+        25.359534903636856
+      ],
+      "fast_l0_geomean_speedup_vs_v10_numba": 12.43376206979916,
+      "exact_m0_speedup_range_vs_v10_numba": [
+        1.5752935336242913,
+        5.159101583913313
+      ],
+      "suppression_lambda": {
+        "0.002": {
+          "lambda_d3_to_d5": {
+            "pymatching_mwpm": 3.4444444444444446,
+            "pymatching_corr": 3.688888888888889,
+            "pinforge_turbo_cpp": 3.55,
+            "pinforge_fast_l0_cpp": 3.51219512195122
+          },
+          "lambda_d5_to_d7": {
+            "pymatching_mwpm": 3.8571428571428577,
+            "pymatching_corr": 7.5,
+            "pinforge_turbo_cpp": 8.0,
+            "pinforge_fast_l0_cpp": 8.2
+          },
+          "lambda_d7_to_d9": {
+            "pymatching_mwpm": 5.6,
+            "pymatching_corr": 2.4,
+            "pinforge_turbo_cpp": 2.0,
+            "pinforge_fast_l0_cpp": 2.0
+          }
+        },
+        "0.003": {
+          "lambda_d3_to_d5": {
+            "pymatching_mwpm": 2.2245989304812834,
+            "pymatching_corr": 2.517241379310345,
+            "pinforge_turbo_cpp": 2.3759398496240602,
+            "pinforge_fast_l0_cpp": 2.3529411764705883
+          },
+          "lambda_d5_to_d7": {
+            "pymatching_mwpm": 2.2804878048780486,
+            "pymatching_corr": 2.685185185185185,
+            "pinforge_turbo_cpp": 2.8297872340425534,
+            "pinforge_fast_l0_cpp": 2.615384615384616
+          },
+          "lambda_d7_to_d9": {
+            "pymatching_mwpm": 2.7333333333333334,
+            "pymatching_corr": 5.3999999999999995,
+            "pinforge_turbo_cpp": 4.699999999999999,
+            "pinforge_fast_l0_cpp": 5.199999999999999
+          }
+        },
+        "0.005": {
+          "lambda_d3_to_d5": {
+            "pymatching_mwpm": 1.1410579345088163,
+            "pymatching_corr": 1.4649999999999999,
+            "pinforge_turbo_cpp": 1.4448398576512456,
+            "pinforge_fast_l0_cpp": 1.4090121317157713
+          },
+          "lambda_d5_to_d7": {
+            "pymatching_mwpm": 1.3978873239436618,
+            "pymatching_corr": 1.954397394136808,
+            "pinforge_turbo_cpp": 1.867109634551495,
+            "pinforge_fast_l0_cpp": 1.910596026490066
+          },
+          "lambda_d7_to_d9": {
+            "pymatching_mwpm": 1.3132947976878613,
+            "pymatching_corr": 1.8606060606060606,
+            "pinforge_turbo_cpp": 1.8242424242424242,
+            "pinforge_fast_l0_cpp": 1.8303030303030303
+          }
+        }
+      }
+    },
+    "cells": [
+      {
+        "distance": 3,
+        "rounds": 3,
+        "p": 0.002,
+        "shots": 50000,
+        "seed": 20563232,
+        "num_detectors": 24,
+        "num_hypergraph_errors": 221,
+        "degree_histogram": {
+          "1": 24,
+          "2": 84,
+          "3": 76,
+          "4": 37
+        },
+        "hyperedge_3plus_fraction": 0.5113122171945701,
+        "pymatching_mwpm": {
+          "errors": 186,
+          "shots": 50000,
+          "ler": 0.00372,
+          "wilson_95_ci": [
+            0.003223174408655518,
+            0.004293077300329844
+          ],
+          "latency_us_per_shot": 0.08968499998445623
+        },
+        "pymatching_corr": {
+          "errors": 166,
+          "shots": 50000,
+          "ler": 0.00332,
+          "wilson_95_ci": [
+            0.0028525258705422254,
+            0.003863787297062452
+          ],
+          "latency_us_per_shot": 0.25032250006916
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 142,
+          "shots": 50000,
+          "ler": 0.00284,
+          "wilson_95_ci": [
+            0.002410200710012739,
+            0.003346186207935117
+          ],
+          "latency_us_per_shot": 0.402695820084773,
+          "kernel_us_per_shot_8t": 0.39326000012806617,
+          "fallback_us_per_shot_8t": 0.009435819956706837,
+          "latency_us_per_shot_1t": 1.6720750005333684,
+          "kernel_us_per_shot_1t": 1.6560000003664754,
+          "fallback_us_per_shot_1t": 0.016075000166893005,
+          "single_thread_shots": 5000,
+          "bp_convergence_rate": 0.99692,
+          "fallback_fraction": 0.0030799999999999716,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 144,
+          "shots": 50000,
+          "ler": 0.00288,
+          "wilson_95_ci": [
+            0.00244694487449018,
+            0.0033894358975957452
+          ],
+          "latency_us_per_shot": 0.3318541598855518,
+          "kernel_us_per_shot_8t": 0.3104408399667591,
+          "fallback_us_per_shot_8t": 0.021413319918792695,
+          "latency_us_per_shot_1t": 1.441091600281652,
+          "kernel_us_per_shot_1t": 1.4210331995855086,
+          "bp_convergence_rate": 0.99056,
+          "fallback_fraction": 0.009440000000000004,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 22.58064516129032,
+            "error_suppression_ratio": 1.2916666666666667,
+            "mcnemar": {
+              "n10_fixed": 62,
+              "n01_broken": 20,
+              "net_saved": 42,
+              "discordant": 82,
+              "p_value": 3.714641593828418e-06,
+              "odds_ratio": 3.1,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 13.253012048192767,
+            "error_suppression_ratio": 1.1527777777777777,
+            "mcnemar": {
+              "n10_fixed": 32,
+              "n01_broken": 10,
+              "net_saved": 22,
+              "discordant": 42,
+              "p_value": 0.0009406740282429382,
+              "odds_ratio": 3.2,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 0.9137295019172598,
+          "us_per_shot_1t": 1.971458004845772
+        },
+        "v10_numba_8t_us_per_shot": 1.9987304199821665,
+        "speedup_turbo_8t_vs_v10_numba": 4.963375134019038,
+        "speedup_fast_l0_8t_vs_v10_numba": 6.022918081459274,
+        "speedup_exact_m0_8t_vs_v10_numba": 2.1874421432035103,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 23.655913978494624,
+          "error_suppression_ratio": 1.3098591549295775,
+          "mcnemar": {
+            "n10_fixed": 75,
+            "n01_broken": 31,
+            "net_saved": 44,
+            "discordant": 106,
+            "p_value": 2.2954512916817195e-05,
+            "odds_ratio": 2.4193548387096775,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 14.457831325301203,
+          "error_suppression_ratio": 1.1690140845070423,
+          "mcnemar": {
+            "n10_fixed": 53,
+            "n01_broken": 29,
+            "net_saved": 24,
+            "discordant": 82,
+            "p_value": 0.010637487878147722,
+            "odds_ratio": 1.8275862068965518,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 3,
+        "rounds": 3,
+        "p": 0.003,
+        "shots": 50000,
+        "seed": 20564232,
+        "num_detectors": 24,
+        "num_hypergraph_errors": 221,
+        "degree_histogram": {
+          "1": 24,
+          "2": 84,
+          "3": 76,
+          "4": 37
+        },
+        "hyperedge_3plus_fraction": 0.5113122171945701,
+        "pymatching_mwpm": {
+          "errors": 416,
+          "shots": 50000,
+          "ler": 0.00832,
+          "wilson_95_ci": [
+            0.007560728862118766,
+            0.009154816072744461
+          ],
+          "latency_us_per_shot": 0.12826168007450178
+        },
+        "pymatching_corr": {
+          "errors": 365,
+          "shots": 50000,
+          "ler": 0.0073,
+          "wilson_95_ci": [
+            0.006590757342996158,
+            0.008084944311346324
+          ],
+          "latency_us_per_shot": 0.3582308199838735
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 316,
+          "shots": 50000,
+          "ler": 0.00632,
+          "wilson_95_ci": [
+            0.005662301950531846,
+            0.007053550277427961
+          ],
+          "latency_us_per_shot": 0.7270499999867752,
+          "kernel_us_per_shot_8t": 0.7085083398851566,
+          "fallback_us_per_shot_8t": 0.018541660101618618,
+          "latency_us_per_shot_1t": 3.2674416012014262,
+          "kernel_us_per_shot_1t": 3.23717499995837,
+          "fallback_us_per_shot_1t": 0.030266601243056357,
+          "single_thread_shots": 5000,
+          "bp_convergence_rate": 0.99388,
+          "fallback_fraction": 0.006120000000000014,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 320,
+          "shots": 50000,
+          "ler": 0.0064,
+          "wilson_95_ci": [
+            0.005737948399265999,
+            0.0071378915369699454
+          ],
+          "latency_us_per_shot": 0.5567466600041371,
+          "kernel_us_per_shot_8t": 0.5157191600301303,
+          "fallback_us_per_shot_8t": 0.04102749997400679,
+          "latency_us_per_shot_1t": 2.6502833992708474,
+          "kernel_us_per_shot_1t": 2.5954166005249135,
+          "bp_convergence_rate": 0.98202,
+          "fallback_fraction": 0.017979999999999996,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 23.076923076923066,
+            "error_suppression_ratio": 1.2999999999999998,
+            "mcnemar": {
+              "n10_fixed": 133,
+              "n01_broken": 37,
+              "net_saved": 96,
+              "discordant": 170,
+              "p_value": 6.513945743392775e-14,
+              "odds_ratio": 3.5945945945945947,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 12.328767123287667,
+            "error_suppression_ratio": 1.140625,
+            "mcnemar": {
+              "n10_fixed": 53,
+              "n01_broken": 8,
+              "net_saved": 45,
+              "discordant": 61,
+              "p_value": 2.98644165040024e-09,
+              "odds_ratio": 6.625,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 0.8563955016143154,
+          "us_per_shot_1t": 3.5764169952017255
+        },
+        "v10_numba_8t_us_per_shot": 2.7092383399940445,
+        "speedup_turbo_8t_vs_v10_numba": 3.7263439103821256,
+        "speedup_fast_l0_8t_vs_v10_numba": 4.866195946238658,
+        "speedup_exact_m0_8t_vs_v10_numba": 3.1635363974788504,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 24.03846153846153,
+          "error_suppression_ratio": 1.3164556962025316,
+          "mcnemar": {
+            "n10_fixed": 160,
+            "n01_broken": 60,
+            "net_saved": 100,
+            "discordant": 220,
+            "p_value": 1.0931047877641803e-11,
+            "odds_ratio": 2.6666666666666665,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 13.424657534246576,
+          "error_suppression_ratio": 1.1550632911392404,
+          "mcnemar": {
+            "n10_fixed": 95,
+            "n01_broken": 46,
+            "net_saved": 49,
+            "discordant": 141,
+            "p_value": 4.49180334642226e-05,
+            "odds_ratio": 2.0652173913043477,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 3,
+        "rounds": 3,
+        "p": 0.005,
+        "shots": 50000,
+        "seed": 20566232,
+        "num_detectors": 24,
+        "num_hypergraph_errors": 221,
+        "degree_histogram": {
+          "1": 24,
+          "2": 84,
+          "3": 76,
+          "4": 37
+        },
+        "hyperedge_3plus_fraction": 0.5113122171945701,
+        "pymatching_mwpm": {
+          "errors": 906,
+          "shots": 50000,
+          "ler": 0.01812,
+          "wilson_95_ci": [
+            0.01698732542793922,
+            0.019326713770750768
+          ],
+          "latency_us_per_shot": 0.2139866800280288
+        },
+        "pymatching_corr": {
+          "errors": 879,
+          "shots": 50000,
+          "ler": 0.01758,
+          "wilson_95_ci": [
+            0.01646459244708752,
+            0.01876952972073854
+          ],
+          "latency_us_per_shot": 0.6167500000447035
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 812,
+          "shots": 50000,
+          "ler": 0.01624,
+          "wilson_95_ci": [
+            0.015168683106615967,
+            0.0173856449475848
+          ],
+          "latency_us_per_shot": 1.3385399999970105,
+          "kernel_us_per_shot_8t": 1.2939733399252873,
+          "fallback_us_per_shot_8t": 0.04456666007172316,
+          "latency_us_per_shot_1t": 5.940200001350604,
+          "kernel_us_per_shot_1t": 5.880416800209787,
+          "fallback_us_per_shot_1t": 0.059783201140817255,
+          "single_thread_shots": 5000,
+          "bp_convergence_rate": 0.9866,
+          "fallback_fraction": 0.013399999999999967,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 813,
+          "shots": 50000,
+          "ler": 0.01626,
+          "wilson_95_ci": [
+            0.015188011298401598,
+            0.017406313682868206
+          ],
+          "latency_us_per_shot": 0.9084024999174289,
+          "kernel_us_per_shot_8t": 0.8068733199615963,
+          "fallback_us_per_shot_8t": 0.10152917995583266,
+          "latency_us_per_shot_1t": 4.811350000090897,
+          "kernel_us_per_shot_1t": 4.679533399757929,
+          "bp_convergence_rate": 0.9572,
+          "fallback_fraction": 0.04279999999999995,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 10.264900662251659,
+            "error_suppression_ratio": 1.1143911439114391,
+            "mcnemar": {
+              "n10_fixed": 211,
+              "n01_broken": 118,
+              "net_saved": 93,
+              "discordant": 329,
+              "p_value": 3.3109920396895494e-07,
+              "odds_ratio": 1.7881355932203389,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 7.508532423208182,
+            "error_suppression_ratio": 1.0811808118081179,
+            "mcnemar": {
+              "n10_fixed": 96,
+              "n01_broken": 30,
+              "net_saved": 66,
+              "discordant": 126,
+              "p_value": 3.04462741798544e-09,
+              "odds_ratio": 3.2,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 2.2011670007486828,
+          "us_per_shot_1t": 11.239833002036903
+        },
+        "v10_numba_8t_us_per_shot": 11.356044160020247,
+        "speedup_turbo_8t_vs_v10_numba": 8.48390347695669,
+        "speedup_fast_l0_8t_vs_v10_numba": 12.501115046526706,
+        "speedup_exact_m0_8t_vs_v10_numba": 5.159101583913313,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 10.375275938189843,
+          "error_suppression_ratio": 1.1157635467980296,
+          "mcnemar": {
+            "n10_fixed": 265,
+            "n01_broken": 171,
+            "net_saved": 94,
+            "discordant": 436,
+            "p_value": 7.814733121442448e-06,
+            "odds_ratio": 1.5497076023391814,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 7.62229806598406,
+          "error_suppression_ratio": 1.0825123152709357,
+          "mcnemar": {
+            "n10_fixed": 189,
+            "n01_broken": 122,
+            "net_saved": 67,
+            "discordant": 311,
+            "p_value": 0.00017280505599329734,
+            "odds_ratio": 1.5491803278688525,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 5,
+        "rounds": 5,
+        "p": 0.002,
+        "shots": 50000,
+        "seed": 20763238,
+        "num_detectors": 120,
+        "num_hypergraph_errors": 1679,
+        "degree_histogram": {
+          "1": 72,
+          "2": 506,
+          "3": 480,
+          "4": 621
+        },
+        "hyperedge_3plus_fraction": 0.6557474687313878,
+        "pymatching_mwpm": {
+          "errors": 54,
+          "shots": 50000,
+          "ler": 0.00108,
+          "wilson_95_ci": [
+            0.0008279003356487172,
+            0.0014087570002241302
+          ],
+          "latency_us_per_shot": 0.6271824998839293
+        },
+        "pymatching_corr": {
+          "errors": 45,
+          "shots": 50000,
+          "ler": 0.0009,
+          "wilson_95_ci": [
+            0.0006727321294463088,
+            0.0012039528628052306
+          ],
+          "latency_us_per_shot": 1.8064783400041051
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 40,
+          "shots": 50000,
+          "ler": 0.0008,
+          "wilson_95_ci": [
+            0.0005875909540806027,
+            0.0010891094028257658
+          ],
+          "latency_us_per_shot": 10.897329160070512,
+          "kernel_us_per_shot_8t": 10.756122500024503,
+          "fallback_us_per_shot_8t": 0.14120666004600935,
+          "latency_us_per_shot_1t": 49.31999999971595,
+          "kernel_us_per_shot_1t": 49.14629999984754,
+          "fallback_us_per_shot_1t": 0.17369999986840412,
+          "single_thread_shots": 5000,
+          "bp_convergence_rate": 0.977,
+          "fallback_fraction": 0.02300000000000002,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 41,
+          "shots": 50000,
+          "ler": 0.00082,
+          "wilson_95_ci": [
+            0.0006045494158823678,
+            0.0011121478680930347
+          ],
+          "latency_us_per_shot": 6.3744549998955335,
+          "kernel_us_per_shot_8t": 6.111107499891659,
+          "fallback_us_per_shot_8t": 0.2633475000038743,
+          "latency_us_per_shot_1t": 33.02886659948854,
+          "kernel_us_per_shot_1t": 32.743608199234586,
+          "bp_convergence_rate": 0.95124,
+          "fallback_fraction": 0.048760000000000026,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 24.074074074074076,
+            "error_suppression_ratio": 1.3170731707317074,
+            "mcnemar": {
+              "n10_fixed": 32,
+              "n01_broken": 19,
+              "net_saved": 13,
+              "discordant": 51,
+              "p_value": 0.09191454981585423,
+              "odds_ratio": 1.6842105263157894,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 8.888888888888888,
+            "error_suppression_ratio": 1.0975609756097562,
+            "mcnemar": {
+              "n10_fixed": 5,
+              "n01_broken": 1,
+              "net_saved": 4,
+              "discordant": 6,
+              "p_value": 0.21875,
+              "odds_ratio": 5.0,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 32.32908350037178,
+          "us_per_shot_1t": 191.82420799916144
+        },
+        "v10_numba_8t_us_per_shot": 71.52131958002428,
+        "speedup_turbo_8t_vs_v10_numba": 6.563197140276296,
+        "speedup_fast_l0_8t_vs_v10_numba": 11.219989721661914,
+        "speedup_exact_m0_8t_vs_v10_numba": 2.212290353953331,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 25.925925925925924,
+          "error_suppression_ratio": 1.3499999999999999,
+          "mcnemar": {
+            "n10_fixed": 33,
+            "n01_broken": 19,
+            "net_saved": 14,
+            "discordant": 52,
+            "p_value": 0.07039422106706228,
+            "odds_ratio": 1.736842105263158,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 11.111111111111105,
+          "error_suppression_ratio": 1.125,
+          "mcnemar": {
+            "n10_fixed": 11,
+            "n01_broken": 6,
+            "net_saved": 5,
+            "discordant": 17,
+            "p_value": 0.332305908203125,
+            "odds_ratio": 1.8333333333333333,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 5,
+        "rounds": 5,
+        "p": 0.003,
+        "shots": 50000,
+        "seed": 20764238,
+        "num_detectors": 120,
+        "num_hypergraph_errors": 1679,
+        "degree_histogram": {
+          "1": 72,
+          "2": 506,
+          "3": 480,
+          "4": 621
+        },
+        "hyperedge_3plus_fraction": 0.6557474687313878,
+        "pymatching_mwpm": {
+          "errors": 187,
+          "shots": 50000,
+          "ler": 0.00374,
+          "wilson_95_ci": [
+            0.003241749509056912,
+            0.004314499126997483
+          ],
+          "latency_us_per_shot": 0.9951816599641461
+        },
+        "pymatching_corr": {
+          "errors": 145,
+          "shots": 50000,
+          "ler": 0.0029,
+          "wilson_95_ci": [
+            0.0024653254448642435,
+            0.0034110522542907147
+          ],
+          "latency_us_per_shot": 2.7773933399294037
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 133,
+          "shots": 50000,
+          "ler": 0.00266,
+          "wilson_95_ci": [
+            0.0022451442283518788,
+            0.0031512703459746698
+          ],
+          "latency_us_per_shot": 18.303893319971394,
+          "kernel_us_per_shot_8t": 17.94002331997035,
+          "fallback_us_per_shot_8t": 0.3638700000010431,
+          "latency_us_per_shot_1t": 90.95441660028882,
+          "kernel_us_per_shot_1t": 90.52677500003483,
+          "fallback_us_per_shot_1t": 0.4276416002539918,
+          "single_thread_shots": 5000,
+          "bp_convergence_rate": 0.95226,
+          "fallback_fraction": 0.047740000000000005,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 136,
+          "shots": 50000,
+          "ler": 0.00272,
+          "wilson_95_ci": [
+            0.0023001083851244453,
+            0.003216296970409206
+          ],
+          "latency_us_per_shot": 13.09283584007062,
+          "kernel_us_per_shot_8t": 12.467794999975013,
+          "fallback_us_per_shot_8t": 0.6250408400956076,
+          "latency_us_per_shot_1t": 58.14965000026859,
+          "kernel_us_per_shot_1t": 57.505066599696875,
+          "bp_convergence_rate": 0.90472,
+          "fallback_fraction": 0.09528000000000003,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 27.272727272727266,
+            "error_suppression_ratio": 1.3749999999999998,
+            "mcnemar": {
+              "n10_fixed": 91,
+              "n01_broken": 40,
+              "net_saved": 51,
+              "discordant": 131,
+              "p_value": 9.795729150815342e-06,
+              "odds_ratio": 2.275,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 6.206896551724125,
+            "error_suppression_ratio": 1.066176470588235,
+            "mcnemar": {
+              "n10_fixed": 13,
+              "n01_broken": 4,
+              "net_saved": 9,
+              "discordant": 17,
+              "p_value": 0.049041748046875,
+              "odds_ratio": 3.25,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 67.04835450000246,
+          "us_per_shot_1t": 299.5928750024177
+        },
+        "v10_numba_8t_us_per_shot": 144.0573745799702,
+        "speedup_turbo_8t_vs_v10_numba": 7.870313274978995,
+        "speedup_fast_l0_8t_vs_v10_numba": 11.002763369191772,
+        "speedup_exact_m0_8t_vs_v10_numba": 2.1485594337735003,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 28.877005347593578,
+          "error_suppression_ratio": 1.4060150375939848,
+          "mcnemar": {
+            "n10_fixed": 97,
+            "n01_broken": 43,
+            "net_saved": 54,
+            "discordant": 140,
+            "p_value": 5.81546479866852e-06,
+            "odds_ratio": 2.255813953488372,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 8.27586206896551,
+          "error_suppression_ratio": 1.0902255639097744,
+          "mcnemar": {
+            "n10_fixed": 24,
+            "n01_broken": 12,
+            "net_saved": 12,
+            "discordant": 36,
+            "p_value": 0.06524533522315325,
+            "odds_ratio": 2.0,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 5,
+        "rounds": 5,
+        "p": 0.005,
+        "shots": 50000,
+        "seed": 20766238,
+        "num_detectors": 120,
+        "num_hypergraph_errors": 1679,
+        "degree_histogram": {
+          "1": 72,
+          "2": 506,
+          "3": 480,
+          "4": 621
+        },
+        "hyperedge_3plus_fraction": 0.6557474687313878,
+        "pymatching_mwpm": {
+          "errors": 794,
+          "shots": 50000,
+          "ler": 0.01588,
+          "wilson_95_ci": [
+            0.014820850517746864,
+            0.01701353284921129
+          ],
+          "latency_us_per_shot": 1.8745816800219472
+        },
+        "pymatching_corr": {
+          "errors": 600,
+          "shots": 50000,
+          "ler": 0.012,
+          "wilson_95_ci": [
+            0.011082386506714198,
+            0.012992593008851323
+          ],
+          "latency_us_per_shot": 5.009412499930477
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 562,
+          "shots": 50000,
+          "ler": 0.01124,
+          "wilson_95_ci": [
+            0.010352779093173517,
+            0.012202317193768703
+          ],
+          "latency_us_per_shot": 42.6119658400421,
+          "kernel_us_per_shot_8t": 41.37019750007312,
+          "fallback_us_per_shot_8t": 1.241768339968985,
+          "latency_us_per_shot_1t": 211.15405000018654,
+          "kernel_us_per_shot_1t": 209.86835000076098,
+          "fallback_us_per_shot_1t": 1.2856999994255602,
+          "single_thread_shots": 5000,
+          "bp_convergence_rate": 0.87384,
+          "fallback_fraction": 0.12616000000000005,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 577,
+          "shots": 50000,
+          "ler": 0.01154,
+          "wilson_95_ci": [
+            0.010640659023795082,
+            0.012514391169182652
+          ],
+          "latency_us_per_shot": 26.078284160030307,
+          "kernel_us_per_shot_8t": 24.1206366600818,
+          "fallback_us_per_shot_8t": 1.9576474999485072,
+          "latency_us_per_shot_1t": 144.3009249996976,
+          "kernel_us_per_shot_1t": 142.3506916005863,
+          "bp_convergence_rate": 0.77682,
+          "fallback_fraction": 0.22318000000000005,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 27.32997481108312,
+            "error_suppression_ratio": 1.3760831889081455,
+            "mcnemar": {
+              "n10_fixed": 379,
+              "n01_broken": 162,
+              "net_saved": 217,
+              "discordant": 541,
+              "p_value": 4.680461196125374e-21,
+              "odds_ratio": 2.3395061728395063,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 3.8333333333333357,
+            "error_suppression_ratio": 1.0398613518197575,
+            "mcnemar": {
+              "n10_fixed": 33,
+              "n01_broken": 10,
+              "net_saved": 23,
+              "discordant": 43,
+              "p_value": 0.0006061066312668117,
+              "odds_ratio": 3.3,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 187.10179200206767,
+          "us_per_shot_1t": 926.6371670018998
+        },
+        "v10_numba_8t_us_per_shot": 318.22088291999535,
+        "speedup_turbo_8t_vs_v10_numba": 7.467876138701066,
+        "speedup_fast_l0_8t_vs_v10_numba": 12.202523792103104,
+        "speedup_exact_m0_8t_vs_v10_numba": 1.7007901395005274,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 29.21914357682619,
+          "error_suppression_ratio": 1.4128113879003557,
+          "mcnemar": {
+            "n10_fixed": 403,
+            "n01_broken": 171,
+            "net_saved": 232,
+            "discordant": 574,
+            "p_value": 1.390210398912889e-22,
+            "odds_ratio": 2.3567251461988303,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 6.333333333333336,
+          "error_suppression_ratio": 1.0676156583629894,
+          "mcnemar": {
+            "n10_fixed": 89,
+            "n01_broken": 51,
+            "net_saved": 38,
+            "discordant": 140,
+            "p_value": 0.0016675138859024267,
+            "odds_ratio": 1.7450980392156863,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 7,
+        "rounds": 7,
+        "p": 0.002,
+        "shots": 50000,
+        "seed": 20963244,
+        "num_detectors": 336,
+        "num_hypergraph_errors": 5473,
+        "degree_histogram": {
+          "1": 144,
+          "2": 1536,
+          "3": 1228,
+          "4": 2565
+        },
+        "hyperedge_3plus_fraction": 0.6930385528960351,
+        "pymatching_mwpm": {
+          "errors": 14,
+          "shots": 50000,
+          "ler": 0.00028,
+          "wilson_95_ci": [
+            0.0001668041917435913,
+            0.00046997606136788797
+          ],
+          "latency_us_per_shot": 2.050931679987116
+        },
+        "pymatching_corr": {
+          "errors": 6,
+          "shots": 50000,
+          "ler": 0.00012,
+          "wilson_95_ci": [
+            5.499819993250663e-05,
+            0.00026180663662669906
+          ],
+          "latency_us_per_shot": 5.560058319970267
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 5,
+          "shots": 50000,
+          "ler": 0.0001,
+          "wilson_95_ci": [
+            4.2714755136032695e-05,
+            0.0002340931543541388
+          ],
+          "latency_us_per_shot": 66.70478583997465,
+          "kernel_us_per_shot_8t": 65.92963000002783,
+          "fallback_us_per_shot_8t": 0.7751558399468195,
+          "latency_us_per_shot_1t": 346.02985399760655,
+          "kernel_us_per_shot_1t": 344.9364375010191,
+          "fallback_us_per_shot_1t": 1.0934164965874515,
+          "single_thread_shots": 2000,
+          "bp_convergence_rate": 0.93246,
+          "fallback_fraction": 0.06754000000000004,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 5,
+          "shots": 50000,
+          "ler": 0.0001,
+          "wilson_95_ci": [
+            4.2714755136032695e-05,
+            0.0002340931543541388
+          ],
+          "latency_us_per_shot": 34.67845166000188,
+          "kernel_us_per_shot_8t": 33.41000332002295,
+          "fallback_us_per_shot_8t": 1.2684483399789315,
+          "latency_us_per_shot_1t": 176.46404200058896,
+          "kernel_us_per_shot_1t": 175.01658350010985,
+          "bp_convergence_rate": 0.87872,
+          "fallback_fraction": 0.12128000000000005,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 64.28571428571429,
+            "error_suppression_ratio": 2.8,
+            "mcnemar": {
+              "n10_fixed": 10,
+              "n01_broken": 1,
+              "net_saved": 9,
+              "discordant": 11,
+              "p_value": 0.01171875,
+              "odds_ratio": 10.0,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 16.666666666666664,
+            "error_suppression_ratio": 1.2,
+            "mcnemar": {
+              "n10_fixed": 1,
+              "n01_broken": 0,
+              "net_saved": 1,
+              "discordant": 1,
+              "p_value": 1.0,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 359.38058300234843,
+          "us_per_shot_1t": 1860.4512499950943
+        },
+        "v10_numba_8t_us_per_shot": 760.3504283300208,
+        "speedup_turbo_8t_vs_v10_numba": 11.398738767471768,
+        "speedup_fast_l0_8t_vs_v10_numba": 21.92573174214144,
+        "speedup_exact_m0_8t_vs_v10_numba": 2.1157248451707593,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 64.28571428571429,
+          "error_suppression_ratio": 2.8,
+          "mcnemar": {
+            "n10_fixed": 10,
+            "n01_broken": 1,
+            "net_saved": 9,
+            "discordant": 11,
+            "p_value": 0.01171875,
+            "odds_ratio": 10.0,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 16.666666666666664,
+          "error_suppression_ratio": 1.2,
+          "mcnemar": {
+            "n10_fixed": 1,
+            "n01_broken": 0,
+            "net_saved": 1,
+            "discordant": 1,
+            "p_value": 1.0,
+            "odds_ratio": null,
+            "odds_ratio_inf": true
+          }
+        }
+      },
+      {
+        "distance": 7,
+        "rounds": 7,
+        "p": 0.003,
+        "shots": 50000,
+        "seed": 20964244,
+        "num_detectors": 336,
+        "num_hypergraph_errors": 5473,
+        "degree_histogram": {
+          "1": 144,
+          "2": 1536,
+          "3": 1228,
+          "4": 2565
+        },
+        "hyperedge_3plus_fraction": 0.6930385528960351,
+        "pymatching_mwpm": {
+          "errors": 82,
+          "shots": 50000,
+          "ler": 0.00164,
+          "wilson_95_ci": [
+            0.0013215653972976492,
+            0.002035005896508156
+          ],
+          "latency_us_per_shot": 3.280407499987632
+        },
+        "pymatching_corr": {
+          "errors": 54,
+          "shots": 50000,
+          "ler": 0.00108,
+          "wilson_95_ci": [
+            0.0008279003356487172,
+            0.0014087570002241302
+          ],
+          "latency_us_per_shot": 9.11468666003202
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 47,
+          "shots": 50000,
+          "ler": 0.00094,
+          "wilson_95_ci": [
+            0.0007070169065800263,
+            0.0012496619398095813
+          ],
+          "latency_us_per_shot": 137.47141333995387,
+          "kernel_us_per_shot_8t": 135.37438665996888,
+          "fallback_us_per_shot_8t": 2.0970266799849924,
+          "latency_us_per_shot_1t": 666.3259585002379,
+          "kernel_us_per_shot_1t": 663.973104001343,
+          "fallback_us_per_shot_1t": 2.352854498894885,
+          "single_thread_shots": 2000,
+          "bp_convergence_rate": 0.85314,
+          "fallback_fraction": 0.14686,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 52,
+          "shots": 50000,
+          "ler": 0.00104,
+          "wilson_95_ci": [
+            0.0007932309947873239,
+            0.001363432486947455
+          ],
+          "latency_us_per_shot": 67.76730999990832,
+          "kernel_us_per_shot_8t": 64.70298333995743,
+          "fallback_us_per_shot_8t": 3.0643266599508934,
+          "latency_us_per_shot_1t": 320.0860204997298,
+          "kernel_us_per_shot_1t": 316.48343749839114,
+          "bp_convergence_rate": 0.76656,
+          "fallback_fraction": 0.23343999999999998,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 36.585365853658544,
+            "error_suppression_ratio": 1.576923076923077,
+            "mcnemar": {
+              "n10_fixed": 52,
+              "n01_broken": 22,
+              "net_saved": 30,
+              "discordant": 74,
+              "p_value": 0.0006428073490507027,
+              "odds_ratio": 2.3636363636363638,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 3.703703703703713,
+            "error_suppression_ratio": 1.0384615384615385,
+            "mcnemar": {
+              "n10_fixed": 2,
+              "n01_broken": 0,
+              "net_saved": 2,
+              "discordant": 2,
+              "p_value": 0.5,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 917.6448330035782,
+          "us_per_shot_1t": 4776.888647502346
+        },
+        "v10_numba_8t_us_per_shot": 1568.40653457999,
+        "speedup_turbo_8t_vs_v10_numba": 11.408964936597169,
+        "speedup_fast_l0_8t_vs_v10_numba": 23.14399870058457,
+        "speedup_exact_m0_8t_vs_v10_numba": 1.7091651128752927,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 42.68292682926829,
+          "error_suppression_ratio": 1.7446808510638299,
+          "mcnemar": {
+            "n10_fixed": 54,
+            "n01_broken": 19,
+            "net_saved": 35,
+            "discordant": 73,
+            "p_value": 5.0622659111780655e-05,
+            "odds_ratio": 2.8421052631578947,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 12.962962962962967,
+          "error_suppression_ratio": 1.148936170212766,
+          "mcnemar": {
+            "n10_fixed": 9,
+            "n01_broken": 2,
+            "net_saved": 7,
+            "discordant": 11,
+            "p_value": 0.0654296875,
+            "odds_ratio": 4.5,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 7,
+        "rounds": 7,
+        "p": 0.005,
+        "shots": 50000,
+        "seed": 20966244,
+        "num_detectors": 336,
+        "num_hypergraph_errors": 5473,
+        "degree_histogram": {
+          "1": 144,
+          "2": 1536,
+          "3": 1228,
+          "4": 2565
+        },
+        "hyperedge_3plus_fraction": 0.6930385528960351,
+        "pymatching_mwpm": {
+          "errors": 568,
+          "shots": 50000,
+          "ler": 0.01136,
+          "wilson_95_ci": [
+            0.010467911282902163,
+            0.012327166566454262
+          ],
+          "latency_us_per_shot": 6.153095839981688
+        },
+        "pymatching_corr": {
+          "errors": 307,
+          "shots": 50000,
+          "ler": 0.00614,
+          "wilson_95_ci": [
+            0.0054922008257728226,
+            0.006863679058565676
+          ],
+          "latency_us_per_shot": 17.782397499977378
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 301,
+          "shots": 50000,
+          "ler": 0.00602,
+          "wilson_95_ci": [
+            0.005378882048677721,
+            0.006737016273246573
+          ],
+          "latency_us_per_shot": 295.9996258400497,
+          "kernel_us_per_shot_8t": 287.42801084008534,
+          "fallback_us_per_shot_8t": 8.571614999964368,
+          "latency_us_per_shot_1t": 1397.8479789984704,
+          "kernel_us_per_shot_1t": 1389.532708501065,
+          "fallback_us_per_shot_1t": 8.315270497405436,
+          "single_thread_shots": 2000,
+          "bp_convergence_rate": 0.61206,
+          "fallback_fraction": 0.38793999999999995,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 302,
+          "shots": 50000,
+          "ler": 0.00604,
+          "wilson_95_ci": [
+            0.005397763853679766,
+            0.006758131395313562
+          ],
+          "latency_us_per_shot": 144.80167333997088,
+          "kernel_us_per_shot_8t": 134.44736833989737,
+          "fallback_us_per_shot_8t": 10.35430500007351,
+          "latency_us_per_shot_1t": 643.1729374999122,
+          "kernel_us_per_shot_1t": 632.9965205004555,
+          "bp_convergence_rate": 0.50136,
+          "fallback_fraction": 0.49863999999999997,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 46.83098591549296,
+            "error_suppression_ratio": 1.880794701986755,
+            "mcnemar": {
+              "n10_fixed": 371,
+              "n01_broken": 105,
+              "net_saved": 266,
+              "discordant": 476,
+              "p_value": 7.522411831581443e-36,
+              "odds_ratio": 3.533333333333333,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 1.6286644951139968,
+            "error_suppression_ratio": 1.0165562913907285,
+            "mcnemar": {
+              "n10_fixed": 5,
+              "n01_broken": 0,
+              "net_saved": 5,
+              "discordant": 5,
+              "p_value": 0.0625,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": 2331.0595840011956,
+          "us_per_shot_1t": 11754.72729250032
+        },
+        "v10_numba_8t_us_per_shot": 3672.103089170014,
+        "speedup_turbo_8t_vs_v10_numba": 12.405769361189396,
+        "speedup_fast_l0_8t_vs_v10_numba": 25.359534903636856,
+        "speedup_exact_m0_8t_vs_v10_numba": 1.5752935336242913,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 47.00704225352113,
+          "error_suppression_ratio": 1.8870431893687707,
+          "mcnemar": {
+            "n10_fixed": 372,
+            "n01_broken": 105,
+            "net_saved": 267,
+            "discordant": 477,
+            "p_value": 4.817828098365776e-36,
+            "odds_ratio": 3.5428571428571427,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 1.954397394136799,
+          "error_suppression_ratio": 1.0199335548172757,
+          "mcnemar": {
+            "n10_fixed": 12,
+            "n01_broken": 6,
+            "net_saved": 6,
+            "discordant": 18,
+            "p_value": 0.237884521484375,
+            "odds_ratio": 2.0,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 9,
+        "rounds": 9,
+        "p": 0.002,
+        "shots": 20000,
+        "seed": 21163250,
+        "num_detectors": 720,
+        "num_hypergraph_errors": 12707,
+        "degree_histogram": {
+          "1": 240,
+          "2": 3462,
+          "3": 2320,
+          "4": 6685
+        },
+        "hyperedge_3plus_fraction": 0.708664515621311,
+        "pymatching_mwpm": {
+          "errors": 1,
+          "shots": 20000,
+          "ler": 5e-05,
+          "wilson_95_ci": [
+            8.826282272974824e-06,
+            0.0002831905702260402
+          ],
+          "latency_us_per_shot": 4.359637500238023
+        },
+        "pymatching_corr": {
+          "errors": 1,
+          "shots": 20000,
+          "ler": 5e-05,
+          "wilson_95_ci": [
+            8.826282272974824e-06,
+            0.0002831905702260402
+          ],
+          "latency_us_per_shot": 13.004264600021997
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 1,
+          "shots": 20000,
+          "ler": 5e-05,
+          "wilson_95_ci": [
+            8.826282272974824e-06,
+            0.0002831905702260402
+          ],
+          "latency_us_per_shot": 278.5094166498311,
+          "kernel_us_per_shot_8t": 275.71199579979293,
+          "fallback_us_per_shot_8t": 2.797420850038179,
+          "latency_us_per_shot_1t": 1343.5451459990873,
+          "kernel_us_per_shot_1t": 1340.6630419995054,
+          "fallback_us_per_shot_1t": 2.8821039995818865,
+          "single_thread_shots": 2000,
+          "bp_convergence_rate": 0.84505,
+          "fallback_fraction": 0.15495000000000003,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 1,
+          "shots": 20000,
+          "ler": 5e-05,
+          "wilson_95_ci": [
+            8.826282272974824e-06,
+            0.0002831905702260402
+          ],
+          "latency_us_per_shot": 117.19829374997062,
+          "kernel_us_per_shot_8t": 113.40424999980314,
+          "fallback_us_per_shot_8t": 3.794043750167475,
+          "latency_us_per_shot_1t": 555.3349170004367,
+          "kernel_us_per_shot_1t": 551.2300834998314,
+          "bp_convergence_rate": 0.77825,
+          "fallback_fraction": 0.22175,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 0.0,
+            "error_suppression_ratio": 1.0,
+            "mcnemar": {
+              "n10_fixed": 1,
+              "n01_broken": 1,
+              "net_saved": 0,
+              "discordant": 2,
+              "p_value": 1.0,
+              "odds_ratio": 1.0,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 0.0,
+            "error_suppression_ratio": 1.0,
+            "mcnemar": {
+              "n10_fixed": 0,
+              "n01_broken": 0,
+              "net_saved": 0,
+              "discordant": 0,
+              "p_value": 1.0,
+              "odds_ratio": 1.0,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": null,
+          "us_per_shot_1t": null
+        },
+        "v10_numba_8t_us_per_shot": null,
+        "speedup_turbo_8t_vs_v10_numba": null,
+        "speedup_fast_l0_8t_vs_v10_numba": null,
+        "speedup_exact_m0_8t_vs_v10_numba": null,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 0.0,
+          "error_suppression_ratio": 1.0,
+          "mcnemar": {
+            "n10_fixed": 1,
+            "n01_broken": 1,
+            "net_saved": 0,
+            "discordant": 2,
+            "p_value": 1.0,
+            "odds_ratio": 1.0,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 0.0,
+          "error_suppression_ratio": 1.0,
+          "mcnemar": {
+            "n10_fixed": 0,
+            "n01_broken": 0,
+            "net_saved": 0,
+            "discordant": 0,
+            "p_value": 1.0,
+            "odds_ratio": 1.0,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 9,
+        "rounds": 9,
+        "p": 0.003,
+        "shots": 20000,
+        "seed": 21164250,
+        "num_detectors": 720,
+        "num_hypergraph_errors": 12707,
+        "degree_histogram": {
+          "1": 240,
+          "2": 3462,
+          "3": 2320,
+          "4": 6685
+        },
+        "hyperedge_3plus_fraction": 0.708664515621311,
+        "pymatching_mwpm": {
+          "errors": 12,
+          "shots": 20000,
+          "ler": 0.0006,
+          "wilson_95_ci": [
+            0.0003432700669267663,
+            0.0010485355459105335
+          ],
+          "latency_us_per_shot": 7.185716650201357
+        },
+        "pymatching_corr": {
+          "errors": 4,
+          "shots": 20000,
+          "ler": 0.0002,
+          "wilson_95_ci": [
+            7.777875605022839e-05,
+            0.0005141804856319553
+          ],
+          "latency_us_per_shot": 20.817525000165915
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 4,
+          "shots": 20000,
+          "ler": 0.0002,
+          "wilson_95_ci": [
+            7.777875605022839e-05,
+            0.0005141804856319553
+          ],
+          "latency_us_per_shot": 546.0044874998857,
+          "kernel_us_per_shot_8t": 537.2454874999676,
+          "fallback_us_per_shot_8t": 8.75899999991816,
+          "latency_us_per_shot_1t": 2852.2100830014097,
+          "kernel_us_per_shot_1t": 2842.4027290020604,
+          "fallback_us_per_shot_1t": 9.807353999349289,
+          "single_thread_shots": 2000,
+          "bp_convergence_rate": 0.6562,
+          "fallback_fraction": 0.3438,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 4,
+          "shots": 20000,
+          "ler": 0.0002,
+          "wilson_95_ci": [
+            7.777875605022839e-05,
+            0.0005141804856319553
+          ],
+          "latency_us_per_shot": 235.63885414987453,
+          "kernel_us_per_shot_8t": 221.46553334969212,
+          "fallback_us_per_shot_8t": 14.17332080018241,
+          "latency_us_per_shot_1t": 1178.5448954979074,
+          "kernel_us_per_shot_1t": 1166.563895498257,
+          "bp_convergence_rate": 0.5807,
+          "fallback_fraction": 0.4193,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 66.66666666666666,
+            "error_suppression_ratio": 2.9999999999999996,
+            "mcnemar": {
+              "n10_fixed": 8,
+              "n01_broken": 0,
+              "net_saved": 8,
+              "discordant": 8,
+              "p_value": 0.0078125,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 0.0,
+            "error_suppression_ratio": 1.0,
+            "mcnemar": {
+              "n10_fixed": 0,
+              "n01_broken": 0,
+              "net_saved": 0,
+              "discordant": 0,
+              "p_value": 1.0,
+              "odds_ratio": 1.0,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": null,
+          "us_per_shot_1t": null
+        },
+        "v10_numba_8t_us_per_shot": null,
+        "speedup_turbo_8t_vs_v10_numba": null,
+        "speedup_fast_l0_8t_vs_v10_numba": null,
+        "speedup_exact_m0_8t_vs_v10_numba": null,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 66.66666666666666,
+          "error_suppression_ratio": 2.9999999999999996,
+          "mcnemar": {
+            "n10_fixed": 8,
+            "n01_broken": 0,
+            "net_saved": 8,
+            "discordant": 8,
+            "p_value": 0.0078125,
+            "odds_ratio": null,
+            "odds_ratio_inf": true
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 0.0,
+          "error_suppression_ratio": 1.0,
+          "mcnemar": {
+            "n10_fixed": 0,
+            "n01_broken": 0,
+            "net_saved": 0,
+            "discordant": 0,
+            "p_value": 1.0,
+            "odds_ratio": 1.0,
+            "odds_ratio_inf": false
+          }
+        }
+      },
+      {
+        "distance": 9,
+        "rounds": 9,
+        "p": 0.005,
+        "shots": 20000,
+        "seed": 21166250,
+        "num_detectors": 720,
+        "num_hypergraph_errors": 12707,
+        "degree_histogram": {
+          "1": 240,
+          "2": 3462,
+          "3": 2320,
+          "4": 6685
+        },
+        "hyperedge_3plus_fraction": 0.708664515621311,
+        "pymatching_mwpm": {
+          "errors": 173,
+          "shots": 20000,
+          "ler": 0.00865,
+          "wilson_95_ci": [
+            0.007457637640207534,
+            0.01003107619212648
+          ],
+          "latency_us_per_shot": 14.92049375010538
+        },
+        "pymatching_corr": {
+          "errors": 66,
+          "shots": 20000,
+          "ler": 0.0033,
+          "wilson_95_ci": [
+            0.002594930763312946,
+            0.004195837854821389
+          ],
+          "latency_us_per_shot": 42.36434374979581
+        },
+        "pinforge_turbo_cpp": {
+          "errors": 66,
+          "shots": 20000,
+          "ler": 0.0033,
+          "wilson_95_ci": [
+            0.002594930763312946,
+            0.004195837854821389
+          ],
+          "latency_us_per_shot": 1109.38359795,
+          "kernel_us_per_shot_8t": 1074.546845849909,
+          "fallback_us_per_shot_8t": 34.83675210009096,
+          "latency_us_per_shot_1t": 5146.874417001527,
+          "kernel_us_per_shot_1t": 5106.812146001175,
+          "fallback_us_per_shot_1t": 40.06227100035176,
+          "single_thread_shots": 2000,
+          "bp_convergence_rate": 0.2793,
+          "fallback_fraction": 0.7207,
+          "backend": "cpp17_hybrid_corr_fastpath"
+        },
+        "pinforge_fast_l0_cpp": {
+          "errors": 66,
+          "shots": 20000,
+          "ler": 0.0033,
+          "wilson_95_ci": [
+            0.002594930763312946,
+            0.004195837854821389
+          ],
+          "latency_us_per_shot": 450.56758335013,
+          "kernel_us_per_shot_8t": 408.235143750062,
+          "fallback_us_per_shot_8t": 42.33243960006803,
+          "latency_us_per_shot_1t": 1904.6434580013738,
+          "kernel_us_per_shot_1t": 1868.03693749971,
+          "bp_convergence_rate": 0.24205,
+          "fallback_fraction": 0.75795,
+          "vs_pymatching_mwpm": {
+            "rel_ler_reduction_pct": 61.849710982658955,
+            "error_suppression_ratio": 2.621212121212121,
+            "mcnemar": {
+              "n10_fixed": 137,
+              "n01_broken": 30,
+              "net_saved": 107,
+              "discordant": 167,
+              "p_value": 1.5401332185781585e-17,
+              "odds_ratio": 4.566666666666666,
+              "odds_ratio_inf": false
+            }
+          },
+          "vs_pymatching_corr": {
+            "rel_ler_reduction_pct": 0.0,
+            "error_suppression_ratio": 1.0,
+            "mcnemar": {
+              "n10_fixed": 0,
+              "n01_broken": 0,
+              "net_saved": 0,
+              "discordant": 0,
+              "p_value": 1.0,
+              "odds_ratio": 1.0,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "exact_mode0_cpp_latency": {
+          "us_per_shot_8t": null,
+          "us_per_shot_1t": null
+        },
+        "v10_numba_8t_us_per_shot": null,
+        "speedup_turbo_8t_vs_v10_numba": null,
+        "speedup_fast_l0_8t_vs_v10_numba": null,
+        "speedup_exact_m0_8t_vs_v10_numba": null,
+        "vs_pymatching_mwpm": {
+          "rel_ler_reduction_pct": 61.849710982658955,
+          "error_suppression_ratio": 2.621212121212121,
+          "mcnemar": {
+            "n10_fixed": 137,
+            "n01_broken": 30,
+            "net_saved": 107,
+            "discordant": 167,
+            "p_value": 1.5401332185781585e-17,
+            "odds_ratio": 4.566666666666666,
+            "odds_ratio_inf": false
+          }
+        },
+        "vs_pymatching_corr": {
+          "rel_ler_reduction_pct": 0.0,
+          "error_suppression_ratio": 1.0,
+          "mcnemar": {
+            "n10_fixed": 0,
+            "n01_broken": 0,
+            "net_saved": 0,
+            "discordant": 0,
+            "p_value": 1.0,
+            "odds_ratio": 1.0,
+            "odds_ratio_inf": false
+          }
+        }
+      }
+    ]
+  },
+  "ibm_bb_qldpc": {
+    "bb_72": {
+      "code_info": {
+        "name": "bb_72",
+        "label": "[[72, 12, 6]]",
+        "n": 72,
+        "k": 12,
+        "d_published": 6,
+        "l": 6,
+        "m": 6,
+        "num_x_checks": 36,
+        "num_z_checks": 36,
+        "rank_x": 30,
+        "rank_z": 30,
+        "check_weight": 6,
+        "qubit_degree": 3,
+        "pymatching_supported": false,
+        "pymatching_error": "ValueError: `check_matrix` must contain at most two ones per column, but column 0 has 3 ones.",
+        "algebra_verified": {
+          "hx_hz_comm_nnz": 0,
+          "hx_lz_nnz": 0,
+          "hz_lx_nnz": 0,
+          "symplectic_identity_ok": true,
+          "rank_X": 30,
+          "rank_Z": 30,
+          "n_minus_ranks": 12,
+          "k": 12
+        }
+      },
+      "code_capacity": {
+        "noise_model": "depolarizing (I, X, Y, Z) with probs (1-p, p/3, p/3, p/3)",
+        "error_rates": [
+          0.01,
+          0.02,
+          0.03,
+          0.04,
+          0.05
+        ],
+        "shots_per_cell": 10000,
+        "summary": {
+          "num_cells": 5,
+          "wins_vs_naive_bp_cpp": 5,
+          "max_block_error_suppression_vs_physical": 1716.6954324194573,
+          "max_tested_p_below_breakeven": 0.05,
+          "total_shots": 50000,
+          "mean_pinforge_us_8t": 0.5895316599344369,
+          "mean_pinforge_us_1t": 2.651987499848474
+        },
+        "cells": [
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.01,
+            "shots": 10000,
+            "seed": 20281224,
+            "n_det_per_sector": 36,
+            "n_err_per_sector": 72,
+            "exact_rank_per_sector": 30,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 3464,
+              "shots": 10000,
+              "block_error_rate": 0.3464,
+              "wilson_95_ci": [
+                0.33713463695215234,
+                0.3557833273473194
+              ],
+              "per_logical_qubit_error_rate": 0.166725,
+              "x_sector_block_error_rate": 0.2422,
+              "z_sector_block_error_rate": 0.2345,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.5150086297258372
+            },
+            "naive_bp_cpp": {
+              "errors": 39,
+              "shots": 10000,
+              "block_error_rate": 0.0039,
+              "wilson_95_ci": [
+                0.002854360868773877,
+                0.005326642314611441
+              ],
+              "per_logical_qubit_error_rate": 0.0020916666666666666,
+              "x_sector_block_error_rate": 0.0023,
+              "z_sector_block_error_rate": 0.0022,
+              "latency_us_per_shot": 0.2348458998312708,
+              "bp_convergence_rate": 0.9961,
+              "latency_us_per_shot_1t": 1.0603749979054555
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 3,
+              "shots": 10000,
+              "block_error_rate": 0.0003,
+              "wilson_95_ci": [
+                0.00010203219941781007,
+                0.0008817357722363795
+              ],
+              "per_logical_qubit_error_rate": 0.00014166666666666668,
+              "x_sector_block_error_rate": 0.0002,
+              "z_sector_block_error_rate": 0.0001,
+              "latency_us_per_shot": 0.1881290998426266,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 0.783895498898346,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 92.3076923076923,
+              "error_suppression_ratio": 13.0,
+              "mcnemar": {
+                "n10_fixed": 36,
+                "n01_broken": 0,
+                "net_saved": 36,
+                "discordant": 36,
+                "p_value": 2.9103830456733704e-11,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.91339491916858,
+              "error_suppression_ratio": 1154.6666666666667,
+              "mcnemar": {
+                "n10_fixed": 3461,
+                "n01_broken": 0,
+                "net_saved": 3461,
+                "discordant": 3461,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.02,
+            "shots": 10000,
+            "seed": 20291224,
+            "n_det_per_sector": 36,
+            "n_err_per_sector": 72,
+            "exact_rank_per_sector": 30,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 5687,
+              "shots": 10000,
+              "block_error_rate": 0.5687,
+              "wilson_95_ci": [
+                0.5589685724114938,
+                0.5783786662123752
+              ],
+              "per_logical_qubit_error_rate": 0.2931,
+              "x_sector_block_error_rate": 0.425,
+              "z_sector_block_error_rate": 0.4151,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.7665050727296459
+            },
+            "naive_bp_cpp": {
+              "errors": 236,
+              "shots": 10000,
+              "block_error_rate": 0.0236,
+              "wilson_95_ci": [
+                0.020802675812245514,
+                0.026763197835335144
+              ],
+              "per_logical_qubit_error_rate": 0.010658333333333334,
+              "x_sector_block_error_rate": 0.0127,
+              "z_sector_block_error_rate": 0.0121,
+              "latency_us_per_shot": 0.9166457995888777,
+              "bp_convergence_rate": 0.9735,
+              "latency_us_per_shot_1t": 3.4810420002031606
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 51,
+              "shots": 10000,
+              "block_error_rate": 0.0051,
+              "wilson_95_ci": [
+                0.0038813110835616135,
+                0.006698770503734081
+              ],
+              "per_logical_qubit_error_rate": 0.0023833333333333332,
+              "x_sector_block_error_rate": 0.0021,
+              "z_sector_block_error_rate": 0.0032,
+              "latency_us_per_shot": 0.34779159977915697,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 1.4871669991407543,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 78.38983050847457,
+              "error_suppression_ratio": 4.627450980392156,
+              "mcnemar": {
+                "n10_fixed": 187,
+                "n01_broken": 2,
+                "net_saved": 185,
+                "discordant": 189,
+                "p_value": 4.57688933700709e-53,
+                "odds_ratio": 93.5,
+                "odds_ratio_inf": false
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.10321786530683,
+              "error_suppression_ratio": 111.50980392156862,
+              "mcnemar": {
+                "n10_fixed": 5637,
+                "n01_broken": 1,
+                "net_saved": 5636,
+                "discordant": 5638,
+                "p_value": 0.0,
+                "odds_ratio": 5637.0,
+                "odds_ratio_inf": false
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.03,
+            "shots": 10000,
+            "seed": 20301224,
+            "n_det_per_sector": 36,
+            "n_err_per_sector": 72,
+            "exact_rank_per_sector": 30,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 7257,
+              "shots": 10000,
+              "block_error_rate": 0.7257,
+              "wilson_95_ci": [
+                0.7168699890189855,
+                0.7343566741164912
+              ],
+              "per_logical_qubit_error_rate": 0.39084166666666664,
+              "x_sector_block_error_rate": 0.5628,
+              "z_sector_block_error_rate": 0.5637,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.8884255211022574
+            },
+            "naive_bp_cpp": {
+              "errors": 1008,
+              "shots": 10000,
+              "block_error_rate": 0.1008,
+              "wilson_95_ci": [
+                0.09505169363372346,
+                0.10685489066542472
+              ],
+              "per_logical_qubit_error_rate": 0.052,
+              "x_sector_block_error_rate": 0.057,
+              "z_sector_block_error_rate": 0.0586,
+              "latency_us_per_shot": 1.6252249995886814,
+              "bp_convergence_rate": 0.8994,
+              "latency_us_per_shot_1t": 7.62747900080285
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 180,
+              "shots": 10000,
+              "block_error_rate": 0.018,
+              "wilson_95_ci": [
+                0.015573227249600538,
+                0.020796947179731694
+              ],
+              "per_logical_qubit_error_rate": 0.008325,
+              "x_sector_block_error_rate": 0.0088,
+              "z_sector_block_error_rate": 0.0098,
+              "latency_us_per_shot": 0.5353125001420267,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 2.2894374997122213,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 82.14285714285714,
+              "error_suppression_ratio": 5.6000000000000005,
+              "mcnemar": {
+                "n10_fixed": 832,
+                "n01_broken": 4,
+                "net_saved": 828,
+                "discordant": 836,
+                "p_value": 8.862048530994023e-242,
+                "odds_ratio": 208.0,
+                "odds_ratio_inf": false
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 97.51963621331127,
+              "error_suppression_ratio": 40.31666666666667,
+              "mcnemar": {
+                "n10_fixed": 7080,
+                "n01_broken": 3,
+                "net_saved": 7077,
+                "discordant": 7083,
+                "p_value": 0.0,
+                "odds_ratio": 2360.0,
+                "odds_ratio_inf": false
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.04,
+            "shots": 10000,
+            "seed": 20311224,
+            "n_det_per_sector": 36,
+            "n_err_per_sector": 72,
+            "exact_rank_per_sector": 30,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 8180,
+              "shots": 10000,
+              "block_error_rate": 0.818,
+              "wilson_95_ci": [
+                0.8103159408426345,
+                0.8254398361936152
+              ],
+              "per_logical_qubit_error_rate": 0.460375,
+              "x_sector_block_error_rate": 0.6651,
+              "z_sector_block_error_rate": 0.6603,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9470910943469678
+            },
+            "naive_bp_cpp": {
+              "errors": 1976,
+              "shots": 10000,
+              "block_error_rate": 0.1976,
+              "wilson_95_ci": [
+                0.18991240058849998,
+                0.2055198416260852
+              ],
+              "per_logical_qubit_error_rate": 0.10496666666666667,
+              "x_sector_block_error_rate": 0.1163,
+              "z_sector_block_error_rate": 0.1212,
+              "latency_us_per_shot": 2.5752833993465174,
+              "bp_convergence_rate": 0.8024,
+              "latency_us_per_shot_1t": 13.448479501676047
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 430,
+              "shots": 10000,
+              "block_error_rate": 0.043,
+              "wilson_95_ci": [
+                0.03919645311021771,
+                0.04715452140058068
+              ],
+              "per_logical_qubit_error_rate": 0.020858333333333333,
+              "x_sector_block_error_rate": 0.0222,
+              "z_sector_block_error_rate": 0.0236,
+              "latency_us_per_shot": 0.7760084001347423,
+              "bp_convergence_rate": 0.9999,
+              "osd_fallback_fraction": 0.0001,
+              "x_bp_convergence_rate": 0.9999,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 3.33025000145426,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 78.23886639676114,
+              "error_suppression_ratio": 4.595348837209302,
+              "mcnemar": {
+                "n10_fixed": 1559,
+                "n01_broken": 13,
+                "net_saved": 1546,
+                "discordant": 1572,
+                "p_value": 0.0,
+                "odds_ratio": 119.92307692307692,
+                "odds_ratio_inf": false
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 94.74327628361857,
+              "error_suppression_ratio": 19.02325581395349,
+              "mcnemar": {
+                "n10_fixed": 7753,
+                "n01_broken": 3,
+                "net_saved": 7750,
+                "discordant": 7756,
+                "p_value": 0.0,
+                "odds_ratio": 2584.3333333333335,
+                "odds_ratio_inf": false
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.05,
+            "shots": 10000,
+            "seed": 20321224,
+            "n_det_per_sector": 36,
+            "n_err_per_sector": 72,
+            "exact_rank_per_sector": 30,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 8906,
+              "shots": 10000,
+              "block_error_rate": 0.8906,
+              "wilson_95_ci": [
+                0.8843315065025316,
+                0.8965685139702958
+              ],
+              "per_logical_qubit_error_rate": 0.52355,
+              "x_sector_block_error_rate": 0.7561,
+              "z_sector_block_error_rate": 0.7527,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9751057193808106
+            },
+            "naive_bp_cpp": {
+              "errors": 2955,
+              "shots": 10000,
+              "block_error_rate": 0.2955,
+              "wilson_95_ci": [
+                0.2866372273473691,
+                0.30451982798623756
+              ],
+              "per_logical_qubit_error_rate": 0.151525,
+              "x_sector_block_error_rate": 0.1836,
+              "z_sector_block_error_rate": 0.1865,
+              "latency_us_per_shot": 3.9294124995649327,
+              "bp_convergence_rate": 0.6886,
+              "latency_us_per_shot_1t": 24.852875001670327
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 844,
+              "shots": 10000,
+              "block_error_rate": 0.0844,
+              "wilson_95_ci": [
+                0.07910985828625908,
+                0.09000932115944732
+              ],
+              "per_logical_qubit_error_rate": 0.0412,
+              "x_sector_block_error_rate": 0.0443,
+              "z_sector_block_error_rate": 0.0482,
+              "latency_us_per_shot": 1.100416699773632,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 5.369187500036787,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 71.43824027072758,
+              "error_suppression_ratio": 3.5011848341232223,
+              "mcnemar": {
+                "n10_fixed": 2126,
+                "n01_broken": 15,
+                "net_saved": 2111,
+                "discordant": 2141,
+                "p_value": 0.0,
+                "odds_ratio": 141.73333333333332,
+                "odds_ratio_inf": false
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 90.52324275769143,
+              "error_suppression_ratio": 10.5521327014218,
+              "mcnemar": {
+                "n10_fixed": 8064,
+                "n01_broken": 2,
+                "net_saved": 8062,
+                "discordant": 8066,
+                "p_value": 0.0,
+                "odds_ratio": 4032.0,
+                "odds_ratio_inf": false
+              }
+            }
+          }
+        ]
+      },
+      "phenomenological_r6": {
+        "noise_model": "R=6 rounds depolarizing data (p) + measurement flip (p), ideal final readout",
+        "rounds": 6,
+        "error_rates": [
+          0.003,
+          0.005,
+          0.007,
+          0.01
+        ],
+        "shots_per_cell": 10000,
+        "summary": {
+          "num_cells": 4,
+          "wins_vs_naive_bp_cpp": 4,
+          "max_block_error_suppression_vs_physical": 7269.08369367155,
+          "max_tested_p_below_breakeven": 0.01,
+          "total_shots": 40000,
+          "mean_pinforge_us_8t": 3.7649614499969175,
+          "mean_pinforge_us_1t": 17.605219001779915
+        },
+        "cells": [
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.003,
+            "shots": 10000,
+            "seed": 20294224,
+            "n_det_per_sector": 216,
+            "n_err_per_sector": 612,
+            "exact_rank_per_sector": 210,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 5438,
+              "shots": 10000,
+              "block_error_rate": 0.5438,
+              "wilson_95_ci": [
+                0.5340228941072371,
+                0.5535434676354916
+              ],
+              "per_logical_qubit_error_rate": 0.27513333333333334,
+              "x_sector_block_error_rate": 0.4015,
+              "z_sector_block_error_rate": 0.381,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.726908369367155
+            },
+            "naive_bp_cpp": {
+              "errors": 4,
+              "shots": 10000,
+              "block_error_rate": 0.0004,
+              "wilson_95_ci": [
+                0.00015556283662307479,
+                0.0010281283353569795
+              ],
+              "per_logical_qubit_error_rate": 0.00015,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0004,
+              "latency_us_per_shot": 2.8455709005356766,
+              "bp_convergence_rate": 0.9993,
+              "latency_us_per_shot_1t": 13.082917001156602
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 1,
+              "shots": 10000,
+              "block_error_rate": 0.0001,
+              "wilson_95_ci": [
+                1.765267360112231e-05,
+                0.0005662688974013381
+              ],
+              "per_logical_qubit_error_rate": 3.3333333333333335e-05,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0001,
+              "latency_us_per_shot": 2.407099999982165,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 10.184667000430636,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 75.0,
+              "error_suppression_ratio": 4.0,
+              "mcnemar": {
+                "n10_fixed": 3,
+                "n01_broken": 0,
+                "net_saved": 3,
+                "discordant": 3,
+                "p_value": 0.25,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.98161088635527,
+              "error_suppression_ratio": 5437.999999999999,
+              "mcnemar": {
+                "n10_fixed": 5437,
+                "n01_broken": 0,
+                "net_saved": 5437,
+                "discordant": 5437,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.005,
+            "shots": 10000,
+            "seed": 20296224,
+            "n_det_per_sector": 216,
+            "n_err_per_sector": 612,
+            "exact_rank_per_sector": 210,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 7250,
+              "shots": 10000,
+              "block_error_rate": 0.725,
+              "wilson_95_ci": [
+                0.7161633352248835,
+                0.7336638655083119
+              ],
+              "per_logical_qubit_error_rate": 0.3911,
+              "x_sector_block_error_rate": 0.5671,
+              "z_sector_block_error_rate": 0.5567,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.8852980286254785
+            },
+            "naive_bp_cpp": {
+              "errors": 8,
+              "shots": 10000,
+              "block_error_rate": 0.0008,
+              "wilson_95_ci": [
+                0.00040543371989688003,
+                0.0015779502533866331
+              ],
+              "per_logical_qubit_error_rate": 0.00034166666666666666,
+              "x_sector_block_error_rate": 0.0007,
+              "z_sector_block_error_rate": 0.0001,
+              "latency_us_per_shot": 3.8700958000845276,
+              "bp_convergence_rate": 0.9989,
+              "latency_us_per_shot_1t": 19.988041000033263
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 3,
+              "shots": 10000,
+              "block_error_rate": 0.0003,
+              "wilson_95_ci": [
+                0.00010203219941781007,
+                0.0008817357722363795
+              ],
+              "per_logical_qubit_error_rate": 5e-05,
+              "x_sector_block_error_rate": 0.0002,
+              "z_sector_block_error_rate": 0.0001,
+              "latency_us_per_shot": 3.491233300155727,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 15.042000006360468,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 62.5,
+              "error_suppression_ratio": 2.666666666666667,
+              "mcnemar": {
+                "n10_fixed": 5,
+                "n01_broken": 0,
+                "net_saved": 5,
+                "discordant": 5,
+                "p_value": 0.0625,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.95862068965518,
+              "error_suppression_ratio": 2416.666666666667,
+              "mcnemar": {
+                "n10_fixed": 7247,
+                "n01_broken": 0,
+                "net_saved": 7247,
+                "discordant": 7247,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.007,
+            "shots": 10000,
+            "seed": 20298224,
+            "n_det_per_sector": 216,
+            "n_err_per_sector": 612,
+            "exact_rank_per_sector": 210,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 8334,
+              "shots": 10000,
+              "block_error_rate": 0.8334,
+              "wilson_95_ci": [
+                0.8259690694150948,
+                0.8405748804713381
+              ],
+              "per_logical_qubit_error_rate": 0.47294166666666665,
+              "x_sector_block_error_rate": 0.684,
+              "z_sector_block_error_rate": 0.6827,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.951907721878311
+            },
+            "naive_bp_cpp": {
+              "errors": 31,
+              "shots": 10000,
+              "block_error_rate": 0.0031,
+              "wilson_95_ci": [
+                0.002184864524503692,
+                0.004396753056274708
+              ],
+              "per_logical_qubit_error_rate": 0.0013166666666666667,
+              "x_sector_block_error_rate": 0.002,
+              "z_sector_block_error_rate": 0.0012,
+              "latency_us_per_shot": 5.5108708002080675,
+              "bp_convergence_rate": 0.9943,
+              "latency_us_per_shot_1t": 26.787167000293266
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 7,
+              "shots": 10000,
+              "block_error_rate": 0.0007,
+              "wilson_95_ci": [
+                0.0003391263316879598,
+                0.0014443344412696886
+              ],
+              "per_logical_qubit_error_rate": 0.00024166666666666667,
+              "x_sector_block_error_rate": 0.0006,
+              "z_sector_block_error_rate": 0.0001,
+              "latency_us_per_shot": 3.6834708000242244,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 19.231917001889087,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 77.41935483870968,
+              "error_suppression_ratio": 4.428571428571429,
+              "mcnemar": {
+                "n10_fixed": 25,
+                "n01_broken": 1,
+                "net_saved": 24,
+                "discordant": 26,
+                "p_value": 8.046627044677734e-07,
+                "odds_ratio": 25.0,
+                "odds_ratio_inf": false
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.91600671946243,
+              "error_suppression_ratio": 1190.5714285714287,
+              "mcnemar": {
+                "n10_fixed": 8327,
+                "n01_broken": 0,
+                "net_saved": 8327,
+                "discordant": 8327,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "bb_72",
+            "label": "[[72, 12, 6]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.01,
+            "shots": 10000,
+            "seed": 20301224,
+            "n_det_per_sector": 216,
+            "n_err_per_sector": 612,
+            "exact_rank_per_sector": 210,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 9247,
+              "shots": 10000,
+              "block_error_rate": 0.9247,
+              "wilson_95_ci": [
+                0.91936348681479,
+                0.9297103449691573
+              ],
+              "per_logical_qubit_error_rate": 0.5546916666666667,
+              "x_sector_block_error_rate": 0.8023,
+              "z_sector_block_error_rate": 0.8031,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9869862018560285
+            },
+            "naive_bp_cpp": {
+              "errors": 77,
+              "shots": 10000,
+              "block_error_rate": 0.0077,
+              "wilson_95_ci": [
+                0.006165744043271591,
+                0.009612340752496585
+              ],
+              "per_logical_qubit_error_rate": 0.0030666666666666668,
+              "x_sector_block_error_rate": 0.0037,
+              "z_sector_block_error_rate": 0.0042,
+              "latency_us_per_shot": 9.048408299713628,
+              "bp_convergence_rate": 0.9917,
+              "latency_us_per_shot_1t": 45.781458997225855
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 28,
+              "shots": 10000,
+              "block_error_rate": 0.0028,
+              "wilson_95_ci": [
+                0.001938005730685637,
+                0.004043842249115168
+              ],
+              "per_logical_qubit_error_rate": 0.0011916666666666666,
+              "x_sector_block_error_rate": 0.0017,
+              "z_sector_block_error_rate": 0.0011,
+              "latency_us_per_shot": 5.478041699825553,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 25.96229199843947,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 63.63636363636363,
+              "error_suppression_ratio": 2.75,
+              "mcnemar": {
+                "n10_fixed": 55,
+                "n01_broken": 6,
+                "net_saved": 49,
+                "discordant": 61,
+                "p_value": 5.380614009897755e-11,
+                "odds_ratio": 9.166666666666666,
+                "odds_ratio_inf": false
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.69719909159728,
+              "error_suppression_ratio": 330.25,
+              "mcnemar": {
+                "n10_fixed": 9219,
+                "n01_broken": 0,
+                "net_saved": 9219,
+                "discordant": 9219,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "gross_144": {
+      "code_info": {
+        "name": "gross_144",
+        "label": "[[144, 12, 12]]",
+        "n": 144,
+        "k": 12,
+        "d_published": 12,
+        "l": 12,
+        "m": 6,
+        "num_x_checks": 72,
+        "num_z_checks": 72,
+        "rank_x": 66,
+        "rank_z": 66,
+        "check_weight": 6,
+        "qubit_degree": 3,
+        "pymatching_supported": false,
+        "pymatching_error": "ValueError: `check_matrix` must contain at most two ones per column, but column 0 has 3 ones.",
+        "algebra_verified": {
+          "hx_hz_comm_nnz": 0,
+          "hx_lz_nnz": 0,
+          "hz_lx_nnz": 0,
+          "symplectic_identity_ok": true,
+          "rank_X": 66,
+          "rank_Z": 66,
+          "n_minus_ranks": 12,
+          "k": 12
+        }
+      },
+      "code_capacity": {
+        "noise_model": "depolarizing (I, X, Y, Z) with probs (1-p, p/3, p/3, p/3)",
+        "error_rates": [
+          0.01,
+          0.02,
+          0.03,
+          0.04,
+          0.05
+        ],
+        "shots_per_cell": 10000,
+        "summary": {
+          "num_cells": 5,
+          "wins_vs_naive_bp_cpp": 5,
+          "max_block_error_suppression_vs_physical": 9875.511356586972,
+          "max_tested_p_below_breakeven": 0.05,
+          "total_shots": 50000,
+          "mean_pinforge_us_8t": 1.7906241797027178,
+          "mean_pinforge_us_1t": 9.68510410093586
+        },
+        "cells": [
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.01,
+            "shots": 10000,
+            "seed": 20291224,
+            "n_det_per_sector": 72,
+            "n_err_per_sector": 144,
+            "exact_rank_per_sector": 66,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 5223,
+              "shots": 10000,
+              "block_error_rate": 0.5223,
+              "wilson_95_ci": [
+                0.5125032445902056,
+                0.5320796290824623
+              ],
+              "per_logical_qubit_error_rate": 0.19019166666666668,
+              "x_sector_block_error_rate": 0.3826,
+              "z_sector_block_error_rate": 0.3583,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.7647833707595899
+            },
+            "naive_bp_cpp": {
+              "errors": 36,
+              "shots": 10000,
+              "block_error_rate": 0.0036,
+              "wilson_95_ci": [
+                0.0026016036387784434,
+                0.004979629943629281
+              ],
+              "per_logical_qubit_error_rate": 0.0019916666666666668,
+              "x_sector_block_error_rate": 0.0018,
+              "z_sector_block_error_rate": 0.0019,
+              "latency_us_per_shot": 0.7192541997937951,
+              "bp_convergence_rate": 0.9963,
+              "latency_us_per_shot_1t": 3.2676250011718366
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 0,
+              "shots": 10000,
+              "block_error_rate": 0.0,
+              "wilson_95_ci": [
+                0.0,
+                0.00038399837067659573
+              ],
+              "per_logical_qubit_error_rate": 0.0,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 0.6127166998339817,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 2.5241875009669457,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 36,
+                "n01_broken": 0,
+                "net_saved": 36,
+                "discordant": 36,
+                "p_value": 2.9103830456733704e-11,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 5223,
+                "n01_broken": 0,
+                "net_saved": 5223,
+                "discordant": 5223,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.02,
+            "shots": 10000,
+            "seed": 20301224,
+            "n_det_per_sector": 72,
+            "n_err_per_sector": 144,
+            "exact_rank_per_sector": 66,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 7725,
+              "shots": 10000,
+              "block_error_rate": 0.7725,
+              "wilson_95_ci": [
+                0.7641797495054616,
+                0.7806109713825196
+              ],
+              "per_logical_qubit_error_rate": 0.32905833333333334,
+              "x_sector_block_error_rate": 0.6249,
+              "z_sector_block_error_rate": 0.5814,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9454801189390121
+            },
+            "naive_bp_cpp": {
+              "errors": 134,
+              "shots": 10000,
+              "block_error_rate": 0.0134,
+              "wilson_95_ci": [
+                0.011325981720013404,
+                0.015847725494329057
+              ],
+              "per_logical_qubit_error_rate": 0.004658333333333333,
+              "x_sector_block_error_rate": 0.0078,
+              "z_sector_block_error_rate": 0.006,
+              "latency_us_per_shot": 1.9054709002375603,
+              "bp_convergence_rate": 0.981,
+              "latency_us_per_shot_1t": 7.931562497105915
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 0,
+              "shots": 10000,
+              "block_error_rate": 0.0,
+              "wilson_95_ci": [
+                0.0,
+                0.00038399837067659573
+              ],
+              "per_logical_qubit_error_rate": 0.0,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 0.927633299579611,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 4.544791499938583,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 134,
+                "n01_broken": 0,
+                "net_saved": 134,
+                "discordant": 134,
+                "p_value": 9.183549615799121e-41,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 7725,
+                "n01_broken": 0,
+                "net_saved": 7725,
+                "discordant": 7725,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.03,
+            "shots": 10000,
+            "seed": 20311224,
+            "n_det_per_sector": 72,
+            "n_err_per_sector": 144,
+            "exact_rank_per_sector": 66,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 8908,
+              "shots": 10000,
+              "block_error_rate": 0.8908,
+              "wilson_95_ci": [
+                0.8845363338652606,
+                0.8967635330082185
+              ],
+              "per_logical_qubit_error_rate": 0.42706666666666665,
+              "x_sector_block_error_rate": 0.7646,
+              "z_sector_block_error_rate": 0.7283,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9875511356586972
+            },
+            "naive_bp_cpp": {
+              "errors": 1040,
+              "shots": 10000,
+              "block_error_rate": 0.104,
+              "wilson_95_ci": [
+                0.09816828299142254,
+                0.11013584371815331
+              ],
+              "per_logical_qubit_error_rate": 0.048433333333333335,
+              "x_sector_block_error_rate": 0.0602,
+              "z_sector_block_error_rate": 0.0586,
+              "latency_us_per_shot": 3.5720208994462155,
+              "bp_convergence_rate": 0.8902,
+              "latency_us_per_shot_1t": 18.051666997052962
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 1,
+              "shots": 10000,
+              "block_error_rate": 0.0001,
+              "wilson_95_ci": [
+                1.765267360112231e-05,
+                0.0005662688974013381
+              ],
+              "per_logical_qubit_error_rate": 5e-05,
+              "x_sector_block_error_rate": 0.0001,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 1.3149916994734667,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 6.881791501655243,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 99.90384615384616,
+              "error_suppression_ratio": 1040.0,
+              "mcnemar": {
+                "n10_fixed": 1039,
+                "n01_broken": 0,
+                "net_saved": 1039,
+                "discordant": 1039,
+                "p_value": 3.39519326554e-313,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.98877413560844,
+              "error_suppression_ratio": 8908.0,
+              "mcnemar": {
+                "n10_fixed": 8907,
+                "n01_broken": 0,
+                "net_saved": 8907,
+                "discordant": 8907,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.04,
+            "shots": 10000,
+            "seed": 20321224,
+            "n_det_per_sector": 72,
+            "n_err_per_sector": 144,
+            "exact_rank_per_sector": 66,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 9513,
+              "shots": 10000,
+              "block_error_rate": 0.9513,
+              "wilson_95_ci": [
+                0.9469053240451971,
+                0.9553480790254302
+              ],
+              "per_logical_qubit_error_rate": 0.5057083333333333,
+              "x_sector_block_error_rate": 0.8647,
+              "z_sector_block_error_rate": 0.8274,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9972006477025985
+            },
+            "naive_bp_cpp": {
+              "errors": 2510,
+              "shots": 10000,
+              "block_error_rate": 0.251,
+              "wilson_95_ci": [
+                0.24259853068059406,
+                0.2595927005080028
+              ],
+              "per_logical_qubit_error_rate": 0.12346666666666667,
+              "x_sector_block_error_rate": 0.1547,
+              "z_sector_block_error_rate": 0.1489,
+              "latency_us_per_shot": 6.71890839948901,
+              "bp_convergence_rate": 0.7431,
+              "latency_us_per_shot_1t": 39.29004199744668
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 15,
+              "shots": 10000,
+              "block_error_rate": 0.0015,
+              "wilson_95_ci": [
+                0.0009092618255931228,
+                0.002473584549971443
+              ],
+              "per_logical_qubit_error_rate": 0.0006,
+              "x_sector_block_error_rate": 0.0009,
+              "z_sector_block_error_rate": 0.0006,
+              "latency_us_per_shot": 2.1270416997140273,
+              "bp_convergence_rate": 0.9992,
+              "osd_fallback_fraction": 0.0008,
+              "x_bp_convergence_rate": 0.9995,
+              "z_bp_convergence_rate": 0.9997,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 14.21052099976805,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 99.40239043824701,
+              "error_suppression_ratio": 167.33333333333334,
+              "mcnemar": {
+                "n10_fixed": 2495,
+                "n01_broken": 0,
+                "net_saved": 2495,
+                "discordant": 2495,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.84232103437401,
+              "error_suppression_ratio": 634.2,
+              "mcnemar": {
+                "n10_fixed": 9498,
+                "n01_broken": 0,
+                "net_saved": 9498,
+                "discordant": 9498,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "code_capacity",
+            "rounds": 1,
+            "p": 0.05,
+            "shots": 10000,
+            "seed": 20331224,
+            "n_det_per_sector": 72,
+            "n_err_per_sector": 144,
+            "exact_rank_per_sector": 66,
+            "params": {
+              "n_legs": 16,
+              "leg0_iters": 24,
+              "leg_iters": 20,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.05,
+              "llr_clip": 30.0,
+              "osd_cs_order": 16
+            },
+            "uncorrected": {
+              "errors": 9747,
+              "shots": 10000,
+              "block_error_rate": 0.9747,
+              "wilson_95_ci": [
+                0.9714350884047299,
+                0.9776003435421498
+              ],
+              "per_logical_qubit_error_rate": 0.551975,
+              "x_sector_block_error_rate": 0.9111,
+              "z_sector_block_error_rate": 0.8823,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9993802747924531
+            },
+            "naive_bp_cpp": {
+              "errors": 3710,
+              "shots": 10000,
+              "block_error_rate": 0.371,
+              "wilson_95_ci": [
+                0.3615831780120237,
+                0.3805158935676108
+              ],
+              "per_logical_qubit_error_rate": 0.16455,
+              "x_sector_block_error_rate": 0.2376,
+              "z_sector_block_error_rate": 0.2291,
+              "latency_us_per_shot": 13.134391600033268,
+              "bp_convergence_rate": 0.5887,
+              "latency_us_per_shot_1t": 64.00689549991512
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 47,
+              "shots": 10000,
+              "block_error_rate": 0.0047,
+              "wilson_95_ci": [
+                0.003536501767139378,
+                0.006243887018852858
+              ],
+              "per_logical_qubit_error_rate": 0.0020166666666666666,
+              "x_sector_block_error_rate": 0.0028,
+              "z_sector_block_error_rate": 0.0021,
+              "latency_us_per_shot": 3.9707374999125022,
+              "bp_convergence_rate": 0.9975,
+              "osd_fallback_fraction": 0.0025,
+              "x_bp_convergence_rate": 0.9987,
+              "z_bp_convergence_rate": 0.9988,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 20.264229002350476,
+              "single_thread_shots": 2000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 98.73315363881402,
+              "error_suppression_ratio": 78.93617021276596,
+              "mcnemar": {
+                "n10_fixed": 3663,
+                "n01_broken": 0,
+                "net_saved": 3663,
+                "discordant": 3663,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 99.51780034882528,
+              "error_suppression_ratio": 207.38297872340425,
+              "mcnemar": {
+                "n10_fixed": 9700,
+                "n01_broken": 0,
+                "net_saved": 9700,
+                "discordant": 9700,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          }
+        ]
+      },
+      "phenomenological_r6": {
+        "noise_model": "R=6 rounds depolarizing data (p) + measurement flip (p), ideal final readout",
+        "rounds": 6,
+        "error_rates": [
+          0.003,
+          0.005,
+          0.007,
+          0.01
+        ],
+        "shots_per_cell": 10000,
+        "summary": {
+          "num_cells": 4,
+          "wins_vs_naive_bp_cpp": 4,
+          "max_block_error_suppression_vs_physical": null,
+          "max_tested_p_below_breakeven": 0.01,
+          "total_shots": 40000,
+          "mean_pinforge_us_8t": 9.16258122488216,
+          "mean_pinforge_us_1t": 46.67163524936768
+        },
+        "cells": [
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.003,
+            "shots": 10000,
+            "seed": 20304224,
+            "n_det_per_sector": 432,
+            "n_err_per_sector": 1224,
+            "exact_rank_per_sector": 426,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 7388,
+              "shots": 10000,
+              "block_error_rate": 0.7388,
+              "wilson_95_ci": [
+                0.7300995657828827,
+                0.747317036595282
+              ],
+              "per_logical_qubit_error_rate": 0.30225,
+              "x_sector_block_error_rate": 0.5799,
+              "z_sector_block_error_rate": 0.5468,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9254209612782938
+            },
+            "naive_bp_cpp": {
+              "errors": 10,
+              "shots": 10000,
+              "block_error_rate": 0.001,
+              "wilson_95_ci": [
+                0.0005432859864972464,
+                0.0018399443874379962
+              ],
+              "per_logical_qubit_error_rate": 0.00028333333333333335,
+              "x_sector_block_error_rate": 0.0004,
+              "z_sector_block_error_rate": 0.0006,
+              "latency_us_per_shot": 7.3729666000872385,
+              "bp_convergence_rate": 0.9978,
+              "latency_us_per_shot_1t": 37.16370899928734
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 0,
+              "shots": 10000,
+              "block_error_rate": 0.0,
+              "wilson_95_ci": [
+                0.0,
+                0.00038399837067659573
+              ],
+              "per_logical_qubit_error_rate": 0.0,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 6.106483299663523,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 29.630165998241864,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 10,
+                "n01_broken": 0,
+                "net_saved": 10,
+                "discordant": 10,
+                "p_value": 0.001953125,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 7388,
+                "n01_broken": 0,
+                "net_saved": 7388,
+                "discordant": 7388,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.005,
+            "shots": 10000,
+            "seed": 20306224,
+            "n_det_per_sector": 432,
+            "n_err_per_sector": 1224,
+            "exact_rank_per_sector": 426,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 8899,
+              "shots": 10000,
+              "block_error_rate": 0.8899,
+              "wilson_95_ci": [
+                0.8836146613084712,
+                0.8958858967620751
+              ],
+              "per_logical_qubit_error_rate": 0.42436666666666667,
+              "x_sector_block_error_rate": 0.7641,
+              "z_sector_block_error_rate": 0.7253,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9868434577627985
+            },
+            "naive_bp_cpp": {
+              "errors": 10,
+              "shots": 10000,
+              "block_error_rate": 0.001,
+              "wilson_95_ci": [
+                0.0005432859864972464,
+                0.0018399443874379962
+              ],
+              "per_logical_qubit_error_rate": 0.00025,
+              "x_sector_block_error_rate": 0.0003,
+              "z_sector_block_error_rate": 0.0007,
+              "latency_us_per_shot": 10.141541699704248,
+              "bp_convergence_rate": 0.997,
+              "latency_us_per_shot_1t": 52.00066699762829
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 0,
+              "shots": 10000,
+              "block_error_rate": 0.0,
+              "wilson_95_ci": [
+                0.0,
+                0.00038399837067659573
+              ],
+              "per_logical_qubit_error_rate": 0.0,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 8.3173999999417,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 41.02324999985285,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 10,
+                "n01_broken": 0,
+                "net_saved": 10,
+                "discordant": 10,
+                "p_value": 0.001953125,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 8899,
+                "n01_broken": 0,
+                "net_saved": 8899,
+                "discordant": 8899,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.007,
+            "shots": 10000,
+            "seed": 20308224,
+            "n_det_per_sector": 432,
+            "n_err_per_sector": 1224,
+            "exact_rank_per_sector": 426,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 9539,
+              "shots": 10000,
+              "block_error_rate": 0.9539,
+              "wilson_95_ci": [
+                0.9496127203889894,
+                0.9578386858901103
+              ],
+              "per_logical_qubit_error_rate": 0.5083916666666667,
+              "x_sector_block_error_rate": 0.8642,
+              "z_sector_block_error_rate": 0.8361,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.9976871327850662
+            },
+            "naive_bp_cpp": {
+              "errors": 36,
+              "shots": 10000,
+              "block_error_rate": 0.0036,
+              "wilson_95_ci": [
+                0.0026016036387784434,
+                0.004979629943629281
+              ],
+              "per_logical_qubit_error_rate": 0.0014083333333333333,
+              "x_sector_block_error_rate": 0.0025,
+              "z_sector_block_error_rate": 0.0011,
+              "latency_us_per_shot": 15.327637500013225,
+              "bp_convergence_rate": 0.9876,
+              "latency_us_per_shot_1t": 72.31041700288188
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 0,
+              "shots": 10000,
+              "block_error_rate": 0.0,
+              "wilson_95_ci": [
+                0.0,
+                0.00038399837067659573
+              ],
+              "per_logical_qubit_error_rate": 0.0,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 9.397429100499721,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 48.65874999813968,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 36,
+                "n01_broken": 0,
+                "net_saved": 36,
+                "discordant": 36,
+                "p_value": 2.9103830456733704e-11,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 9539,
+                "n01_broken": 0,
+                "net_saved": 9539,
+                "discordant": 9539,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          },
+          {
+            "code": "gross_144",
+            "label": "[[144, 12, 12]]",
+            "noise_model": "phenomenological",
+            "rounds": 6,
+            "p": 0.01,
+            "shots": 10000,
+            "seed": 20311224,
+            "n_det_per_sector": 432,
+            "n_err_per_sector": 1224,
+            "exact_rank_per_sector": 426,
+            "params": {
+              "n_legs": 12,
+              "leg0_iters": 24,
+              "leg_iters": 18,
+              "max_solutions": 2,
+              "scale": 0.8,
+              "damping": 0.25,
+              "gamma_low": -0.3,
+              "gamma_high": 0.65,
+              "energy_gate": 999.0,
+              "dirty_eps": 0.08,
+              "llr_clip": 30.0,
+              "osd_cs_order": 12
+            },
+            "uncorrected": {
+              "errors": 9894,
+              "shots": 10000,
+              "block_error_rate": 0.9894,
+              "wilson_95_ci": [
+                0.9871964933876566,
+                0.9912276490071249
+              ],
+              "per_logical_qubit_error_rate": 0.5950916666666667,
+              "x_sector_block_error_rate": 0.9436,
+              "z_sector_block_error_rate": 0.9246,
+              "latency_us_per_shot": 0.0,
+              "analytical_physical_block_error_rate": 0.999830641057868
+            },
+            "naive_bp_cpp": {
+              "errors": 78,
+              "shots": 10000,
+              "block_error_rate": 0.0078,
+              "wilson_95_ci": [
+                0.006254775829182484,
+                0.009723232166911556
+              ],
+              "per_logical_qubit_error_rate": 0.0025916666666666666,
+              "x_sector_block_error_rate": 0.0041,
+              "z_sector_block_error_rate": 0.0037,
+              "latency_us_per_shot": 25.431641699833563,
+              "bp_convergence_rate": 0.9803,
+              "latency_us_per_shot_1t": 142.55791700270493
+            },
+            "pinforge_cavity_cpp": {
+              "errors": 0,
+              "shots": 10000,
+              "block_error_rate": 0.0,
+              "wilson_95_ci": [
+                0.0,
+                0.00038399837067659573
+              ],
+              "per_logical_qubit_error_rate": 0.0,
+              "x_sector_block_error_rate": 0.0,
+              "z_sector_block_error_rate": 0.0,
+              "latency_us_per_shot": 12.829012499423698,
+              "bp_convergence_rate": 1.0,
+              "osd_fallback_fraction": 0.0,
+              "x_bp_convergence_rate": 1.0,
+              "z_bp_convergence_rate": 1.0,
+              "n_threads": 8,
+              "backend": "cpp17_8t",
+              "latency_us_per_shot_1t": 67.37437500123633,
+              "single_thread_shots": 1000
+            },
+            "vs_naive_bp_cpp": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 78,
+                "n01_broken": 0,
+                "net_saved": 78,
+                "discordant": 78,
+                "p_value": 6.617444900424222e-24,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            },
+            "vs_uncorrected": {
+              "rel_ler_reduction_pct": 100.0,
+              "error_suppression_ratio": null,
+              "mcnemar": {
+                "n10_fixed": 9894,
+                "n01_broken": 0,
+                "net_saved": 9894,
+                "discordant": 9894,
+                "p_value": 0.0,
+                "odds_ratio": null,
+                "odds_ratio_inf": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "total_runtime_seconds": 170.58253945800243,
+  "merkle_root": "a6373d762c4be1efdab939f5a4952e933014469260cd1574c9f21a7df39f646a",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-qec-v11-turbo",
+    "public_key_b64": "XceGzPBL6PO/TM8ttHp4Fyeo0T8FZBZ6kwtaQnlC/DU=",
+    "payload_sha256": "f4306fcb5d4973fcd157c8c8c560eef3711188ef260ce9278a3a93188c1a8d49",
+    "merkle_root": "a6373d762c4be1efdab939f5a4952e933014469260cd1574c9f21a7df39f646a",
+    "signature_b64": "mf3kQ/mQh3uhUCYunT+GUtGjP89ghS2pVteG2xrD8K3Ddhe9rQqqU3FyI/vzB2NJ6Tp27gj19KlWb0PAaiNlBA==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}

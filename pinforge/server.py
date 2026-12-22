@@ -1,4 +1,4 @@
-"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.0.0."""
+"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.1.0."""
 
 from __future__ import annotations
 
@@ -23,6 +23,8 @@ _MAX_BODY_BYTES = 10 * 1024 * 1024  # 10 MB hard cap
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 _BENCHMARKS_DIR = Path(__file__).resolve().parent.parent / "benchmarks"
 _COMPUTE_LOCK = threading.Lock()
+_INDEX_LOCK = threading.Lock()
+_INDEX_CACHE: dict[int, Any] = {}
 
 _ALLOWED_QEC_TASKS = frozenset(
     {
@@ -67,6 +69,8 @@ def _health_payload() -> dict[str, Any]:
     env["sealed_benchmarks_available"] = {
         "stim_qec": (_BENCHMARKS_DIR / "stim_qec_results.json").is_file(),
         "vector_quant": (_BENCHMARKS_DIR / "vector_quant_results.json").is_file(),
+        "qec_v11_turbo": (_BENCHMARKS_DIR / "qec_v11_turbo_results.json").is_file(),
+        "qwen_kvcache": (_BENCHMARKS_DIR / "qwen_kvcache_results.json").is_file(),
     }
     return env
 
@@ -74,11 +78,29 @@ def _health_payload() -> dict[str, Any]:
 def _sealed_results_payload() -> dict[str, Any]:
     qec = _load_sealed_benchmark("stim_qec_results.json")
     vq = _load_sealed_benchmark("vector_quant_results.json")
+    qec_v11 = _load_sealed_benchmark("qec_v11_turbo_results.json")
+    qwen_kv = _load_sealed_benchmark("qwen_kvcache_results.json")
     return {
         "version": __version__,
         "stim_qec": qec if qec is not None else {"available": False},
         "vector_quant": vq if vq is not None else {"available": False},
+        "qec_v11_turbo": qec_v11 if qec_v11 is not None else {"available": False},
+        "qwen_kvcache": qwen_kv if qwen_kv is not None else {"available": False},
     }
+
+
+def _get_cached_index(ratio: int) -> Any | None:
+    """Lazy-load and cache CompressedVectorIndex once per ratio."""
+    from pinforge.live_index import CompressedVectorIndex, default_index_path
+
+    if ratio in _INDEX_CACHE:
+        return _INDEX_CACHE[ratio]
+    idx_path = default_index_path(ratio)
+    if not idx_path.is_file():
+        return None
+    idx = CompressedVectorIndex.load(idx_path, ratio=ratio)
+    _INDEX_CACHE[ratio] = idx
+    return idx
 
 
 def _parse_int(body: dict[str, Any], key: str, default: int, lo: int, hi: int) -> int:
@@ -193,16 +215,23 @@ class _PinForgeRequestHandler(BaseHTTPRequestHandler):
 
         if route == "/api/qec-live":
             try:
-                distance = _parse_int(body, "distance", 5, 3, 7)
-                if distance not in (3, 5, 7):
-                    raise ValueError("distance must be 3, 5, or 7")
+                distance = _parse_int(body, "distance", 5, 3, 9)
+                if distance not in (3, 5, 7, 9):
+                    raise ValueError("distance must be 3, 5, 7, or 9")
                 p = _parse_float(body, "p", 0.005, 0.0005, 0.02)
-                shots = _parse_int(body, "shots", 5000, 100, 25_000)
+                max_shots = 5000 if distance == 9 else 20_000
+                default_shots = 3000 if distance == 9 else 5000
+                shots = _parse_int(body, "shots", default_shots, 100, max_shots)
                 seed = _parse_int(body, "seed", 20261222, 0, 2**31 - 1)
                 task = str(body.get("task", "surface_code:rotated_memory_x"))
                 if task not in _ALLOWED_QEC_TASKS:
                     raise ValueError("unsupported Stim task")
-                include_naive = bool(body.get("include_naive_bp", True))
+                backend = str(body.get("backend", "auto"))
+                if backend not in ("auto", "cpp", "numba"):
+                    raise ValueError("backend must be auto, cpp, or numba")
+                turbo_fastpath = bool(body.get("turbo_fastpath", True))
+                default_naive = distance <= 7
+                include_naive = bool(body.get("include_naive_bp", default_naive))
             except ValueError as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -215,10 +244,101 @@ class _PinForgeRequestHandler(BaseHTTPRequestHandler):
                         seed=seed,
                         task=task,
                         include_naive_bp=include_naive,
+                        backend=backend,
+                        turbo_fastpath=turbo_fastpath,
                     )
                 self._send_json(HTTPStatus.OK, res)
             except Exception:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "qec computation failed"})
+            return
+
+        if route == "/api/gross-live":
+            try:
+                code_name = str(body.get("code_name", "gross_144"))
+                if code_name not in ("gross_144", "bb_72"):
+                    raise ValueError("code_name must be gross_144 or bb_72")
+                p = _parse_float(body, "p", 0.03, 0.001, 0.08)
+                shots = _parse_int(body, "shots", 3000, 100, 20_000)
+                seed = _parse_int(body, "seed", 20261222, 0, 2**31 - 1)
+                noise_model = str(body.get("noise_model", "code_capacity"))
+                if noise_model not in ("code_capacity", "phenomenological"):
+                    raise ValueError("noise_model must be code_capacity or phenomenological")
+                rounds = _parse_int(body, "rounds", 6, 2, 8)
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            try:
+                from pinforge.missions.qldpc_gross import run_live_gross_code_comparison
+                from pinforge.native import cpp_available
+
+                if not cpp_available():
+                    self._send_json(
+                        HTTPStatus.SERVICE_UNAVAILABLE,
+                        {"error": "native C++17 kernel unavailable on this host"},
+                    )
+                    return
+                with _COMPUTE_LOCK:
+                    res = run_live_gross_code_comparison(
+                        code_name=code_name,
+                        p=p,
+                        shots=shots,
+                        seed=seed,
+                        noise_model=noise_model,
+                        rounds=rounds,
+                    )
+                self._send_json(HTTPStatus.OK, res)
+            except Exception:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "gross code computation failed"})
+            return
+
+        if route == "/api/search-index":
+            try:
+                query = str(body.get("query", "")).strip()
+                if not query:
+                    raise ValueError("query must be a non-empty string")
+                if len(query) > 512:
+                    raise ValueError("query exceeds 512 characters")
+                top_k = _parse_int(body, "top_k", 8, 1, 25)
+                index_key = str(body.get("index", "16x")).lower()
+                if index_key not in ("16x", "32x"):
+                    raise ValueError("index must be 16x or 32x")
+                ratio = 16 if index_key == "16x" else 32
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            try:
+                with _INDEX_LOCK:
+                    idx = _get_cached_index(ratio)
+                    if idx is None:
+                        self._send_json(
+                            HTTPStatus.SERVICE_UNAVAILABLE,
+                            {
+                                "available": False,
+                                "status": "unavailable",
+                                "index": index_key,
+                                "error": "local compressed index not built on this machine",
+                            },
+                        )
+                        return
+                    res = idx.search(query, top_k=top_k)
+                    st = idx.stats()
+                res["available"] = True
+                res["index"] = index_key
+                res["n_vectors"] = st["n_vectors"]
+                res["bytes_per_vec"] = st["bytes_per_vec"]
+                res["packed_vectors_mb"] = st.get("packed_vectors_mb")
+                res["compression_ratio_vs_active_fp32"] = st.get("compression_ratio_vs_active_fp32")
+                res["scoring_backend"] = st.get("scoring_backend")
+                self._send_json(HTTPStatus.OK, res)
+            except Exception as exc:
+                self._send_json(
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                    {
+                        "available": False,
+                        "status": "unavailable",
+                        "error": f"live index search unavailable ({type(exc).__name__})",
+                    },
+                )
             return
 
         if route == "/api/quant-live":

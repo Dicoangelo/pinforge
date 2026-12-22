@@ -16,22 +16,31 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify C++17 compiler
+        run: g++ --version
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install setuptools wheel numpy scipy stim pymatching pytest ruff
           python -m pip install --no-build-isolation --no-deps -e .
 
+      - name: Compile native C++17 cavity_core kernel
+        run: |
+          python -c 'from pinforge.native import build_native, cpp_available; p = build_native(force=True); assert p is not None and cpp_available(), "C++17 build failed"; print("Built:", p)'
+
       - name: Lint with ruff
         run: ruff check .
 
-      - name: Run test suite (includes live Google Stim + PyMatching)
+      - name: Run test suite (C++17 Turbo + IBM Gross + Google Stim + Ed25519)
         run: pytest -v
 
-      - name: Smoke test CLI
+      - name: Smoke test CLI (v1.1.0)
         run: |
           pinforge missions
           pinforge verify-quant --ratio 16 --n-vectors 600 --dim 128 --seed 20261222 --json > /tmp/vq.json
           python -c 'import json; d = json.load(open("/tmp/vq.json")); assert d["budget_bytes"] == 32; assert len(d["results"]) >= 5'
-          pinforge verify-qec --distance 3 --p 0.005 --shots 1000 --seed 20261222 --skip-naive-bp --json > /tmp/qec.json
-          python -c 'import json; d = json.load(open("/tmp/qec.json")); assert d["pinforge_cavity_mwpm"]["shots"] == 1000'
+          pinforge verify-qec --backend cpp --turbo --distance 5 --p 0.005 --shots 1000 --seed 20261222 --skip-naive-bp --json > /tmp/qec.json
+          python -c 'import json; d = json.load(open("/tmp/qec.json")); assert d["pinforge_cavity_mwpm"]["shots"] == 1000; assert d["pinforge_cavity_mwpm"]["backend"].startswith("cpp17_turbo")'
+          pinforge verify-gross --code gross_144 --p 0.03 --shots 500 --seed 20261222 --json > /tmp/gross.json
+          python -c 'import json; d = json.load(open("/tmp/gross.json")); assert d["shots"] == 500; assert d["pinforge_cavity_cpp"]["block_error_rate"] < d["naive_bp_cpp"]["block_error_rate"]'

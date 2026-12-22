@@ -1,4 +1,4 @@
-"""Deterministic test suite for PinForge v1.0.0."""
+"""Deterministic test suite for PinForge v1.1.0."""
 
 from __future__ import annotations
 
@@ -338,6 +338,118 @@ def test_sealed_stim_qec_benchmark_verifies() -> None:
     assert summary["wins_vs_naive_bp_mwpm"] == 12
 
 
+def test_sealed_qec_v11_turbo_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "qec_v11_turbo_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+    assert data["numba_cpp_exact_parity"]["verified"] is True
+    gs = data["google_stim_v11_turbo"]["summary"]
+    assert gs["total_shots"] == 510_000
+    assert gs["num_cells"] == 12
+    assert gs["ties_or_wins_vs_pymatching_corr"] == 12
+    g144_ph = data["ibm_bb_qldpc"]["gross_144"]["phenomenological_r6"]["cells"]
+    assert sum(c["pinforge_cavity_cpp"]["errors"] for c in g144_ph) == 0
+    assert sum(c["pinforge_cavity_cpp"]["shots"] for c in g144_ph) == 40_000
+
+
+def test_sealed_qwen_kvcache_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "qwen_kvcache_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+    kv = data["qwen_kvcache"]
+    assert kv["passkey_niah"]["8x_2bit"]["pinforge_quasiquant_kv"]["exact_hits"] == 20
+    assert kv["passkey_niah"]["8x_2bit"]["kivi_per_channel_k"]["exact_hits"] == 16
+    assert kv["passkey_niah"]["8x_2bit"]["uniform_per_token"]["exact_hits"] == 0
+    assert data["live_vector_index_16x"]["n_vectors"] == 28_187
+
+
+# ---------------------------------------------------------------------------
+# Native C++17 QEC Turbo & IBM Bivariate Bicycle qLDPC tests
+# ---------------------------------------------------------------------------
+
+
+def test_native_cpp17_builds_and_matches_numba_parity() -> None:
+    from pinforge.native import build_native, cpp_available
+
+    lib_path = build_native(force=False)
+    if not cpp_available():
+        pytest.skip("No C++17 compiler available in environment")
+    assert lib_path is not None and lib_path.is_file()
+
+    dem = compile_stim_dem(3, 0.007)
+    dets, _ = dem.circuit.compile_detector_sampler(seed=2026).sample(1000, separate_observables=True)
+    dets_u8 = np.ascontiguousarray(dets, dtype=np.uint8)
+    params = {
+        "n_legs": 20,
+        "leg0_iters": 20,
+        "leg_iters": 16,
+        "max_solutions": 3,
+        "scale": 0.88,
+        "damping": 0.20,
+        "gamma_low": -0.30,
+        "gamma_high": 0.75,
+        "energy_gate": 999.0,
+        "dirty_eps": 0.10,
+        "llr_clip": 30.0,
+    }
+    corr_p, _ = decode_pymatching_corr(dem, dets_u8)
+    nb_p, _, nb_meta = decode_pinforge_cavity(
+        dem, dets_u8, params=params, seed=2026, fallback_preds=corr_p, backend="numba"
+    )
+    cpp_p, _, cpp_meta = decode_pinforge_cavity(
+        dem, dets_u8, params=params, seed=2026, fallback_preds=corr_p, backend="cpp", n_threads=4
+    )
+    assert cpp_meta["backend"].startswith("cpp17")
+    if nb_meta["backend"] == "numba_parallel":
+        assert int(np.sum(nb_p != cpp_p)) == 0
+    else:
+        assert int(np.sum(nb_p != cpp_p)) <= 5
+
+
+@pytest.mark.parametrize("code_name,expected_n,expected_rank", [("bb_72", 72, 30), ("gross_144", 144, 66)])
+def test_ibm_bb_qldpc_css_algebra_and_cpp_decode(
+    code_name: str, expected_n: int, expected_rank: int
+) -> None:
+    from pinforge.missions.qldpc_gross import build_bb_code, run_live_gross_code_comparison
+    from pinforge.native import cpp_available
+
+    code = build_bb_code(code_name)
+    alg = code.check_commutation_and_symplectic()
+    assert code.n == expected_n
+    assert code.k == 12
+    assert alg["hx_hz_comm_nnz"] == 0
+    assert alg["hx_lz_nnz"] == 0
+    assert alg["hz_lx_nnz"] == 0
+    assert alg["symplectic_identity_ok"] is True
+    assert alg["rank_X"] == expected_rank
+    assert alg["rank_Z"] == expected_rank
+    assert "ValueError" in code.pymatching_error
+
+    if not cpp_available():
+        pytest.skip("No C++17 compiler available for IBM BB qLDPC decoding")
+    res = run_live_gross_code_comparison(code_name=code_name, p=0.03, shots=800, seed=20261222)
+    assert res["pinforge_cavity_cpp"]["block_error_rate"] < res["naive_bp_cpp"]["block_error_rate"]
+    assert res["pinforge_cavity_cpp"]["bp_convergence_rate"] >= 0.99
+
+
+def test_optional_local_qwen_and_live_index() -> None:
+    from pinforge.live_index import CompressedVectorIndex, default_index_path
+
+    idx_path = default_index_path(16)
+    if not idx_path.is_file():
+        pytest.skip("Local compressed .pfidx index not built on this machine")
+    idx = CompressedVectorIndex.load(idx_path, ratio=16)
+    st = idx.stats()
+    assert st["n_vectors"] == 28_187
+    qvec = np.zeros(idx.dim, dtype=np.float32)
+    qvec[0] = 1.0
+    hits, ms = idx.search_vector(qvec, top_k=5)
+    assert len(hits) == 5
+    assert ms >= 0.0
+
+
 # ---------------------------------------------------------------------------
 # Live HTTP API Server tests (ephemeral port)
 # ---------------------------------------------------------------------------
@@ -379,15 +491,22 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     status, headers, health = _http_json(f"{studio_url}/api/health")
     assert status == 200
     assert headers.get("X-Content-Type-Options") == "nosniff"
-    assert health["version"] == "1.0.0"
+    assert health["version"] == "1.1.0"
+    assert "cpp_native_ready" in health
+    assert "gross_code_ready" in health
+    assert health["qwen_results_ready"] is True
+    assert "live_index_ready" in health
     assert health["sealed_benchmarks_available"]["vector_quant"] is True
+    assert health["sealed_benchmarks_available"]["qec_v11_turbo"] is True
+    assert health["sealed_benchmarks_available"]["qwen_kvcache"] is True
 
 
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
     assert status == 200
-    assert sealed["vector_quant"]["available"] is True
-    assert sealed["vector_quant"]["verification"]["valid"] is True
+    for key in ("stim_qec", "vector_quant", "qec_v11_turbo", "qwen_kvcache"):
+        assert sealed[key]["available"] is True
+        assert sealed[key]["verification"]["valid"] is True
 
     rep = sealed["vector_quant"]["report"]
     st_ok, _, ok = _http_json(f"{studio_url}/api/verify-ledger", {"report": rep})
@@ -406,11 +525,35 @@ def test_server_live_quant_qec_forge_endpoints(studio_url: str) -> None:
 
     st_q, _, qec = _http_json(
         f"{studio_url}/api/qec-live",
-        {"distance": 3, "p": 0.005, "shots": 1000, "seed": 42, "include_naive_bp": False},
+        {
+            "distance": 3,
+            "p": 0.005,
+            "shots": 1000,
+            "seed": 42,
+            "include_naive_bp": False,
+            "backend": "auto",
+            "turbo_fastpath": True,
+        },
     )
     assert st_q == 200
     assert qec["pinforge_cavity_mwpm"]["shots"] == 1000
     assert "vs_pymatching_mwpm" in qec
+
+    st_q9, _, qec9 = _http_json(
+        f"{studio_url}/api/qec-live",
+        {
+            "distance": 9,
+            "p": 0.005,
+            "shots": 9000,  # should clamp to 5000 for d=9
+            "seed": 42,
+            "include_naive_bp": False,
+            "backend": "auto",
+            "turbo_fastpath": True,
+        },
+    )
+    assert st_q9 == 200
+    assert qec9["distance"] == 9
+    assert qec9["shots"] == 5000
 
     st_f, _, forge = _http_json(
         f"{studio_url}/api/forge-live",
@@ -421,6 +564,37 @@ def test_server_live_quant_qec_forge_endpoints(studio_url: str) -> None:
 
     st_err, _, err = _http_json(f"{studio_url}/api/forge-live", {"mission": "unknown_mission"})
     assert st_err == 400 and "error" in err
+
+
+def test_server_gross_live_and_search_endpoints(studio_url: str) -> None:
+    from pinforge.native import cpp_available
+
+    if cpp_available():
+        st_g, _, gross = _http_json(
+            f"{studio_url}/api/gross-live",
+            {"code_name": "gross_144", "p": 0.03, "shots": 600, "seed": 20261222},
+        )
+        assert st_g == 200
+        assert gross["code"] == "gross_144"
+        assert gross["shots"] == 600
+        assert gross["pinforge_cavity_cpp"]["block_error_rate"] < gross["naive_bp_cpp"]["block_error_rate"]
+    else:
+        st_g, _, gross = _http_json(
+            f"{studio_url}/api/gross-live",
+            {"code_name": "gross_144", "p": 0.03, "shots": 600},
+        )
+        assert st_g == 503
+
+    st_s_bad, _, _ = _http_json(f"{studio_url}/api/search-index", {"query": "   "})
+    assert st_s_bad == 400
+
+    from pinforge.live_index import default_index_path
+
+    if not default_index_path(16).is_file():
+        st_s, _, body = _http_json(
+            f"{studio_url}/api/search-index", {"query": "quantum error correction", "top_k": 3}
+        )
+        assert st_s == 503 and body["available"] is False
 
 
 # ---------------------------------------------------------------------------
@@ -437,7 +611,7 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
     )
     assert p_m.returncode == 0
     info = json.loads(p_m.stdout)
-    assert info["version"] == "1.0.0"
+    assert info["version"] == "1.1.0"
 
     out_path = tmp_path / "cli_report.json"
     p_f = subprocess.run(
@@ -483,3 +657,61 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
         check=False,
     )
     assert p_bad.returncode == 1 and "INVALID" in p_bad.stdout
+
+
+def test_cli_verify_gross_and_qec_cpp_turbo() -> None:
+    from pinforge.native import cpp_available
+
+    if not cpp_available():
+        pytest.skip("No C++17 compiler available for CLI C++17 tests")
+
+    p_g = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pinforge.cli",
+            "verify-gross",
+            "--code",
+            "gross_144",
+            "--p",
+            "0.03",
+            "--shots",
+            "600",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_g.returncode == 0
+    g_data = json.loads(p_g.stdout)
+    assert g_data["code"] == "gross_144"
+    assert g_data["shots"] == 600
+    assert g_data["pinforge_cavity_cpp"]["block_error_rate"] < g_data["naive_bp_cpp"]["block_error_rate"]
+
+    p_q = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pinforge.cli",
+            "verify-qec",
+            "--backend",
+            "cpp",
+            "--turbo",
+            "--distance",
+            "5",
+            "--p",
+            "0.005",
+            "--shots",
+            "1000",
+            "--skip-naive-bp",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_q.returncode == 0
+    q_data = json.loads(p_q.stdout)
+    assert q_data["turbo_fastpath"] is True
+    assert q_data["pinforge_cavity_mwpm"]["backend"].startswith("cpp17_turbo")

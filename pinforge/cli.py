@@ -1,4 +1,4 @@
-"""Unified command-line interface for PinForge v1.0.0."""
+"""Unified command-line interface for PinForge v1.1.0."""
 
 from __future__ import annotations
 
@@ -29,6 +29,20 @@ DEFAULT_CAVITY_PARAMS: dict[str, Any] = {
     "llr_clip": 30.0,
 }
 
+TURBO_CAVITY_PARAMS: dict[str, Any] = {
+    "fast_leg0_iters": 8,
+    "n_legs": 3,
+    "leg_iters": 8,
+    "max_solutions": 2,
+    "scale": 0.88,
+    "damping": 0.20,
+    "gamma_low": -0.30,
+    "gamma_high": 0.75,
+    "energy_gate": 999.0,
+    "dirty_eps": 0.15,
+    "llr_clip": 30.0,
+}
+
 _BENCHMARKS_DIR = Path(__file__).resolve().parent.parent / "benchmarks"
 
 
@@ -41,15 +55,41 @@ def _package_version(pkg: str) -> str | None:
         return None
 
 
+def _probe_live_index(ratio: int = 16) -> tuple[bool, int | None]:
+    """Check whether the local compressed index archive exists and read its vector count."""
+    import zipfile
+
+    try:
+        from pinforge.live_index import default_index_path
+
+        idx_path = default_index_path(ratio)
+        if not idx_path.is_file():
+            return False, None
+        with zipfile.ZipFile(idx_path, mode="r") as zf:
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+        n_vec = manifest.get("n_vectors")
+        return True, int(n_vec) if isinstance(n_vec, (int, float)) else None
+    except Exception:
+        return False, None
+
+
 def _probe_environment() -> dict[str, Any]:
     stim_ver = _package_version("stim")
     pm_ver = _package_version("pymatching")
     numba_ver = _package_version("numba")
     qec_ready = bool(stim_ver and pm_ver)
     try:
+        from pinforge.native import cpp_available
+
+        cpp_ready = bool(cpp_available())
+    except Exception:
+        cpp_ready = False
+    try:
         arxiv_ready = bool(ExteriorMechanismMiner().is_arxiv_available())
     except Exception:
         arxiv_ready = False
+    qwen_ready = (_BENCHMARKS_DIR / "qwen_kvcache_results.json").is_file()
+    live_idx_ready, live_idx_n_vec = _probe_live_index(16)
 
     return {
         "version": __version__,
@@ -57,6 +97,11 @@ def _probe_environment() -> dict[str, Any]:
         "pymatching_version": pm_ver,
         "numba_version": numba_ver,
         "qec_ready": qec_ready,
+        "cpp_native_ready": cpp_ready,
+        "gross_code_ready": cpp_ready,
+        "qwen_results_ready": qwen_ready,
+        "live_index_ready": live_idx_ready,
+        "live_index_n_vectors": live_idx_n_vec,
         "arxiv_ready": arxiv_ready,
         "missions": [
             {
@@ -64,6 +109,13 @@ def _probe_environment() -> dict[str, Any]:
                 "name": "Google Stim Circuit-Level QEC",
                 "available": qec_ready,
                 "primary_metric": "mean_ler (lower is better)",
+                "secondary_metric": "latency_us_per_shot",
+            },
+            {
+                "id": "qldpc_gross",
+                "name": "IBM Bivariate Bicycle qLDPC Gross Code [[144,12,12]]",
+                "available": cpp_ready,
+                "primary_metric": "block_error_rate (lower is better)",
                 "secondary_metric": "latency_us_per_shot",
             },
             {
@@ -108,6 +160,9 @@ def run_qec_head_to_head(
     seed: int = 20261222,
     task: str = "surface_code:rotated_memory_x",
     include_naive_bp: bool = True,
+    backend: str = "auto",
+    turbo_fastpath: bool = False,
+    n_threads: int = 8,
 ) -> dict[str, Any]:
     """Execute a live reproducible head-to-head on unmodified Google Stim + PyMatching."""
     import pymatching
@@ -123,14 +178,27 @@ def run_qec_head_to_head(
         decoder_stats,
         warmup_numba_kernels,
     )
+    from pinforge.native import cpp_available
+
+    if backend not in ("auto", "cpp", "numba"):
+        raise ValueError(f"Unsupported backend {backend!r}; expected auto, cpp, or numba")
+    has_cpp = bool(cpp_available())
+    if backend == "cpp" and not has_cpp:
+        raise RuntimeError("Native C++17 backend requested but no C++17 compiler/library is available.")
+    use_cpp = (backend in ("auto", "cpp")) and has_cpp
 
     d = int(distance)
     p_val = float(p)
     n_shots = int(shots)
     seed_i = int(seed)
-    pf_params, params_source = load_verified_qec_winner_params()
+    if turbo_fastpath and use_cpp:
+        pf_params = dict(TURBO_CAVITY_PARAMS)
+        params_source = "v11_turbo_config"
+    else:
+        pf_params, params_source = load_verified_qec_winner_params()
 
-    warmup_numba_kernels(3, 0.005)
+    if not use_cpp:
+        warmup_numba_kernels(3, 0.005)
     dem = compile_stim_dem(d, p_val, task=task)
     sampler = dem.circuit.compile_detector_sampler(seed=seed_i)
     dets, obs = sampler.sample(n_shots, separate_observables=True)
@@ -154,6 +222,8 @@ def run_qec_head_to_head(
         "decomposable": bool(dem.decomposable),
         "params_source": params_source,
         "params": pf_params,
+        "turbo_fastpath": bool(turbo_fastpath and use_cpp),
+        "requested_backend": backend,
     }
 
     if dem.decomposable:
@@ -182,7 +252,10 @@ def run_qec_head_to_head(
             mechanism_family="cavity_relay_corr",
             params=pf_params,
             seed=seed_i,
-            fallback_preds=corr_p,
+            fallback_preds=None if use_cpp else corr_p,
+            backend="cpp" if use_cpp else "numba",
+            n_threads=int(n_threads),
+            turbo_fastpath=bool(turbo_fastpath and use_cpp),
         )
         result["pinforge_cavity_mwpm"] = {**decoder_stats(obs1, pf_p, pf_us), **pf_meta}
         result["vs_pymatching_mwpm"] = comparison_vs_baseline(obs1, mwpm_p, pf_p)
@@ -197,6 +270,9 @@ def run_qec_head_to_head(
             mechanism_family="cavity_relay_osd",
             params={**pf_params, "osd_cs_order": 16},
             seed=seed_i,
+            backend="cpp" if use_cpp else "numba",
+            n_threads=int(n_threads),
+            turbo_fastpath=bool(turbo_fastpath and use_cpp),
         )
         result["pymatching_mwpm"] = {"supported": False, "reason": "non_decomposable_hypergraph"}
         result["pymatching_corr"] = {"supported": False, "reason": "non_decomposable_hypergraph"}
@@ -261,10 +337,18 @@ def _cmd_missions(args: argparse.Namespace) -> int:
         return 0
     print(f"PinForge v{env['version']}")
     print(
-        f"  stim:       {env['stim_version'] or 'missing'}\n"
-        f"  pymatching: {env['pymatching_version'] or 'missing'}\n"
-        f"  numba:      {env['numba_version'] or 'missing (NumPy fallback)'}\n"
-        f"  arxiv_3.26m: {'ready' if env['arxiv_ready'] else 'offline (built-in catalog)'}"
+        f"  stim:        {env['stim_version'] or 'missing'}\n"
+        f"  pymatching:  {env['pymatching_version'] or 'missing'}\n"
+        f"  numba:       {env['numba_version'] or 'missing (NumPy fallback)'}\n"
+        f"  cpp17_turbo: {'ready' if env['cpp_native_ready'] else 'unavailable (no compiler)'}\n"
+        f"  qwen_sealed: {'ready' if env['qwen_results_ready'] else 'missing'}\n"
+        f"  live_index:  "
+        + (
+            f"ready ({env['live_index_n_vectors']:,} vectors, 16x)"
+            if env["live_index_ready"] and env["live_index_n_vectors"] is not None
+            else ("ready" if env["live_index_ready"] else "not built locally")
+        )
+        + f"\n  arxiv_3.26m: {'ready' if env['arxiv_ready'] else 'offline (built-in catalog)'}"
     )
     print("\nAvailable missions:")
     for m in env["missions"]:
@@ -333,6 +417,8 @@ def _cmd_verify_qec(args: argparse.Namespace) -> int:
         seed=args.seed,
         task=args.task,
         include_naive_bp=not args.skip_naive_bp,
+        backend=args.backend,
+        turbo_fastpath=args.turbo,
     )
     if args.json:
         print(json.dumps(res, indent=2))
@@ -395,6 +481,117 @@ def _cmd_verify_qec(args: argparse.Namespace) -> int:
         f"  BP convergence: {pf['bp_convergence_rate']:.4f} | "
         f"params: {res['params_source']} | backend: {pf['backend']} ({pf['n_threads']} threads)"
     )
+    return 0
+
+
+def _cmd_verify_gross(args: argparse.Namespace) -> int:
+    from pinforge.missions.qldpc_gross import run_live_gross_code_comparison
+
+    res = run_live_gross_code_comparison(
+        code_name=args.code,
+        p=args.p,
+        shots=args.shots,
+        seed=args.seed,
+        noise_model=args.noise_model,
+        rounds=args.rounds,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+        return 0
+
+    ci = res["code_info"]
+    unc = res["uncorrected"]
+    nb = res["naive_bp_cpp"]
+    pf = res["pinforge_cavity_cpp"]
+    vs_nb = res["vs_naive_bp_cpp"]
+    print(
+        f"PinForge Live IBM Bivariate Bicycle qLDPC Verification\n"
+        f"  code={ci['label']} ({res['code']}) | model={res['noise_model']} "
+        f"(R={res['rounds']}) | p={res['p']} | shots={res['shots']} | seed={res['seed']}\n"
+        f"  CSS check: H_X H_Z^T nnz={ci['algebra_verified']['hx_hz_comm_nnz']} | "
+        f"k={ci['k']} | check_weight={ci['check_weight']} | qubit_degree={ci['qubit_degree']}\n"
+        f"  PyMatching: unsupported ({ci['pymatching_error']})"
+    )
+    print(f"\n  {'Decoder':<26} {'Block p_L':>10} {'Errors':>8} {'Per-Q':>9} {'8T us':>8} {'1T us':>8}")
+    print(f"  {'-' * 74}")
+    print(
+        f"  {'Uncorrected':<26} {unc['block_error_rate']:>10.5f} {unc['errors']:>8d} "
+        f"{unc['per_logical_qubit_error_rate']:>9.5f} {'-':>8} {'-':>8}"
+    )
+    nb_1t = f"{nb['latency_us_per_shot_1t']:.2f}" if "latency_us_per_shot_1t" in nb else "-"
+    pf_1t = f"{pf['latency_us_per_shot_1t']:.2f}" if "latency_us_per_shot_1t" in pf else "-"
+    print(
+        f"  {'Naive BP (C++17)':<26} {nb['block_error_rate']:>10.5f} {nb['errors']:>8d} "
+        f"{nb['per_logical_qubit_error_rate']:>9.5f} {nb['latency_us_per_shot']:>8.2f} {nb_1t:>8}"
+    )
+    print(
+        f"  {'PinForge-Cavity (C++17)':<26} {pf['block_error_rate']:>10.5f} {pf['errors']:>8d} "
+        f"{pf['per_logical_qubit_error_rate']:>9.5f} {pf['latency_us_per_shot']:>8.2f} {pf_1t:>8}"
+    )
+    print(
+        f"\n  vs Naive BP C++17: {-vs_nb['rel_ler_reduction_pct']:+6.2f}% block error | "
+        f"McNemar p={_fmt_p(vs_nb['mcnemar']['p_value'])} "
+        f"(fixed={vs_nb['mcnemar']['n10_fixed']}, broken={vs_nb['mcnemar']['n01_broken']})\n"
+        f"  BP convergence: {pf['bp_convergence_rate']:.4f} | "
+        f"OSD-CS fallback: {pf['osd_fallback_fraction']:.4f} | backend: {pf['backend']}"
+    )
+    return 0
+
+
+def _cmd_search(args: argparse.Namespace) -> int:
+    from pinforge.live_index import CompressedVectorIndex, default_index_path
+
+    ratio = 16 if args.index == "16x" else 32
+    idx_path = default_index_path(ratio)
+    if not idx_path.is_file():
+        payload = {
+            "available": False,
+            "reason": "index_not_built",
+            "index": args.index,
+            "index_filename": idx_path.name,
+            "message": (
+                f"Local compressed index '{idx_path.name}' is not built on this machine. "
+                "Run CompressedVectorIndex.build_from_antigravity_db() to create it locally."
+            ),
+        }
+        print(json.dumps(payload, indent=2) if args.json else payload["message"])
+        return 1
+
+    try:
+        idx = CompressedVectorIndex.load(idx_path, ratio=ratio)
+        res = idx.search(args.query, top_k=args.top_k)
+        st = idx.stats()
+        res["available"] = True
+        res["index"] = args.index
+        res["n_vectors"] = st["n_vectors"]
+        res["bytes_per_vec"] = st["bytes_per_vec"]
+        res["packed_vectors_mb"] = st.get("packed_vectors_mb")
+        res["compression_ratio_vs_active_fp32"] = st.get("compression_ratio_vs_active_fp32")
+        res["scoring_backend"] = st.get("scoring_backend")
+    except Exception as exc:
+        err = {
+            "available": False,
+            "reason": f"search_error:{type(exc).__name__}",
+            "message": f"Failed to run local semantic search ({type(exc).__name__}).",
+        }
+        print(json.dumps(err, indent=2) if args.json else err["message"])
+        return 1
+
+    if args.json:
+        print(json.dumps(res, indent=2))
+        return 0
+
+    print(
+        f"PinForge Live {args.index} Compressed Search ({res['n_vectors']:,} vectors, "
+        f"{res['packed_vectors_mb']} MB packed, {res['bytes_per_vec']} B/vec)\n"
+        f"  query: {res['query']!r}\n"
+        f"  index_search_ms: {res['index_search_ms']:.3f} ms | "
+        f"embed_ms: {res['embed_ms']:.1f} ms | backend: {res['scoring_backend']}"
+    )
+    for hit in res["hits"]:
+        proj = f" [{hit['project']}]" if hit.get("project") else ""
+        print(f"\n  #{hit['rank']} score={hit['score']:.4f}{proj}")
+        print(f"    {hit['snippet']}")
     return 0
 
 
@@ -469,7 +666,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pinforge",
-        description="PinForge v1.0.0: Autonomous cross-silo R&D compiler and verifier.",
+        description="PinForge v1.1.0: Autonomous cross-silo R&D compiler and verifier.",
     )
     parser.add_argument("--version", action="version", version=f"pinforge {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -493,14 +690,39 @@ def build_parser() -> argparse.ArgumentParser:
     p_f.set_defaults(func=_cmd_forge)
 
     p_q = sub.add_parser("verify-qec", help="Run live head-to-head on Google Stim + PyMatching.")
-    p_q.add_argument("--distance", type=int, choices=(3, 5, 7), default=5)
+    p_q.add_argument("--distance", type=int, choices=(3, 5, 7, 9), default=5)
     p_q.add_argument("--p", type=float, default=0.005)
     p_q.add_argument("--shots", type=int, default=10_000)
     p_q.add_argument("--seed", type=int, default=20261222)
     p_q.add_argument("--task", type=str, default="surface_code:rotated_memory_x")
+    p_q.add_argument("--backend", choices=("auto", "cpp", "numba"), default="auto")
+    p_q.add_argument("--turbo", action="store_true", help="Enable C++17 lazy-epoch turbo fastpath.")
     p_q.add_argument("--skip-naive-bp", action="store_true")
     p_q.add_argument("--json", action="store_true")
     p_q.set_defaults(func=_cmd_verify_qec)
+
+    p_g = sub.add_parser(
+        "verify-gross",
+        help="Run live native C++17 decoding on IBM Nature 2024 BB qLDPC codes.",
+    )
+    p_g.add_argument("--code", choices=("gross_144", "bb_72"), default="gross_144")
+    p_g.add_argument("--p", type=float, default=0.03)
+    p_g.add_argument("--shots", type=int, default=3000)
+    p_g.add_argument("--seed", type=int, default=20261222)
+    p_g.add_argument("--noise-model", choices=("code_capacity", "phenomenological"), default="code_capacity")
+    p_g.add_argument("--rounds", type=int, default=6)
+    p_g.add_argument("--json", action="store_true")
+    p_g.set_defaults(func=_cmd_verify_gross)
+
+    p_sr = sub.add_parser(
+        "search",
+        help="Run live compressed semantic search over the local 16x/32x .pfidx index.",
+    )
+    p_sr.add_argument("query", type=str)
+    p_sr.add_argument("--top-k", type=int, default=8)
+    p_sr.add_argument("--index", choices=("16x", "32x"), default="16x")
+    p_sr.add_argument("--json", action="store_true")
+    p_sr.set_defaults(func=_cmd_search)
 
     p_vq = sub.add_parser("verify-quant", help="Run live 8x/16x/32x vector compression head-to-head.")
     p_vq.add_argument("--ratio", type=int, choices=(8, 16, 32), default=16)

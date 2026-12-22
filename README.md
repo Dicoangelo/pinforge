@@ -1,10 +1,10 @@
-# PinForge v1.0.0
+# PinForge v1.1.0
 
-**Autonomous Cross-Silo R&D Compiler with Cryptographically Sealed Experiment Ledgers.**
+**Autonomous Cross-Silo R&D Compiler with Native C++17 QEC Turbo, IBM Gross Code Decoding, Live LLM KV-Cache Compression, Sub-Millisecond Compressed Search, and Cryptographically Sealed Ledgers.**
 
-PinForge runs a four-stage scientific evolution loop that mines disjoint-silo mechanisms from outside fields, actively rejects near-duplicate parameter tweaks, explores a curvature-repelled Pareto shell under strict feasibility gates, evaluates the validation winner **once** on unseen held-out data, and seals every ledger with pure-stdlib RFC 8032 **Ed25519** signatures and RFC 6962 **SHA-256 Merkle** roots.
+PinForge runs a four-stage scientific evolution loop that mines disjoint-silo mechanisms from outside fields, rejects near-duplicate parameter tweaks, explores a curvature-repelled Pareto shell under strict feasibility gates, evaluates the validation winner **once** on unseen held-out data, and seals every receipt with pure-stdlib RFC 8032 **Ed25519** signatures and RFC 6962 **SHA-256 Merkle** roots.
 
-Every claim below can be reproduced live on your own machine in under 30 seconds against unmodified Google `stim`, Google `pymatching`, and byte-matched `uint8` vector codecs.
+Every claim below can be reproduced live on your own machine in seconds against unmodified Google `stim`, Google `pymatching`, native C++17 IBM Bivariate Bicycle qLDPC matrices, and byte-packed `uint8` codecs.
 
 ---
 
@@ -15,22 +15,41 @@ git clone https://github.com/Dicoangelo/pinforge.git
 cd pinforge
 python3 -m pip install -e ".[qec,dev]"
 
-# 1. Live Google Stim + PyMatching head-to-head (MWPM, CorrMWPM, Naive-BP, PinForge-CavityMWPM)
-pinforge verify-qec --distance 5 --p 0.005 --shots 10000
+# 1. Live Google Stim + PyMatching head-to-head (C++17 Turbo, now supporting d=3,5,7,9)
+pinforge verify-qec --backend cpp --turbo --distance 5 --p 0.005 --shots 10000
 
-# 2. Live 16x vector / KV-cache compression head-to-head (exact packed uint8 bytes)
+# 2. Live IBM Nature 2024 Gross Code [[144,12,12]] decoding in < 1 second (100% C++17)
+pinforge verify-gross --code gross_144 --p 0.03 --shots 3000
+
+# 3. Live 16x vector / KV-cache compression head-to-head (exact packed uint8 bytes)
 pinforge verify-quant --ratio 16 --n-vectors 4000
 
-# 3. Verify Ed25519 + RFC 6962 Merkle integrity of sealed benchmark receipts
+# 4. Live sub-10ms search over a locally built 16x/32x compressed .pfidx index
+pinforge search "quantum error correction belief propagation" --top-k 8 --index 16x
+
+# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 4 sealed benchmark receipts
 pinforge verify-ledger benchmarks/stim_qec_results.json
+pinforge verify-ledger benchmarks/qec_v11_turbo_results.json
+pinforge verify-ledger benchmarks/qwen_kvcache_results.json
 pinforge verify-ledger benchmarks/vector_quant_results.json
 
-# 4. Run the full 4-stage compiler on any mission and emit a sealed report
+# 6. Run the full 4-stage compiler and emit a sealed report
 pinforge forge --mission rosenbrock --generations 4 --pop-size 6 --out ledger.pinforge.json
 
-# 5. Launch the offline Black Amethyst Web Studio (100% stdlib HTTP, zero external CDNs)
+# 7. Launch the offline 6-workspace Black Amethyst Web Studio (zero external CDNs)
 pinforge serve --host 127.0.0.1 --port 8767
 ```
+
+---
+
+## What's New in v1.1.0
+
+| Breakthrough | Key Verified Result | Sealed Receipt |
+| --- | --- | --- |
+| **Native C++17 QEC Turbo + `d=9`** | Up to **25.4x faster** than v1.0 Numba (`3.7x-12.4x` Turbo, `4.9x-25.4x` Fast-L0); **0 / 7,000** bit diffs exact parity vs Numba; **`d=9, p=0.003`: `-66.7%` LER vs MWPM** (`p = 7.81e-3`); pooled `-28.4%` vs MWPM (`p = 6.87e-94`) and `-7.9%` vs CorrMWPM (`p = 2.78e-14`) across `510,000` unseen shots | `benchmarks/qec_v11_turbo_results.json` |
+| **IBM *Nature* 2024 Gross Code `[[144,12,12]]`** | **`0 / 40,000` block errors** across all 6-round phenomenological cells (`6.11-12.83 us/shot` 8T); **`-99.9%` block error vs Naive BP C++17** at `p=0.03` code-capacity (`1.31 us/shot` 8T, `6.88 us/shot` 1T, `9,876x` below physical `1-(1-p)^144`) where `PyMatching` fails with `ValueError` | `benchmarks/qec_v11_turbo_results.json` |
+| **Real `Qwen2.5-1.5B` 28-Layer KV-Cache** | **`20 / 20` (100%) 2-bit Passkey NIAH** vs KIVI `16/20` (80%) and Uniform `0/20` (0%); **`3.67x` lower KL vs KIVI** at `8x` (`0.1364` vs `0.5005`, `p = 9.12e-79`); **`4.94x` smaller dPPL** (`+6.44` vs `+31.81`), using strictly fewer bytes per dim than both Uniform and KIVI | `benchmarks/qwen_kvcache_results.json` |
+| **Live `0.908 ms` `16x` Compressed Search Index** | `28,187` clean `384`-d `all-MiniLM-L6-v2` vectors packed into **`2.58 MB`** (`96 B/vec`, `16.0x` active / `42.7x` padded), **`0.908 ms` mean search** (`1.73x` faster than FP32 `1.575 ms`, `R@10 = 0.8764`, pure NumPy `4.431 ms`); `32x` hits **`0.776 ms`** in `1.29 MB` | `benchmarks/qwen_kvcache_results.json` |
 
 ---
 
@@ -45,97 +64,118 @@ pinforge serve --host 127.0.0.1 --port 8767
 
 ---
 
-## Mission #1: Google `Stim` Circuit-Level QEC
+## Mission #1a: Google `Stim` Circuit-Level QEC (v1.0 Exact + v1.1 C++17 Turbo)
 
-Evaluated in `benchmarks/stim_qec_results.json` (Ed25519 + RFC 6962 Merkle root `8ea9d9f82937d6470c3e925140cf6ead52e744d31e69b30fb63d64aacbe2e8d1`). Unmodified `stim 1.16.0` `surface_code:rotated_memory_x` circuits (`rounds = d`, uniform circuit-level depolarizing noise `p`), exact shared `detection_events` and `observable_flips` arrays across all decoders.
+### v1.1.0 Native C++17 Turbo (`d=3..9`, `510,000` unseen shots)
 
-Validation (`20,000` shots/cell on `d in {3, 5}, p = 0.005`, `seed = 1001`) selected `relay_20_s088_d020` (`mean_ler = 0.011925`; `n_legs=20, leg0_iters=20, leg_iters=16, max_solutions=3, scale=0.88, damping=0.20, gamma=[-0.30, 0.75], dirty_eps=0.10, llr_clip=30.0`). Test evaluated once on **1,200,000 strictly unseen shots** (`100,000` shots/cell across 12 `(d, p)` cells, `seed = 20261222`). Degree 3+ hyperedges retained by PinForge and discarded by decomposed MWPM: `d=3: 51.13%`, `d=5: 65.57%`, `d=7: 69.30%`.
+Sealed in `benchmarks/qec_v11_turbo_results.json` (Ed25519 + RFC 6962 Merkle root `a6373d762c4be1efdab939f5a4952e933014469260cd1574c9f21a7df39f646a`). Pure C++17 kernel (`pinforge/native/cavity_core.cpp`, zero external dependencies, auto-compiled via `ctypes` with content-hashed caching).
 
-**Pooled 1,200,000-Shot Tally (`PinForge-CavityMWPM` `0.010728`):**
+- **Exact bit-for-bit parity vs v1.0 Numba (`mode=0`):** `0 / 5,000` diffs (`d=3, p=0.007`), `0 / 2,000` diffs (`d=5, p=0.005`), `1.58x-5.16x` faster.
+- **Pooled `510,000`-shot result (`d=3,5,7` at `50k`/cell, `d=9` at `20k`/cell):** MWPM `0.00665`, CorrMWPM `0.00517`, PinForge Turbo **`0.00476`** (**-28.4%** vs MWPM, `p = 6.87e-94`; **-7.9%** vs CorrMWPM, `p = 2.78e-14`; `11/12` wins + `1` tie vs MWPM, `9/12` wins + `3/12` ties vs CorrMWPM).
+- **Speedup vs v1.0 Numba:** Turbo `3.73x-12.41x` (geomean `7.72x`); Fast-L0 `4.87x-25.36x` (geomean `12.43x`; `d=7, p=0.005`: `3,672.1 us -> 144.8 us`).
 
-| Baseline | Pooled LER | PinForge Win/Loss | Pooled LER Cut | Suppression | Discordant (`fixed / broken`) | Exact McNemar `p` |
-| --- | ---: | :---: | ---: | ---: | :---: | ---: |
-| Google `PyMatching 2.4.0` MWPM | `0.015250` | **12 / 12 wins** | **-29.7%** | `1.42x` | `8,776 / 3,350` (`+5,426`) | `< 1e-300` |
-| `Naive-BP-MWPM` | `0.014265` | **12 / 12 wins** | **-24.8%** | `1.33x` | `7,764 / 3,520` (`+4,244`) | `< 1e-300` |
-| Google `PyMatching 2.4.0` CorrMWPM (`enable_correlations=True`) | `0.012117` | **12 / 12 lower** (`10/12` `p < 0.05`) | **-11.5%** | `1.13x` | `3,457 / 1,791` (`+1,666`) | `6.71e-119` |
-
-| Cell | MWPM LER (us) | CorrMWPM LER (us) | Naive-BP LER (us) | **PinForge LER (us)** | Conv% | vs MWPM (`p`) | vs Corr (`p`) |
+| Cell | MWPM LER (1T us) | Corr LER (1T us) | Turbo LER (8T / 1T us) | FastL0 LER (8T us) | vs MWPM (`p`) | vs Corr (`p`) | vs v1.0 Numba (T / L0) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `d=3, p=0.002` | `0.00318` (0.11) | `0.00346` (0.29) | `0.00324` (47.5) | **`0.00265`** (2.0) | 100.00% | **-16.7%** (`6.83e-05`) | **-23.4%** (`9.30e-10`) |
-| `d=3, p=0.003` | `0.00736` (0.17) | `0.00737` (0.46) | `0.00710` (55.7) | **`0.00599`** (2.7) | 99.99% | **-18.6%** (`5.03e-13`) | **-18.7%** (`7.86e-16`) |
-| `d=3, p=0.005` | `0.01885` (0.31) | `0.01858` (0.84) | `0.02023` (66.7) | **`0.01530`** (11.4) | 99.98% | **-18.8%** (`1.34e-31`) | **-17.7%** (`1.79e-33`) |
-| `d=3, p=0.007` | `0.03584` (0.55) | `0.03445` (1.24) | `0.03914` (65.2) | **`0.03023`** (9.0) | 99.97% | **-15.7%** (`1.13e-43`) | **-12.2%** (`6.05e-32`) |
-| `d=5, p=0.002` | `0.00093` (0.78) | `0.00060` (2.05) | `0.00079` (192.7) | **`0.00042`** (71.5) | 99.65% | **-54.8%** (`8.63e-09`) | **-30.0%** (`6.43e-03`) |
-| `d=5, p=0.003` | `0.00406` (1.08) | `0.00270` (3.10) | `0.00341` (151.9) | **`0.00237`** (144.1) | 99.09% | **-41.6%** (`2.01e-24`) | **-12.2%** (`4.33e-03`) |
-| `d=5, p=0.005` | `0.01603` (1.83) | `0.01215` (4.88) | `0.01492` (172.2) | **`0.01109`** (318.2) | 97.34% | **-30.8%** (`4.99e-48`) | **-8.7%** (`2.12e-06`) |
-| `d=5, p=0.007` | `0.03976` (2.91) | `0.03145` (7.21) | `0.03723` (160.8) | **`0.02843`** (541.6) | 94.67% | **-28.5%** (`1.12e-101`) | **-9.6%** (`9.82e-16`) |
-| `d=7, p=0.002` | `0.00024` (1.88) | `0.00010` (5.31) | `0.00019` (439.3) | **`0.00006`** (760.4) | 98.70% | **-75.0%** (`2.77e-04`) | **-40.0%** (`1.25e-01`) |
-| `d=7, p=0.003` | `0.00167` (3.32) | `0.00071` (8.55) | `0.00117` (521.5) | **`0.00061`** (1568.4) | 96.35% | **-63.5%** (`2.22e-19`) | **-14.1%** (`6.39e-02`) |
-| `d=7, p=0.005` | `0.01285` (6.04) | `0.00703` (16.66) | `0.00973` (460.5) | **`0.00643`** (3672.1) | 85.72% | **-50.0%** (`8.97e-94`) | **-8.5%** (`2.18e-05`) |
-| `d=7, p=0.007` | `0.04223` (10.03) | `0.02680` (27.95) | `0.03403` (447.6) | **`0.02516`** (6308.6) | 67.28% | **-40.4%** (`1.12e-200`) | **-6.1%** (`2.34e-16`) |
+| `d=3, p=0.002` | `0.00372` (0.09) | `0.00332` (0.25) | **`0.00284`** (0.40 / 1.67) | `0.00288` (0.33) | -23.7% (`2.30e-5`) | -14.5% (`1.06e-2`) | 5.0x / 6.0x |
+| `d=3, p=0.003` | `0.00832` (0.13) | `0.00730` (0.36) | **`0.00632`** (0.73 / 3.27) | `0.00640` (0.56) | -24.0% (`1.09e-11`) | -13.4% (`4.49e-5`) | 3.7x / 4.9x |
+| `d=3, p=0.005` | `0.01812` (0.21) | `0.01758` (0.62) | **`0.01624`** (1.34 / 5.94) | `0.01626` (0.91) | -10.4% (`7.81e-6`) | -7.6% (`1.73e-4`) | 8.5x / 12.5x |
+| `d=5, p=0.002` | `0.00108` (0.63) | `0.00090` (1.81) | **`0.00080`** (10.90 / 49.32) | `0.00082` (6.37) | -25.9% (`7.04e-2`) | -11.1% (`3.32e-1`) | 6.6x / 11.2x |
+| `d=5, p=0.003` | `0.00374` (1.00) | `0.00290` (2.78) | **`0.00266`** (18.30 / 90.95) | `0.00272` (13.09) | -28.9% (`5.82e-6`) | -8.3% (`6.52e-2`) | 7.9x / 11.0x |
+| `d=5, p=0.005` | `0.01588` (1.87) | `0.01200` (5.01) | **`0.01124`** (42.61 / 211.15) | `0.01154` (26.08) | -29.2% (`1.39e-22`) | -6.3% (`1.67e-3`) | 7.5x / 12.2x |
+| `d=7, p=0.002` | `0.00028` (2.05) | `0.00012` (5.56) | **`0.00010`** (66.70 / 346.03) | `0.00010` (34.68) | -64.3% (`1.17e-2`) | -16.7% (`1.00`) | 11.4x / 21.9x |
+| `d=7, p=0.003` | `0.00164` (3.28) | `0.00108` (9.11) | **`0.00094`** (137.47 / 666.33) | `0.00104` (67.77) | -42.7% (`5.06e-5`) | -13.0% (`6.54e-2`) | 11.4x / 23.1x |
+| `d=7, p=0.005` | `0.01136` (6.15) | `0.00614` (17.78) | **`0.00602`** (296.00 / 1397.85) | `0.00604` (144.80) | -47.0% (`4.82e-36`) | -2.0% (`2.38e-1`) | 12.4x / 25.4x |
+| `d=9, p=0.002` | `0.00005` (4.36) | `0.00005` (13.00) | **`0.00005`** (278.51 / 1343.55) | `0.00005` (117.20) | 0.0% (`1.00`) | 0.0% (`1.00`) | n/a |
+| `d=9, p=0.003` | `0.00060` (7.19) | `0.00020` (20.82) | **`0.00020`** (546.00 / 2852.21) | `0.00020` (235.64) | -66.7% (`7.81e-3`) | 0.0% (`1.00`) | n/a |
+| `d=9, p=0.005` | `0.00865` (14.92) | `0.00330` (42.36) | **`0.00330`** (1109.38 / 5146.87) | `0.00330` (450.57) | -61.8% (`1.54e-17`) | 0.0% (`1.00`) | n/a |
 
-**Distance Suppression Factor (`Lambda = LER(d) / LER(d+2)` at `p = 0.002`):**
+### v1.0.0 Exact Full-Scale Grid (`1,200,000` unseen shots)
 
-- `Lambda(d=3 -> 5)`: MWPM `3.42x`, CorrMWPM `5.77x`, PinForge **`6.31x`**
-- `Lambda(d=5 -> 7)`: MWPM `3.88x`, CorrMWPM `6.00x`, PinForge **`7.00x`**
-
-**Out-of-Task Generalization Checks:**
-
-- `surface_code:rotated_memory_z` (`d=5, p=0.005, 20k` shots): MWPM `0.01385`, CorrMWPM `0.01035`, PinForge **`0.00935`** (**-32.5%** vs MWPM `p = 7.59e-11`, `142/52`; **-9.7%** vs CorrMWPM `p = 0.0519`, `58/38`).
-- `color_code:memory_xyz` (`d=5, p=0.003, 10k` shots, `decomposable = False`, hyperedge degrees `1..8`): PyMatching raises `ValueError` on undecomposable hyperedges; raw no-decoder observable flip rate is `0.17390`, and PinForge `cavity_relay_osd` decodes directly to **`0.01260`** (`conv = 0.9746`, `260.0 us/shot`).
-
-### Honest Disclosures (Mission #1)
-
-- **Speed-vs-accuracy Pareto:** Single-thread C++ `PyMatching` MWPM (`0.11-10.03 us/shot`) and CorrMWPM (`0.29-27.95 us/shot`) are substantially faster than multi-core Numba `PinForge-CavityMWPM` (`2.0-11.4 us` at `d=3`, `71.5-541.6 us` at `d=5`, `760.4-6308.6 us` at `d=7`). `Naive-BP-MWPM` ran at `47.5-521.5 us/shot` using Numba parallel BP plus multi-process `PyMatching` reweighting.
-- **High-noise `d=7` convergence:** BP convergence remains `>= 94.67%` across all `d=3, 5` cells and `>= 96.35%` at `d=7, p <= 0.003`, falling to `85.72%` (`d=7, p=0.005`) and `67.28%` (`d=7, p=0.007`), where `PinForge-CavityMWPM` falls back cleanly to `CorrMWPM` while still achieving significant overall LER reductions (`-8.5%` and `-6.1%` vs CorrMWPM, `p <= 2.18e-05`).
+Sealed in `benchmarks/stim_qec_results.json` (Ed25519 + RFC 6962 Merkle root `8ea9d9f82937d6470c3e925140cf6ead52e744d31e69b30fb63d64aacbe2e8d1`). `12/12` wins vs `PyMatching` MWPM (**-29.7%** pooled, `p < 1e-300`), `12/12` wins vs `Naive-BP-MWPM` (**-24.8%**, `p < 1e-300`), and `12/12` lower (`10/12` `p < 0.05`) vs `CorrMWPM` (**-11.5%**, `p = 6.71e-119`). Also verified on `surface_code:rotated_memory_z` (`-32.5%` vs MWPM) and non-decomposable `color_code:memory_xyz` (`0.17390 -> 0.01260` via `cavity_relay_osd`).
 
 ---
 
-## Mission #2: 8x / 16x / 32x Vector & KV-Cache Compression
+## Mission #1b: IBM *Nature* 2024 Bivariate Bicycle qLDPC Gross Codes
 
-Evaluated in `benchmarks/vector_quant_results.json` (Ed25519 + RFC 6962 Merkle root `4b3ae7377ccd72f462d87478daaa1de250dc2a4191e93e96f49013043e7d1408`). All codecs pack every per-vector scale, norm, zero-point, and code index literally into `(N, budget_bytes)` `uint8` buffers before scoring. `PinForge-QuasiQuant` is evolved strictly on `val` and evaluated once on `1,000` unseen test queries per cell (`alpha = 0.05`, two-sided paired Wilcoxon signed-rank).
+Constructed in `pinforge/missions/qldpc_gross.py` (exact Bravyi et al. *Nature* 2024 Table 1 polynomials: `A = x^3 + y + y^2`, `B = y^3 + x + x^2`). Exact CSS invariants verified programmatically: `H_X H_Z^T = 0`, GF(2) ranks `30/30` (`[[72,12,6]]`) and `66/66` (`[[144,12,12]]`), `k = 12`, symplectic `L_X L_Z^T = I_12`. `PyMatching` rejects both codes with `ValueError: check_matrix must contain at most two ones per column, but column 0 has 3 ones.`
 
-**Aggregate Win/Loss Tally (9 dataset-ratio cells x 4 baselines):**
+All `180,000` shots (`10,000`/cell) run 100% inside native C++17 Relay-BP + bitpacked `uint64_t` GF(2) OSD-CS (zero `PyMatching` calls):
 
-| Baseline | Recall@10 (Win/Loss) | IP_MSE (Win/Loss) |
-| --- | :---: | :---: |
-| `sq_uniform` | **9W / 0L** | **9W / 0L** |
-| `pca_sq8` | **9W / 0L** | **9W / 0L** |
-| `pq_kmeans` | **9W / 0L** | **9W / 0L** |
-| `jl_proj` | **9W / 0L** | **9W / 0L** |
-| **Total** | **36 / 36 wins** | **36 / 36 wins** |
+| Code | Model | `p` | Phys / Raw Block | Naive BP C++17 `p_L` (8T us) | PinForge C++17 `p_L` (err/shots) | 8T / 1T us | vs Naive BP (`p`) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `[[72,12,6]]` | CC | `0.01` | `0.5150 / 0.3464` | `0.0039` (0.23) | **`0.0003`** (3/10000) | 0.19 / 0.78 | -92.3% (`2.91e-11`) |
+| `[[72,12,6]]` | CC | `0.03` | `0.8884 / 0.7257` | `0.1008` (1.63) | **`0.0180`** (180/10000) | 0.54 / 2.29 | -82.1% (`8.86e-242`) |
+| `[[72,12,6]]` | CC | `0.05` | `0.9751 / 0.8906` | `0.2955` (3.93) | **`0.0844`** (844/10000) | 1.10 / 5.37 | -71.4% (`0`) |
+| `[[72,12,6]]` | PH R=6 | `0.007` | raw `0.8334` | `0.0031` (5.51) | **`0.0007`** (7/10000) | 3.68 / 19.23 | -77.4% (`8.05e-7`) |
+| `[[72,12,6]]` | PH R=6 | `0.010` | raw `0.9247` | `0.0077` (9.05) | **`0.0028`** (28/10000) | 5.48 / 25.96 | -63.6% (`5.38e-11`) |
+| `[[144,12,12]]` | CC | `0.01` | `0.7648 / 0.5223` | `0.0036` (0.72) | **`0.0000`** (0/10000) | 0.61 / 2.52 | -100.0% (`2.91e-11`) |
+| `[[144,12,12]]` | CC | `0.02` | `0.9455 / 0.7725` | `0.0134` (1.91) | **`0.0000`** (0/10000) | 0.93 / 4.54 | -100.0% (`9.18e-41`) |
+| `[[144,12,12]]` | CC | `0.03` | `0.9876 / 0.8908` | `0.1040` (3.57) | **`0.0001`** (1/10000) | 1.31 / 6.88 | -99.9% (`3.40e-313`) |
+| `[[144,12,12]]` | CC | `0.04` | `0.9972 / 0.9513` | `0.2510` (6.72) | **`0.0015`** (15/10000) | 2.13 / 14.21 | -99.4% (`0`) |
+| `[[144,12,12]]` | CC | `0.05` | `0.9994 / 0.9747` | `0.3710` (13.13) | **`0.0047`** (47/10000) | 3.97 / 20.26 | -98.7% (`0`) |
+| `[[144,12,12]]` | PH R=6 | `0.003` | raw `0.7388` | `0.0010` (7.37) | **`0.0000`** (0/10000) | 6.11 / 29.63 | -100.0% (`1.95e-3`) |
+| `[[144,12,12]]` | PH R=6 | `0.005` | raw `0.8899` | `0.0010` (10.14) | **`0.0000`** (0/10000) | 8.32 / 41.02 | -100.0% (`1.95e-3`) |
+| `[[144,12,12]]` | PH R=6 | `0.007` | raw `0.9539` | `0.0036` (15.33) | **`0.0000`** (0/10000) | 9.40 / 48.66 | -100.0% (`2.91e-11`) |
+| `[[144,12,12]]` | PH R=6 | `0.010` | raw `0.9894` | `0.0078` (25.43) | **`0.0000`** (0/10000) | 12.83 / 67.37 | -100.0% (`6.62e-24`) |
 
-Max `p = 8.21e-20` on Recall@10 and max `p = 3.46e-164` on IP_MSE across all 36 baseline comparisons.
+### Honest Disclosures (Mission #1)
 
-| Dataset | Ratio (B/vec) | PinForge R@10 | PinForge IP_MSE | `pca_sq8` R@10 | `pq_kmeans` R@10 | `sq_uniform` R@10 | `jl_proj` R@10 | Zero-Train R@10 | Max `p(R@10)` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `synthetic_kv_1024d` | 8x (512B) | **0.9938** | **0.000001** | 0.9651 | 0.9305 | 0.8895 | 0.8315 | 0.9839 | `3.34e-50` |
-| `synthetic_kv_1024d` | 16x (256B) | **0.9779** | **0.000009** | 0.9613 | 0.8901 | 0.2598 | 0.7707 | 0.9440 | `8.21e-20` |
-| `synthetic_kv_1024d` | 32x (128B) | **0.9735** | **0.000020** | 0.9557 | 0.8395 | 0.6776 | 0.6877 | 0.8868 | `9.98e-21` |
-| `antigravity_raw_1024d` | 8x (512B) | **0.9930** | **0.000000** | 0.9763 | 0.9343 | 0.9272 | 0.7080 | 0.9639 | `1.87e-26` |
-| `antigravity_raw_1024d` | 16x (256B) | **0.9814** | **0.000002** | 0.9457 | 0.8231 | 0.7164 | 0.6175 | 0.8865 | `2.62e-51` |
-| `antigravity_raw_1024d` | 32x (128B) | **0.9243** | **0.000054** | 0.7860 | 0.6818 | 0.7147 | 0.4778 | 0.7964 | `1.53e-116` |
-| `antigravity_dense_384d` | 8x (192B) | **0.9638** | **0.000010** | 0.8817 | 0.9295 | 0.9046 | 0.5556 | 0.9333 | `8.25e-38` |
-| `antigravity_dense_384d` | 16x (96B) | **0.9006** | **0.000125** | 0.7102 | 0.8266 | 0.7053 | 0.4271 | 0.8351 | `1.10e-65` |
-| `antigravity_dense_384d` | 32x (48B) | **0.7763** | **0.000492** | 0.4850 | 0.6848 | 0.7042 | 0.2787 | 0.6854 | `3.54e-44` |
+- **Latency parity:** Single-thread C++ `PyMatching` MWPM (`0.09-14.92 us/shot`) and CorrMWPM (`0.25-42.36 us/shot`) remain faster than PinForge surface-code decoding even with C++17 Turbo. Both 1-thread apples-to-apples and 8-thread wall-clock batch latencies are reported explicitly inside `benchmarks/qec_v11_turbo_results.json`.
+- **Fallback transparency:** For Stim surface codes, `total_e2e_us` includes `CorrMWPM` fallback executed strictly on non-converged shots; IBM BB qLDPC executes zero `PyMatching` code.
 
-### Honest Disclosures (Mission #2)
+---
 
-- **Source padding:** `antigravity_vec.db` `vec_index_meta` records `all-MiniLM-L6-v2` (384 active dimensions zero-padded in columns `384..1023`). `antigravity_dense_384d` slices strictly to `[:, :384]` with zero padding and reproduces all `12/12` Recall@10 and `12/12` IP_MSE wins.
-- **Query latency Pareto:** `PinForge-QuasiQuant` (`42.9-285.9 ms`) is `18x-595x` faster than Python `pq_kmeans` LUT (`3,217.8-89,784.7 ms`), while pure NumPy `pca_sq8` (`8.3-26.2 ms`) and `jl_proj` (`5.6-24.0 ms`) are faster because they skip bit-unpacking and Walsh-Hadamard butterflies.
-- **Shared model state:** All shared PCA basis, mean, and quantization metadata bytes are reported explicitly per cell inside `benchmarks/vector_quant_results.json`. The zero-training ablation (`pinforge_zero_train`, `0 B` shared model state) also beats `pq_kmeans` on `9/9` cells in Recall@10.
-- **FWHT ablation:** `pinforge_quasiquant` beats `pinforge_no_fwht` in IP_MSE on `9/9` cells (`p <= 8.97e-46`) and in Recall@10 on `8/9` cells (`4/9` significant at `alpha = 0.05`; `antigravity_dense_384d` 32x is `0.7763` vs `0.7786`, `p = 0.7255`).
+## Mission #2a: Real `Qwen2.5-1.5B` 28-Layer KV-Cache Compression
+
+Sealed in `benchmarks/qwen_kvcache_results.json` (Ed25519 + RFC 6962 Merkle root `341e0cedc6fc81a9a748193191f25e7879fa840c1c7e6790717c067b635c56e9`). Hooks directly into Hugging Face `DynamicCache` across all 28 GQA layers (`num_key_value_heads=2`, `head_dim=128`) using identical frozen FP16 prefill tensors and strictly byte-packed `uint8` payloads with every FP16 metadata header byte accounted (`8` diverse public technical passages, `512` continuation tokens total, `FP16 oracle PPL = 46.3404`, `Passkey NIAH = 20/20`).
+
+| Regime | Method | Eff bpd | Ratio vs FP16 | PPL | dPPL | KL vs FP16 | K Cos | V Cos | Passkey NIAH |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `4x_4bit` | `uniform_per_token` | 4.250 | 3.76x | 2930.10 | +2883.76 | 4.10101 | 0.9880 | 0.9921 | 0 / 20 |
+| `4x_4bit` | `kivi_per_channel_k` | 4.155 | 3.85x | 46.69 | +0.35 | 0.00843 | 0.9970 | 0.9921 | 20 / 20 |
+| `4x_4bit` | **`pinforge_quasiquant_kv`** | **4.140** | **3.86x** | **46.20** | **-0.14** | **0.00576** | **0.9975** | **0.9954** | **20 / 20** |
+| `8x_2bit` | `uniform_per_token` | 2.250 | 7.11x | 9226.67 | +9180.33 | 5.21526 | 0.7977 | 0.8513 | 0 / 20 |
+| `8x_2bit` | `kivi_per_channel_k` | 2.155 | 7.42x | 78.15 | +31.81 | 0.50050 | 0.9392 | 0.8513 | 16 / 20 |
+| `8x_2bit` | **`pinforge_quasiquant_kv`** | **2.140** | **7.48x** | **52.78** | **+6.44** | **0.13644** | **0.9722** | **0.9406** | **20 / 20** |
+| `16x_1bit` | `uniform_per_token` | 1.250 | 12.80x | 150337.13 | +150290.79 | 8.08666 | 0.4827 | 0.6433 | n/a |
+| `16x_1bit` | `kivi_per_channel_k` | 1.155 | 13.85x | 165611.94 | +165565.60 | 8.20381 | 0.8123 | 0.6433 | n/a |
+| `16x_1bit` | **`pinforge_quasiquant_kv`** | **1.140** | **14.03x** | **153.43** | **+107.09** | **1.10453** | **0.9121** | **0.7994** | n/a |
+
+- At `8x (2-bit)`: **`3.67x` lower KL than KIVI** (`p = 9.12e-79` token Wilcoxon, `p = 0.00781` unanimous `8/8` passage wins), **`4.94x` smaller dPPL** (`p = 1.88e-13`), and **`20/20` (100%) Passkey NIAH** across depths `10/30/50/70/90%` (`601..822` tokens) vs KIVI `16/20` (80%) and Uniform `0/20` (`p = 1.91e-6`).
+- Layer 0 Key DC energy fraction is `0.9995`: subtracting prompt-local per-channel FP16 `mu_K` (`2 B/head/ch`, half of KIVI's `4 B`) before `FWHT + Lloyd-Max + FP16 MMSE scale` (`2 B/head/tok`, half of min-max's `4 B`) yields strictly fewer bytes at every bit-width with zero external training.
+- **Honest disclosure:** 1-bit `uniform_per_token` and `kivi_per_channel_k` use literal min-max `[lo, hi]`, which collapses under outlier extremes. Practical deployment regimes are `4x (4-bit)` and `8x (2-bit)`.
+
+---
+
+## Mission #2b: Vector Compression (`36/36` Wins) + Live `0.908 ms` `16x` Index
+
+### Live Compressed Semantic Search Index (`pinforge/live_index.py`)
+
+`CompressedVectorIndex` packs active `384`-d `all-MiniLM-L6-v2` embeddings with an exact SHA-256[:16] exclusion filter (`1,603` excluded, **`28,187` clean vectors** retained) into a self-contained `0o600` `.pfidx` archive stored locally outside git (`~/.local/share/pinforge/`). Only anonymized structural stats appear in `benchmarks/qwen_kvcache_results.json`:
+
+| Index | B/vec | Packed Vectors | Ratio (Active / Padded) | R@10 vs FP32 | Mean Search (Numba LUT256) | Mean Search (Pure NumPy) | FP32 Baseline |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `antigravity_16x.pfidx` | `96 B` | **`2.58 MB`** | **`16.0x` / `42.7x`** | **`0.8764`** | **`0.908 ms`** (`p95=1.569 ms`) | `4.431 ms` | `1.575 ms` |
+| `antigravity_32x.pfidx` | `48 B` | **`1.29 MB`** | **`32.0x` / `85.3x`** | `0.7658` | **`0.776 ms`** (`p95=1.249 ms`) | `2.624 ms` | `2.135 ms` |
+
+### Sealed `36/36`-Win Byte-Matched Vector Compression Benchmark
+
+Sealed in `benchmarks/vector_quant_results.json` (Ed25519 + RFC 6962 Merkle root `4b3ae7377ccd72f462d87478daaa1de250dc2a4191e93e96f49013043e7d1408`): **9/9** wins on Recall@10 and **9/9** wins on IP_MSE against every baseline (`sq_uniform`, `pca_sq8`, `pq_kmeans`, `jl_proj`) for **`36 / 36` wins** (max `p = 8.21e-20` on R@10, max `p = 3.46e-164` on IP_MSE).
+
+- **Honest disclosures:** `antigravity_vec.db` stores 384 active dimensions zero-padded to 1024; `antigravity_dense_384d` isolates the unpadded slice and reproduces all wins. Shared PCA/model bytes are reported explicitly per cell, and `pinforge_zero_train` (`0 B` shared state) still beats `pq_kmeans` on `9/9` cells.
 
 ---
 
 ## Live Web Studio (`pinforge serve`)
 
-PinForge ships a pure-stdlib HTTP server (`pinforge/server.py`) and zero-CDN Black Amethyst UI (`pinforge/static/index.html`) with four live interactive workspaces:
+Pure-stdlib HTTP server (`pinforge/server.py`) and zero-CDN Black Amethyst UI (`pinforge/static/index.html`) with **6 interactive workspaces**:
 
-1. **Google Stim QEC Arena:** Sample fresh `stim` shots (`surface_code:rotated_memory_x`, `surface_code:rotated_memory_z`, or non-decomposable `color_code:memory_xyz`), compare `MWPM`, `CorrMWPM`, `Naive-BP-MWPM`, and `PinForge-CavityMWPM`, and inspect the sealed benchmark grid.
-2. **Vector / KV Compression Arena:** Run live `8x / 16x / 32x` packed `uint8` benchmarks with paired Wilcoxon p-values and filter the sealed `36/36`-win table by dataset.
-3. **Live R&D Compiler:** Execute the four-stage evolution loop live, inspect disjoint-silo arXiv inspirations, OrthoCascade clone rejections, Marchenko-Pastur `eRank`, and an interactive inline SVG 2D Pareto frontier.
-4. **Cryptographic Ledger:** Inspect the Ed25519 + RFC 6962 Merkle receipt of any sealed benchmark or live run and click **Tamper 1 Byte & Re-Verify** to verify live refusal via `/api/verify-ledger`.
+1. **Google Stim QEC Arena:** Live `d = 3, 5, 7, 9` runner with **`C++17 Turbo`** toggle + both the `d=3..9` Turbo speedup table and the `1.2M`-shot exact table.
+2. **IBM Gross Code `[[144,12,12]]`:** Live native C++17 decoder (`[[144,12,12]]` / `[[72,12,6]]`, code-capacity & 6-round phenomenological) + full `180,000`-shot sealed table.
+3. **Real `Qwen2.5-1.5B` KV-Cache:** Interactive `4x / 8x / 16x` switcher comparing `FP16`, `Uniform`, `KIVI`, `PinForge Raw FWHT`, and `PinForge-QuasiQuant KV` across PPL, KL, K/V Cosine, and depth-by-depth Passkey NIAH (`20/20` at 2-bit).
+4. **Vector Comp + Live `16x` Index:** Live `/api/search-index` semantic search over `28,187` vectors in `2.58 MB` + live `8x/16x/32x` compression arena + sealed `36/36`-win table.
+5. **Live R&D Compiler:** Run all four stages live with inline SVG Pareto frontier and disjoint-silo arXiv inspirations.
+6. **Cryptographic Ledger:** Overview grid + live Ed25519 + RFC 6962 Merkle verifier and 1-byte tamper test for **all 4 sealed receipts** and live forge runs.
 
 ---
 
@@ -143,12 +183,14 @@ PinForge ships a pure-stdlib HTTP server (`pinforge/server.py`) and zero-CDN Bla
 
 | Command | Purpose |
 | --- | --- |
-| `pinforge missions [--json]` | Show registered missions plus live `stim`, `pymatching`, `numba`, and arXiv Parquet status |
-| `pinforge forge --mission <stim_qec\|vector_quant\|rosenbrock> --generations 4 --pop-size 6 --out ledger.pinforge.json` | Run full 4-stage compiler and emit a sealed report |
-| `pinforge verify-qec [--distance 5 --p 0.005 --shots 10000 --seed 20261222 --task ...]` | Live head-to-head on unmodified Google `stim` + `pymatching` |
-| `pinforge verify-quant [--ratio 16 --n-vectors 4000 --dim 256 --seed 20261222]` | Live byte-matched vector compression head-to-head |
+| `pinforge missions [--json]` | Show missions plus live `stim`, `pymatching`, `numba`, `cpp17_turbo`, `qwen_sealed`, `live_index`, and arXiv status |
+| `pinforge forge --mission <stim_qec\|vector_quant\|rosenbrock> ...` | Run 4-stage compiler and emit a sealed report |
+| `pinforge verify-qec [--distance 3\|5\|7\|9 --backend auto\|cpp\|numba --turbo --p 0.005 --shots 10000]` | Live Google `stim` + `pymatching` head-to-head |
+| `pinforge verify-gross [--code gross_144\|bb_72 --noise-model code_capacity\|phenomenological --p 0.03 --shots 3000]` | Live native C++17 IBM Bivariate Bicycle qLDPC decoding |
+| `pinforge verify-quant [--ratio 8\|16\|32 --n-vectors 4000 --dim 256]` | Live byte-matched vector compression head-to-head |
+| `pinforge search "<query>" [--top-k 8 --index 16x\|32x --json]` | Live search over local `~/.local/share/pinforge/antigravity_*.pfidx` |
 | `pinforge verify-ledger <path>` | Verify Ed25519 + RFC 6962 Merkle integrity (exit `0` valid, `1` invalid/tampered) |
-| `pinforge serve [--host 127.0.0.1 --port 8767]` | Start the live Web Studio |
+| `pinforge serve [--host 127.0.0.1 --port 8767]` | Launch the 6-workspace live Web Studio |
 
 ---
 
@@ -159,7 +201,7 @@ ruff check .
 pytest -v
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs Python 3.12 with `numpy`, `scipy`, `stim`, `pymatching`, `pytest`, and `ruff`, executing the full test suite (including live Google `Stim` + `PyMatching` checks) and CLI smoke tests on every push to `main`.
+GitHub Actions (`.github/workflows/ci.yml`) runs on `ubuntu-latest` (Python 3.12 + `g++`), compiles `pinforge/native/cavity_core.cpp`, runs `ruff check .`, `pytest -v` (covering C++17 exact parity, IBM `[[72,12,6]]` & `[[144,12,12]]` CSS algebra + decoding, all 4 sealed Ed25519 receipts, live HTTP API endpoints, and CLI subcommands), and executes CLI smoke checks for `verify-quant`, `verify-qec --backend cpp --turbo`, and `verify-gross --code gross_144`.
 
 ---
 

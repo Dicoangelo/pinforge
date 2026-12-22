@@ -41,6 +41,15 @@ from scipy.sparse import csc_matrix
 from scipy.stats import binomtest
 
 from pinforge.compiler import BenchmarkMission, CandidateSpec, EvalResult
+from pinforge.native import (
+    cpp_available as _cpp_available,
+)
+from pinforge.native import (
+    hybrid_corr_fastpath as _cpp_hybrid_fastpath,
+)
+from pinforge.native import (
+    relay_bp_batch as _cpp_relay_bp_batch,
+)
 
 try:
     import numba as nb
@@ -1316,8 +1325,17 @@ def decode_pinforge_cavity(
     params: dict[str, Any] | None = None,
     seed: int = 2026,
     fallback_preds: np.ndarray | None = None,
+    backend: str = "numba",
+    n_threads: int = 8,
+    turbo_fastpath: bool = False,
 ) -> tuple[np.ndarray, float, dict[str, Any]]:
-    """Run PinForge CavityMWPM / CavityRelay decoder on exact un-decomposed DEM."""
+    """Run PinForge CavityMWPM / CavityRelay decoder on exact un-decomposed DEM.
+
+    Supports ``backend="numba"`` (default, backward compatible), ``backend="cpp"``
+    (native C++17 multi-threaded kernel with exact Numba parity or optional
+    ``turbo_fastpath=True`` lazy-epoch sparse active-cone Leg-0), and
+    ``backend="auto"`` (prefers C++17 when compiled, else Numba).
+    """
     cfg = params or {}
     dets_u8 = np.ascontiguousarray(dets, dtype=np.uint8)
     n_shots = len(dets_u8)
@@ -1385,17 +1403,98 @@ def decode_pinforge_cavity(
     osd_cs_order = int(cfg.get("osd_cs_order", 16))
 
     t0 = time.perf_counter()
-    if fallback_preds is None:
-        if dem.matcher_corr is not None:
-            fb_arr = dem.matcher_corr.decode_batch(dets_u8, enable_correlations=True)[:, 0].astype(
-                np.uint8
-            )
-        else:
-            fb_arr = np.zeros(n_shots, dtype=np.uint8)
-    else:
+    use_cpp = (backend == "cpp" or backend == "auto") and _cpp_available()
+    fb_arr: np.ndarray | None
+    if fallback_preds is not None:
         fb_arr = np.ascontiguousarray(fallback_preds, dtype=np.uint8)
+    elif use_cpp:
+        # Defer CorrMWPM fallback strictly to the rare non-converged shots
+        fb_arr = None
+    elif dem.matcher_corr is not None:
+        fb_arr = dem.matcher_corr.decode_batch(dets_u8, enable_correlations=True)[:, 0].astype(
+            np.uint8
+        )
+    else:
+        fb_arr = np.zeros(n_shots, dtype=np.uint8)
 
-    if HAS_NUMBA:
+    used_threads = int(n_threads)
+    if use_cpp:
+        fb_mask = None if fb_arr is None else fb_arr.astype(np.uint64)
+        if turbo_fastpath:
+            preds_mask, conv_arr = _cpp_hybrid_fastpath(
+                dets_u8,
+                dem.n_det,
+                dem.n_err,
+                dem.prior_llr,
+                dem.obs_mask,
+                dem.c_ptr,
+                dem.c_idx,
+                dem.edge_v,
+                dem.v_cptr,
+                dem.v_checks,
+                fallback_mask=fb_mask,
+                H_cols_bp=dem.H_cols_bp,
+                fast_leg0_iters=int(cfg.get("fast_leg0_iters", 12)),
+                n_legs=n_legs,
+                leg_iters=leg_iters,
+                max_solutions=max_solutions,
+                scale=scale,
+                damping=damping,
+                gamma_low=gamma_low,
+                gamma_high=gamma_high,
+                energy_gate=energy_gate,
+                dirty_eps=dirty_eps,
+                llr_clip=llr_clip,
+                use_osd_fallback=use_osd,
+                osd_cs_order=osd_cs_order,
+                base_order=dem.base_order,
+                seed=int(seed),
+                n_threads=used_threads,
+            )
+            used_backend = f"cpp17_turbo_{used_threads}t"
+        else:
+            preds_mask, conv_arr = _cpp_relay_bp_batch(
+                dets_u8,
+                dem.n_det,
+                dem.n_err,
+                dem.prior_llr,
+                dem.obs_mask,
+                dem.c_ptr,
+                dem.c_idx,
+                dem.edge_v,
+                dem.v_cptr,
+                dem.v_checks,
+                fallback_mask=fb_mask,
+                H_cols_bp=dem.H_cols_bp,
+                n_legs=n_legs,
+                leg0_iters=leg0_iters,
+                leg_iters=leg_iters,
+                max_solutions=max_solutions,
+                scale=scale,
+                damping=damping,
+                gamma_low=gamma_low,
+                gamma_high=gamma_high,
+                energy_gate=energy_gate,
+                dirty_eps=dirty_eps,
+                llr_clip=llr_clip,
+                use_osd_fallback=use_osd,
+                osd_cs_order=osd_cs_order,
+                base_order=dem.base_order,
+                seed=int(seed),
+                n_threads=used_threads,
+                mode=0,
+            )
+            used_backend = f"cpp17_{used_threads}t"
+        preds = (preds_mask & np.uint64(1)).astype(np.uint8)
+        if fb_arr is None and not use_osd and dem.matcher_corr is not None:
+            nc_idx = np.where(conv_arr == 0)[0]
+            if len(nc_idx) > 0:
+                preds[nc_idx] = dem.matcher_corr.decode_batch(
+                    dets_u8[nc_idx], enable_correlations=True
+                )[:, 0].astype(np.uint8)
+    elif HAS_NUMBA:
+        if fb_arr is None:
+            fb_arr = np.zeros(n_shots, dtype=np.uint8)
         preds, conv_arr = _relay_bp_batch_numba(
             dets_u8,
             fb_arr,
@@ -1425,7 +1524,8 @@ def decode_pinforge_cavity(
             dem.base_order,
             int(seed),
         )
-        backend = "numba_parallel"
+        used_backend = "numba_parallel"
+        used_threads = int(nb.get_num_threads())
     else:
         bp_preds, conv_arr, _, out_w = _numpy_parallel_bp_fallback(
             dets_u8, dem, leg0_iters, damping, scale, 0.0, llr_clip, True
@@ -1433,19 +1533,20 @@ def decode_pinforge_cavity(
         preds = bp_preds.copy()
         fb_idx = np.where(conv_arr == 0)[0]
         if len(fb_idx) > 0:
-            if dem.decomposable:
+            if dem.decomposable and fb_arr is not None:
                 preds[fb_idx] = fb_arr[fb_idx]
             else:
                 preds[fb_idx] = 0
-        backend = "numpy_fallback"
+        used_backend = "numpy_fallback"
+        used_threads = 1
 
     us_per_shot = (time.perf_counter() - t0) * 1e6 / max(n_shots, 1)
     return preds, float(us_per_shot), {
         "bp_convergence_rate": float(np.mean(conv_arr)),
         "fallback_fraction": float(1.0 - float(np.mean(conv_arr))),
         "mechanism_family": mechanism_family,
-        "backend": backend,
-        "n_threads": int(nb.get_num_threads()) if HAS_NUMBA else 1,
+        "backend": used_backend,
+        "n_threads": used_threads,
     }
 
 
@@ -1776,6 +1877,9 @@ def run_live_stim_comparison(
     *,
     task: str = DEFAULT_TASK,
     params: dict[str, Any] | None = None,
+    backend: str = "numba",
+    n_threads: int = 8,
+    turbo_fastpath: bool = False,
 ) -> dict[str, Any]:
     """Fast live comparison for the PinForge Web Studio API."""
     d = int(distance)
@@ -1824,7 +1928,10 @@ def run_live_stim_comparison(
             mechanism_family="cavity_relay_corr",
             params=pf_params,
             seed=int(seed),
-            fallback_preds=corr_preds,
+            fallback_preds=corr_preds if backend == "numba" else None,
+            backend=backend,
+            n_threads=n_threads,
+            turbo_fastpath=turbo_fastpath,
         )
         result["pymatching_mwpm"] = decoder_stats(obs1, mwpm_preds, mwpm_us)
         result["pymatching_corr"] = decoder_stats(obs1, corr_preds, corr_us)
@@ -1838,6 +1945,9 @@ def run_live_stim_comparison(
             mechanism_family="cavity_relay_osd",
             params=pf_params,
             seed=int(seed),
+            backend=backend,
+            n_threads=n_threads,
+            turbo_fastpath=turbo_fastpath,
         )
         result["pymatching_mwpm"] = {"supported": False, "reason": "non_decomposable_hypergraph"}
         result["pinforge_cavity_mwpm"] = {**decoder_stats(obs1, pf_preds, pf_us), **pf_meta}
