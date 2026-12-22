@@ -12,7 +12,7 @@ Both source tarballs are standalone-verified, pure 7-bit ASCII, include portable
 - **Primary Category:** `quant-ph` (Quantum Physics)
 - **Secondary Cross-Lists:** `cs.IT` (Information Theory), `cs.PF` (Performance)
 - **Authors:** `Dico Angelo`
-- **Affiliation (optional):** `Independent Researcher - Metaventions AI`
+- **Affiliation (optional):** `Independent Researcher, Metaventions AI`
 - **License:** `arXiv.org perpetual, non-exclusive license` (or `CC BY 4.0`)
 - **Comments:** `11 pages, 2 figures. Code, C++17 decoder, Google sinter 1.16.0 plugin, and Ed25519 + RFC 6962 Merkle benchmark receipts at https://github.com/Dicoangelo/pinforge`
 
@@ -36,7 +36,7 @@ Decoding quantum low-density parity-check (qLDPC) codes under full circuit-level
 - **Primary Category:** `cs.LG` (Machine Learning)
 - **Secondary Cross-Lists:** `cs.CL` (Computation and Language), `cs.AR` (Hardware Architecture)
 - **Authors:** `Dico Angelo`
-- **Affiliation (optional):** `Independent Researcher - Metaventions AI`
+- **Affiliation (optional):** `Independent Researcher, Metaventions AI`
 - **License:** `arXiv.org perpetual, non-exclusive license` (or `CC BY 4.0`)
 - **Comments:** `11 pages, 3 figures. Includes live NVIDIA Tesla T4 Qwen2.5-7B-Instruct + Triton CUDA + Apple MLX Metal benchmarks, PinForgeKVCache (transformers 4.x/5.x), and Ed25519 + RFC 6962 Merkle receipts at https://github.com/Dicoangelo/pinforge`
 
