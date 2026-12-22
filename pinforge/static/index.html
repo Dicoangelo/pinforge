@@ -892,7 +892,7 @@
       <span class="pill accent" id="pillCpp"><span class="dot"></span>C++17 Native Turbo</span>
       <span class="pill cyan" id="pillStim"><span class="dot"></span>Stim 1.16 + Sinter + Gross [[144,12,12]]</span>
       <span class="pill cyan" id="pillQwenIndex"><span class="dot"></span>Qwen2.5-1.5B Metal KV + 16x Index</span>
-      <span class="pill ok" id="pillCrypto"><span class="dot"></span>Ed25519 + Merkle (8/8)</span>
+      <span class="pill ok" id="pillCrypto"><span class="dot"></span>Ed25519 + Merkle (10/10)</span>
       <a class="pill pdf-link pending" id="linkQecPaper" href="/papers/pinforge_qec_sota.pdf" target="_blank" rel="noopener" title="QEC SOTA paper PDF pending"><span class="dot"></span>QEC SOTA Paper PDF</a>
       <a class="pill pdf-link pending" id="linkKvPaper" href="/papers/pinforge_kvcache_sota.pdf" target="_blank" rel="noopener" title="KV-Cache SOTA paper PDF pending"><span class="dot"></span>KV-Cache SOTA Paper PDF</a>
     </div>
@@ -1025,6 +1025,19 @@
 
   <!-- WORKSPACE 2: IBM GROSS CODE -->
   <section class="workspace" id="workspace-gross" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>v1.4 Journal-Grade 10k-Shot Log-Log Curve &amp; 67,608-Col Coupled X+Z (p = 0.004)</h2>
+          <p>Disjoint-seed replication (<code>base_seed=20261401</code>): <code>33,000</code> Z-sector shots across <code>p = 0.002..0.005</code> with exact Clopper-Pearson 95% CIs and WLS power-law slopes, plus <code>2,000</code> full coupled <code>X+Z</code> shots (<code>1,728 x 67,608</code>, <code>369,360</code> nnz) at <code>p = 0.003</code> and <code>0.004</code> (<code>benchmarks/qec_v14_prestige_results.json</code>).</p>
+        </div>
+        <span class="badge" id="grossV14SealedBadge">Loading...</span>
+      </div>
+      <div id="grossV14SealedContent">
+        <div class="empty">Loading sealed v1.4 journal-grade 10k-shot log-log curve and 67,608-col coupled X+Z results...</div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-head">
         <div>
@@ -1331,7 +1344,7 @@
       <div class="card-head">
         <div>
           <h2>Cryptographic Evolution Ledger Verifier</h2>
-          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures across all 9 sealed benchmarks and live reports via <code>/api/verify-ledger</code>.</p>
+          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures across all 10 sealed benchmarks and live reports via <code>/api/verify-ledger</code>.</p>
         </div>
         <span class="badge" id="ledgerSourceBadge">No receipt loaded</span>
       </div>
@@ -1344,6 +1357,7 @@
         <button class="chip" id="srcBtnQecV11" data-src="qec_v11">Sealed QEC v1.1 Turbo + Gross</button>
         <button class="chip" id="srcBtnQecSota" data-src="qec_sota">Sealed QEC SOTA v1.2 (Gross R=12)</button>
         <button class="chip" id="srcBtnQecV13" data-src="qec_v13">Sealed QEC v1.3 (67k + Sinter)</button>
+        <button class="chip" id="srcBtnQecV14" data-src="qec_v14_prestige">QEC v1.4 Prestige (10k + 67k p=0.004)</button>
         <button class="chip" id="srcBtnQwen" data-src="qwen">Sealed Qwen2.5-1.5B KV + Index</button>
         <button class="chip" id="srcBtnKvSota" data-src="kv_sota">Sealed KV SOTA v1.2 (WikiText+RULER)</button>
         <button class="chip" id="srcBtnKvV13" data-src="kv_v13">Sealed KV v1.3 GPU (Metal + KVQ1%)</button>
@@ -1359,7 +1373,7 @@
       </div>
 
       <div id="ledgerOutput">
-        <div class="empty">Select any of the 8 sealed benchmarks or run a live evolution to inspect and tamper-test its cryptographic envelope.</div>
+        <div class="empty">Select any of the 10 sealed benchmarks or run a live evolution to inspect and tamper-test its cryptographic envelope.</div>
       </div>
     </div>
   </section>
@@ -1687,6 +1701,157 @@
       });
       html += "</div>";
     }
+    box.innerHTML = html;
+  }
+
+  // RENDER SEALED: v1.4 PRESTIGE 10K LOG-LOG CURVE & 67,608-COL COUPLED X+Z
+  function renderGrossV14Sealed(bundle) {
+    const badge = el("grossV14SealedBadge");
+    const box = el("grossV14SealedContent");
+    if (!badge || !box) return;
+    if (!bundle || !bundle.available || !bundle.report) {
+      badge.className = "badge";
+      badge.textContent = "Unavailable";
+      box.innerHTML = '<div class="empty"><code>benchmarks/qec_v14_prestige_results.json</code> is not present.</div>';
+      return;
+    }
+    const v = bundle.verification || {};
+    const rep = bundle.report;
+    const s1 = rep.suite_1_gross144_r12_z_loglog || {};
+    const s2 = rep.suite_2_gross144_r12_joint_xz_nonzero || {};
+    badge.className = "badge " + (v.valid ? "valid" : "invalid");
+    badge.textContent = v.valid ? "Ed25519 + Merkle VERIFIED" : "VERIFICATION FAILED";
+
+    const cells1 = s1.cells || [];
+    const c4 = cells1.find((c) => Math.abs(Number(c.p) - 0.004) < 1e-6) || cells1[cells1.length - 1] || {};
+    const d4 = c4.decoders || {};
+    const hq4 = d4.pinforge_v13_hq || {};
+    const o7_4 = d4.ldpc_bp_osd7 || {};
+    const r5_4 = d4.ibm_relay_bp_s5 || {};
+    const sp4 = c4.speedups_1t || {};
+    const mc4 = c4.pairwise_mcnemar_hq || {};
+    const pSubHq = s1.pooled_mcnemar_sub_threshold_hq || {};
+    const fitsSub = s1.loglog_power_law_fits_sub_threshold || {};
+    const fitsAll = s1.loglog_power_law_fits_all_points || {};
+    const fitHqSub = fitsSub.pinforge_v13_hq || {};
+
+    const cells2 = s2.cells || [];
+    const xz4 = cells2.find((c) => Math.abs(Number(c.p) - 0.004) < 1e-6) || cells2[cells2.length - 1] || {};
+    const xz4d = xz4.decoders || {};
+    const xz4Hq = xz4d.pinforge_v13_hq || {};
+    const xz4Rb1 = xz4d.ibm_relay_bp_s1 || {};
+    const xz4Mc = (xz4.pairwise_mcnemar_hq || {}).vs_ibm_relay_bp_s1 || {};
+
+    const fmtCi = (ci) => {
+      if (!Array.isArray(ci) || ci.length !== 2) return "-";
+      return "[" + fmtNum(ci[0], 5) + ", " + fmtNum(ci[1], 5) + "]";
+    };
+
+    let html = '<div class="ledger-banner valid" style="margin-bottom:14px">';
+    html += '<div><div class="ledger-status-title" style="color:var(--emerald)">10K-SHOT REPLICATION &amp; 67,608-COL COUPLED X+Z BREAKTHROUGH (p = 0.004)</div>';
+    html += '<div style="font-family:var(--mono);font-size:11.8px;color:var(--text-dim)">Z-sector p=0.004 (10k): PFv13-HQ ' + esc(hq4.errors) + '/10,000 (' + esc(fmtNum(hq4.block_error_rate, 4)) + ') vs OSD-7 ' + esc(o7_4.errors) + ' (<strong>' + esc(fmtSignedCut((mc4.vs_ldpc_bp_osd7 || {}).rel_ler_reduction_pct)) + '</strong>, p=' + esc(fmtP(((mc4.vs_ldpc_bp_osd7 || {}).mcnemar || {}).p_value)) + ', <strong>' + esc(Number(sp4.hq_vs_osd7 || 0).toFixed(2)) + 'x 1T</strong>) and RB5 ' + esc(r5_4.errors) + ' (<strong>' + esc(fmtSignedCut((mc4.vs_ibm_relay_bp_s5 || {}).rel_ler_reduction_pct)) + '</strong>, p=' + esc(fmtP(((mc4.vs_ibm_relay_bp_s5 || {}).mcnemar || {}).p_value)) + ', <strong>' + esc(Number(sp4.hq_vs_rb5 || 0).toFixed(2)) + 'x 1T</strong>) &middot; Coupled X+Z p=0.004 (1k): HQ <strong>' + esc(xz4Hq.errors) + '/1,000</strong> vs RB1 ' + esc(xz4Rb1.errors) + '/1,000 (<strong>' + esc(fmtSignedCut(xz4Mc.rel_ler_reduction_pct)) + '</strong>, p=' + esc(fmtP((xz4Mc.mcnemar || {}).p_value)) + ')</div></div>';
+    html += '<span class="badge valid">100.0% exact syndrome</span></div>';
+
+    html += '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">Sub-Thr HQ vs OSD-7 (30k)</div><div class="kpi-value emerald">' + esc(fmtSignedCut((pSubHq.vs_ldpc_bp_osd7 || {}).rel_ler_reduction_pct)) + '</div><div class="kpi-sub">p=' + esc(fmtP(((pSubHq.vs_ldpc_bp_osd7 || {}).mcnemar || {}).p_value)) + ' &middot; p=0.004: ' + esc(Number(sp4.hq_vs_osd7 || 0).toFixed(2)) + 'x 1T</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">Sub-Thr HQ vs RB5 (30k)</div><div class="kpi-value emerald">' + esc(fmtSignedCut((pSubHq.vs_ibm_relay_bp_s5 || {}).rel_ler_reduction_pct)) + '</div><div class="kpi-sub">p=' + esc(fmtP(((pSubHq.vs_ibm_relay_bp_s5 || {}).mcnemar || {}).p_value)) + ' &middot; p=0.004: ' + esc(Number(sp4.hq_vs_rb5 || 0).toFixed(2)) + 'x 1T</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">67k X+Z @ p=0.004 (1k)</div><div class="kpi-value cyan">' + esc(xz4Hq.errors) + ' / ' + esc(Number(xz4Hq.shots || 1000).toLocaleString()) + '</div><div class="kpi-sub">vs RB1 ' + esc(xz4Rb1.errors) + '/1k (' + esc(fmtSignedCut(xz4Mc.rel_ler_reduction_pct)) + ', p=' + esc(fmtP((xz4Mc.mcnemar || {}).p_value)) + ')</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">HQ Log-Log Slope (0.002-0.004)</div><div class="kpi-value accent">' + esc(Number(fitHqSub.slope_beta || 0).toFixed(2)) + '</div><div class="kpi-sub">SE ' + esc(Number(fitHqSub.slope_beta_se_propagated || 0).toFixed(2)) + ' &middot; d_eff=' + esc(Number(fitHqSub.implied_d_eff || 0).toFixed(1)) + ' &middot; R2=' + esc(Number(fitHqSub.r_squared || 0).toFixed(4)) + '</div></div>';
+    html += '</div>';
+
+    html += '<div class="table-wrap" style="margin-bottom:14px"><table><thead><tr>';
+    html += '<th>Suite 1: p (n)</th><th>Decoder</th><th>err / n</th><th>p_L</th><th>Clopper-Pearson 95% CI</th><th>1T / 8T us</th><th>Exact%</th><th>HQ McNemar / 1T Speedup</th>';
+    html += '</tr></thead><tbody>';
+    cells1.forEach((c) => {
+      const ds = c.decoders || {};
+      const pm = c.pairwise_mcnemar_hq || {};
+      const sp = c.speedups_1t || {};
+      [
+        ["ldpc_bp_osd7", "Roffe BP+OSD-7", pm.vs_ldpc_bp_osd7, sp.hq_vs_osd7],
+        ["ldpc_bp_lsd0", "Roffe BP+LSD-0", pm.vs_ldpc_bp_lsd0, sp.hq_vs_lsd0],
+        ["ibm_relay_bp_s1", "IBM relay-bp RB1", pm.vs_ibm_relay_bp_s1, sp.hq_vs_rb1],
+        ["ibm_relay_bp_s5", "IBM relay-bp RB5", pm.vs_ibm_relay_bp_s5, sp.hq_vs_rb5],
+        ["pinforge_v13_fast", "PFv13-Fast", pm.vs_pinforge_v13_fast, sp.fast_vs_hq ? (1 / sp.fast_vs_hq) : null],
+        ["pinforge_v13_hq", "PFv13-HQ", null, null],
+      ].forEach(([dk, lbl, mc, sx]) => {
+        const d = ds[dk];
+        if (!d) return;
+        const isWin = dk === "pinforge_v13_hq" || dk === "pinforge_v13_fast";
+        let cmp = "winner";
+        if (mc) {
+          cmp = fmtSignedCut(mc.rel_ler_reduction_pct) + " (p=" + fmtP((mc.mcnemar || {}).p_value) + ")" + (sx ? " / " + Number(sx).toFixed(2) + "x" : "");
+        }
+        const t8 = d.latency_us_per_shot_8t ? " / " + Math.round(Number(d.latency_us_per_shot_8t)).toLocaleString() : " / -";
+        html += '<tr class="' + (isWin ? "row-win" : "") + '">';
+        html += "<td>" + esc(c.p) + " (" + esc(Number(c.shots || 0).toLocaleString()) + ")</td>";
+        html += "<td>" + esc(lbl) + "</td>";
+        html += "<td>" + esc(d.errors) + "</td>";
+        html += "<td>" + esc(fmtNum(d.block_error_rate, 5)) + "</td>";
+        html += "<td>" + esc(fmtCi(d.clopper_pearson_95_ci)) + "</td>";
+        html += "<td>" + esc(Math.round(Number(d.latency_us_per_shot_1t || 0)).toLocaleString()) + esc(t8) + "</td>";
+        html += "<td>" + esc((Number(d.exact_syndrome_rate || 0) * 100).toFixed(2)) + "%</td>";
+        html += "<td>" + esc(cmp) + "</td>";
+        html += "</tr>";
+      });
+    });
+    html += "</tbody></table></div>";
+
+    html += '<div class="two-col" style="margin-bottom:14px">';
+    html += '<div class="bar-panel"><h3>Suite 1 WLS Log-Log Power-Law Fits (d_eff = 2 * beta)</h3><div class="table-wrap"><table><thead><tr>';
+    html += '<th>Decoder</th><th>Sub-Thr beta +/- SE</th><th>d_eff (R2)</th><th>All-4 beta +/- SE</th><th>d_eff (R2)</th>';
+    html += '</tr></thead><tbody>';
+    [
+      ["pinforge_v13_hq", "PFv13-HQ"],
+      ["pinforge_v13_fast", "PFv13-Fast"],
+      ["ldpc_bp_osd7", "BP+OSD-7"],
+      ["ldpc_bp_lsd0", "BP+LSD-0"],
+      ["ibm_relay_bp_s1", "IBM RB1"],
+      ["ibm_relay_bp_s5", "IBM RB5"],
+    ].forEach(([dk, lbl]) => {
+      const fs = fitsSub[dk] || {};
+      const fa = fitsAll[dk] || {};
+      const isWin = dk === "pinforge_v13_hq";
+      html += '<tr class="' + (isWin ? "row-win" : "") + '">';
+      html += "<td>" + esc(lbl) + "</td>";
+      html += "<td>" + esc(Number(fs.slope_beta || 0).toFixed(2)) + " +/- " + esc(Number(fs.slope_beta_se_propagated || 0).toFixed(2)) + "</td>";
+      html += "<td>" + esc(Number(fs.implied_d_eff || 0).toFixed(2)) + " (" + esc(Number(fs.r_squared || 0).toFixed(4)) + ")</td>";
+      html += "<td>" + esc(Number(fa.slope_beta || 0).toFixed(2)) + " +/- " + esc(Number(fa.slope_beta_se_propagated || 0).toFixed(2)) + "</td>";
+      html += "<td>" + esc(Number(fa.implied_d_eff || 0).toFixed(2)) + " (" + esc(Number(fa.r_squared || 0).toFixed(4)) + ")</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div></div>";
+
+    html += '<div class="bar-panel"><h3>Suite 2: 67,608-Col Coupled X+Z (1,000 shots/cell)</h3><div class="table-wrap"><table><thead><tr>';
+    html += '<th>p</th><th>Decoder</th><th>err / n</th><th>p_L (CP 95% CI)</th><th>1T / 8T us</th><th>Ex%</th><th>HQ Speedup (1T)</th>';
+    html += '</tr></thead><tbody>';
+    cells2.forEach((c) => {
+      const ds = c.decoders || {};
+      const sp = c.speedups_1t || {};
+      [
+        ["ldpc_bp_osd7_probe", "OSD-7 (5-shot)", sp.hq_vs_osd7_probe],
+        ["ldpc_bp_lsd0", "BP+LSD-0", sp.hq_vs_lsd0],
+        ["ibm_relay_bp_s1", "IBM RB1", sp.hq_vs_rb1],
+        ["pinforge_v13_fast", "PFv13-Fast", sp.fast_vs_hq ? (1 / sp.fast_vs_hq) : null],
+        ["pinforge_v13_hq", "PFv13-HQ", null],
+      ].forEach(([dk, lbl, sx]) => {
+        const d = ds[dk];
+        if (!d) return;
+        const isWin = dk === "pinforge_v13_hq" || dk === "pinforge_v13_fast";
+        const t8 = d.latency_us_per_shot_8t ? " / " + Math.round(Number(d.latency_us_per_shot_8t)).toLocaleString() : "";
+        html += '<tr class="' + (isWin ? "row-win" : "") + '">';
+        html += "<td>" + esc(c.p) + "</td>";
+        html += "<td>" + esc(lbl) + "</td>";
+        html += "<td>" + esc(d.errors) + "/" + esc(d.shots) + "</td>";
+        html += "<td>" + esc(fmtNum(d.block_error_rate, 4)) + " " + esc(fmtCi(d.clopper_pearson_95_ci)) + "</td>";
+        html += "<td>" + esc(Math.round(Number(d.latency_us_per_shot_1t || 0)).toLocaleString()) + esc(t8) + "</td>";
+        html += "<td>" + esc((Number(d.exact_syndrome_rate || 0) * 100).toFixed(1)) + "%</td>";
+        html += "<td>" + esc(sx ? Number(sx).toFixed(2) + "x" : "winner") + "</td>";
+        html += "</tr>";
+      });
+    });
+    html += "</tbody></table></div></div></div>";
+
+    html += '<div class="note"><strong>Honest Disclosure:</strong> At <code>p=0.002</code> (10k deep floor, 1-2 errors/decoder), all McNemar differences are non-significant (<code>p &gt;= 0.219</code>). At <code>p=0.003</code>, <code>PFv13-HQ</code> beats <code>RB5</code> (<code>p=0.0107</code>), <code>RB1</code> (<code>p=1.43e-3</code>), and <code>LSD-0</code> (<code>p=8.01e-20</code>), while its <code>-24.2%</code> edge vs <code>OSD-7</code> is non-significant (<code>p=0.243</code>, <code>9.56x</code> 1T). At <code>p&gt;=0.004</code> Z-sector, <code>HQ</code> 1T is slower than <code>LSD-0</code> (<code>0.27x-0.32x</code>) and <code>RB1</code> (<code>0.71x-0.74x</code>). On 67k coupled <code>X+Z</code> at <code>p=0.004</code>, <code>HQ</code> 1T is <code>0.98x</code> vs <code>RB1</code> (<code>8T</code> is <code>5.85x</code> faster), while <code>Fast</code> is <code>1.90x</code> faster 1T and <code>11.47x</code> faster 8T with <code>7/1,000</code> vs <code>83/1,000</code> errors (<code>p=5.36e-21</code>). Fitted <code>2*beta &gt; 12</code> reflects the steep pre-asymptotic waterfall below the pseudo-threshold knee, not the asymptotic weight-6 floor.</div>';
     box.innerHTML = html;
   }
 
@@ -2546,6 +2711,7 @@
       ["qec_v11_turbo", "QEC v1.1 Turbo + Gross"],
       ["qec_sota_v12", "QEC SOTA v1.2 (Gross R=12)"],
       ["qec_v13_sota", "QEC v1.3 (67k + Sinter)"],
+      ["qec_v14_prestige", "QEC v1.4 Prestige (10k + 67k p=0.004)"],
       ["qwen_kvcache", "Qwen2.5-1.5B KV + Index"],
       ["kv_sota_v12", "KV SOTA v1.2 (WikiText+RULER)"],
       ["kv_v13_gpu", "KV v1.3 GPU (Metal + KVQ1%)"],
@@ -2578,6 +2744,7 @@
       state.sealed = data;
       renderQecTurboSealed(data.qec_v11_turbo);
       renderQecSealed(data.stim_qec);
+      renderGrossV14Sealed(data.qec_v14_prestige);
       renderGrossV13Sealed(data.qec_v13_sota);
       renderGrossSotaSealed(data.qec_sota_v12);
       renderGrossSealed(data.qec_v11_turbo);
@@ -2588,7 +2755,9 @@
       renderIndexSealedSummary(data.qwen_kvcache);
       renderQuantSealed(data.vector_quant);
       renderLedgerOverview(data);
-      if (data.qec_v13_sota && data.qec_v13_sota.available) {
+      if (data.qec_v14_prestige && data.qec_v14_prestige.available) {
+        selectLedgerSource("qec_v14_prestige");
+      } else if (data.qec_v13_sota && data.qec_v13_sota.available) {
         selectLedgerSource("qec_v13");
       } else if (data.stim_qec && data.stim_qec.available) {
         selectLedgerSource("qec");
@@ -2600,6 +2769,7 @@
     } catch (_) {
       el("qecSealedBadge").textContent = "Failed to load";
       el("qecTurboSealedBadge").textContent = "Failed to load";
+      if (el("grossV14SealedBadge")) el("grossV14SealedBadge").textContent = "Failed to load";
       el("grossV13SealedBadge").textContent = "Failed to load";
       el("grossSotaSealedBadge").textContent = "Failed to load";
       el("grossSealedBadge").textContent = "Failed to load";
@@ -3029,7 +3199,7 @@
     }
   }
 
-  // LEDGER WORKSPACE (ALL 8 SEALED RECEIPTS + LIVE FORGE)
+  // LEDGER WORKSPACE (ALL 10 SEALED RECEIPTS + LIVE FORGE)
   function selectLedgerSource(src) {
     state.ledgerSource = src;
     state.ledgerTampered = false;
@@ -3055,6 +3225,9 @@
     } else if (src === "qec_v13") {
       obj = s.qec_v13_sota && s.qec_v13_sota.report;
       label = "Sealed QEC v1.3 (67k + Sinter)";
+    } else if (src === "qec_v14_prestige") {
+      obj = s.qec_v14_prestige && s.qec_v14_prestige.report;
+      label = "QEC v1.4 Prestige (10k + 67k p=0.004)";
     } else if (src === "qwen") {
       obj = s.qwen_kvcache && s.qwen_kvcache.report;
       label = "Sealed Qwen2.5-1.5B KV + Live Index";
@@ -3101,7 +3274,7 @@
       schema_version: report.schema_version || report.mission,
       merkle_root: report.merkle_root,
       crypto_envelope: env,
-      summary: report.summary || report.win_loss_tally_vs_baselines || report.live_vector_index_16x || (report.suite_1_gross144_r12_z && report.suite_1_gross144_r12_z.pooled_mcnemar_hq) || (report.kernel_parity_and_speed && report.kernel_parity_and_speed.speed_28l_1024tok) || (report.suite_b_gross144_r12_circuit && report.suite_b_gross144_r12_circuit.pooled_pairwise_mcnemar) || (report.results && report.results.diagnostics) || {},
+      summary: report.summary || report.win_loss_tally_vs_baselines || report.live_vector_index_16x || (report.suite_1_gross144_r12_z_loglog && report.suite_1_gross144_r12_z_loglog.pooled_mcnemar_sub_threshold_hq) || (report.suite_1_gross144_r12_z && report.suite_1_gross144_r12_z.pooled_mcnemar_hq) || (report.kernel_parity_and_speed && report.kernel_parity_and_speed.speed_28l_1024tok) || (report.suite_b_gross144_r12_circuit && report.suite_b_gross144_r12_circuit.pooled_pairwise_mcnemar) || (report.results && report.results.diagnostics) || {},
     };
 
     let html = '<div class="ledger-banner ' + (valid ? "valid" : "invalid") + '">';

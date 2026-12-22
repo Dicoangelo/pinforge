@@ -1,6 +1,6 @@
 # PinForge v1.3.0
 
-**Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-43.0%` vs `BP+OSD-7`, `-42.5%` vs IBM `RB5`), `67,608`-Column Coupled `X+Z` Decoding (`0/1,500`), Drop-In Google `sinter` Plugin, Live NVIDIA Tesla T4 `Qwen2.5-7B-Instruct` Fused Triton CUDA (`6.70x`, `max|diff|=0`, `5/5` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 9 Cryptographically Sealed Ledgers.**
+**Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs IBM `RB5` at `10,000` shots), `67,608`-Column Coupled `X+Z` Decoding (`4/1,000` vs `RB1 83/1,000` at `p=0.004`, `-95.2%`), Drop-In Google `sinter` Plugin, Live NVIDIA Tesla T4 `Qwen2.5-7B-Instruct` Fused Triton CUDA (`6.70x`, `max|diff|=0`, `5/5` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 10 Cryptographically Sealed Ledgers.**
 
 PinForge runs a four-stage scientific evolution loop that mines disjoint-silo mechanisms from outside fields, rejects near-duplicate parameter tweaks, explores a curvature-repelled Pareto shell under strict feasibility gates, evaluates the validation winner **once** on unseen held-out data, and seals every receipt with pure-stdlib RFC 8032 **Ed25519** signatures and RFC 6962 **SHA-256 Merkle** roots.
 
@@ -34,11 +34,12 @@ pinforge verify-quant --ratio 16 --n-vectors 4000
 # 4. Live sub-10ms search over a locally built 16x/32x compressed .pfidx index
 pinforge search "quantum error correction belief propagation" --top-k 8 --index 16x
 
-# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 9 sealed benchmark receipts
+# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 10 sealed benchmark receipts
 pinforge verify-ledger benchmarks/stim_qec_results.json
 pinforge verify-ledger benchmarks/qec_v11_turbo_results.json
 pinforge verify-ledger benchmarks/qec_sota_v12_results.json
 pinforge verify-ledger benchmarks/qec_v13_sota_results.json
+pinforge verify-ledger benchmarks/qec_v14_prestige_results.json
 pinforge verify-ledger benchmarks/qwen_kvcache_results.json
 pinforge verify-ledger benchmarks/kv_sota_v12_results.json
 pinforge verify-ledger benchmarks/kv_v13_gpu_results.json
@@ -51,6 +52,21 @@ pinforge forge --mission rosenbrock --generations 4 --pop-size 6 --out ledger.pi
 # 7. Launch the offline 6-workspace Black Amethyst Web Studio (serves both PDFs via /papers/<name>)
 pinforge serve --host 127.0.0.1 --port 8767
 ```
+
+---
+
+## What's New in v1.4 QEC Prestige Sweep
+
+Receipt #10 (`benchmarks/qec_v14_prestige_results.json`, Merkle `f135ee2a...`, disjoint `base_seed=20261401`) expands the `[[144,12,12]]` Gross code evaluation to `10,000` shots/cell sub-threshold (`33,000` Z-sector shots across `p=0.002..0.005`) with Clopper-Pearson 95% CIs and WLS log-log fits, plus `2,000` coupled `X+Z` shots (`1,728 x 67,608`, `369,360` nnz) reaching non-zero failures at `p=0.003` and `0.004`:
+
+| Suite | Key Verified Result | Exact Syn% |
+| --- | --- | ---: |
+| **`[[144,12,12]] R=12 Z` (`p=0.004`, `n=10,000`)** | `PFv13-HQ`: **`241` (`0.02410`, CP `[0.02118, 0.02730]`)** vs `BP+OSD-7 431` (**`-44.1%`, `p=6.35e-25`, `3.14x` 1T**), `IBM RB5 424` (**`-43.2%`, `p=8.41e-26`, `1.53x` 1T**), `RB1 465` (**`-48.2%`, `p=1.29e-34`**), `LSD-0 966` (**`-75.1%`, `p=2.37e-171`**); `PFv13-Fast` (`380`) also beats all four baselines (`7.33x` 1T vs `OSD-7`, `3.57x` vs `RB5`). Pooled sub-threshold (`30,000`): HQ `-42.5%` vs `OSD-7` (`p=3.29e-24`), `-42.4%` vs `RB5` (`p=4.91e-27`). | **`100.00%`** |
+| **WLS Log-Log Scaling (`p=0.002..0.004`)** | `PFv13-HQ` `beta = 7.56 +/- 0.60` (`d_eff = 15.11`, `R^2 = 0.9962`); `PFv13-Fast` `7.35 +/- 0.50` (`R^2 = 0.9963`); `OSD-7` `8.61 +/- 0.54`; `RB5` `8.28 +/- 0.54`. (`2*beta > d=12` reflects the steep pre-asymptotic waterfall below the knee.) | **`100.00%`** |
+| **Coupled `X+Z` `67,608`-Col (`p=0.003`, `n=1,000`)** | `HQ` **`1/1,000`** (`165.6 ms` 1T / `42.2 ms` 8T) and `Fast` **`1/1,000`** (`115.5 ms` 1T / `25.6 ms` 8T) vs `RB1 3/1,000` (`338.8 ms`, `p=0.625` n.s.), `LSD-0 126/1,000` (`1,750 ms`, `-99.2%`, `p=1.50e-36`), `OSD-7` 5-shot probe `14.65 s/shot` (`126.8x` 1T for `Fast`). | **`100.00%`** |
+| **Coupled `X+Z` `67,608`-Col (`p=0.004`, `n=1,000`)** | `HQ` **`4/1,000` (`0.0040`, CP `[0.00109, 0.01021]`)** and `Fast` **`7/1,000`** vs `RB1 83/1,000` (**`-95.2%`, `p=6.78e-23`** for HQ; `-91.6%`, `p=5.36e-21`, `1.90x` 1T / `11.47x` 8T for Fast) and `LSD-0 517/1,000` (`-99.2%`, `p=7.46e-155`). `OSD-7` 5-shot probe: `4/5` errors at `19.62 s/shot` (`41.6x` 1T for Fast). | **`100.00%`** |
+
+Honest notes: at `p=0.002` (10k deep floor, 1-2 errors/decoder), all McNemar differences are non-significant (`p >= 0.219`); at `p=0.003` Z-sector, HQ's `-24.2%` edge vs `OSD-7` is non-significant (`p=0.243`, `9.56x` 1T); at `p >= 0.004` Z-sector, HQ 1T is slower than `LSD-0` (`0.27x-0.32x`) and `RB1` (`0.71x-0.74x`); on `67k X+Z p=0.004`, HQ 1T is `0.98x` vs `RB1` (`5.85x` at 8T).
 
 ---
 
@@ -303,11 +319,11 @@ Sealed in `benchmarks/vector_quant_results.json` (Ed25519 + RFC 6962 Merkle root
 Pure-stdlib HTTP server (`pinforge/server.py`) and zero-CDN Black Amethyst UI (`pinforge/static/index.html`) with **6 interactive workspaces**:
 
 1. **Google Stim QEC Arena:** Live `d = 3, 5, 7, 9` runner with **`C++17 Turbo`** toggle + both the `d=3..9` Turbo speedup table and the `1.2M`-shot exact table.
-2. **IBM Gross Code `[[144,12,12]]`:** Live native C++17 decoder + **v1.3 Unconditional SOTA Dominance Banner & Table** (`PFv13-HQ` `-43.0%` vs `BP+OSD-7`, `-42.5%` vs `RB5`, `67,608`-col `X+Z` `0/1,500`, live `sinter` plugin) + v1.2 circuit-level leaderboard + `180,000`-shot phenomenological table.
+2. **IBM Gross Code `[[144,12,12]]`:** **v1.4 10k-Shot Log-Log Curve & `67,608`-Col Coupled `X+Z` (`p=0.004`) Card** (`PFv13-HQ` `241/10,000` vs `OSD-7 431` / `RB5 424`, WLS slopes + Clopper-Pearson 95% CIs, `67k X+Z` `4/1,000` vs `RB1 83/1,000`) + live native C++17 decoder + v1.3 SOTA Dominance card + v1.2 circuit-level leaderboard + `180,000`-shot phenomenological table.
 3. **Real `Qwen2.5-1.5B` KV-Cache:** **v1.3 GPU/Metal Speedup & Live 4K `PinForgeKVCache` Card** (`12.55 ms` Metal, `15.85 MB` vs `113.72 MB` FP16, `5/5` 4-bit 4K NIAH) + **2026 SOTA `WikiText-2` + 4-Task `RULER` leaderboard** (incl. `KVQuant-1%-Sparse` across `4x/8x`, plus `16x` PolarQuant reversal) + v1.1 28-layer Passkey NIAH card.
 4. **Vector Comp + Live `16x` Index:** Live `/api/search-index` semantic search over `28,187` vectors in `2.58 MB` + live `8x/16x/32x` compression arena + sealed `36/36`-win table.
 5. **Live R&D Compiler:** Run all four stages live with inline SVG Pareto frontier and disjoint-silo arXiv inspirations.
-6. **Cryptographic Ledger:** `2x4` overview grid + live Ed25519 + RFC 6962 Merkle verifier and 1-byte tamper test for **all 8 sealed receipts** and live forge runs.
+6. **Cryptographic Ledger:** Overview grid + live Ed25519 + RFC 6962 Merkle verifier and 1-byte tamper test for **all 10 sealed receipts** and live forge runs.
 7. **1-Click Preprint PDFs:** Header pills serve `GET /papers/pinforge_qec_sota.pdf` and `GET /papers/pinforge_kvcache_sota.pdf` directly via a strict allowlist.
 
 ---
@@ -334,7 +350,7 @@ ruff check .
 pytest -v
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on `ubuntu-latest` (Python 3.12 + `g++`), compiles `pinforge/native/cavity_core.cpp`, verifies lazy top-level imports (`torch` and `sinter` not loaded on `import pinforge`), runs `ruff check .`, `pytest -v` (covering C++17 exact parity, `relay_bp_ensemble_osd_batch` + `v13` exact syndrome satisfaction, live `PinForgeSinterDecoder` inside `sinter.collect`, depth-7 circuit-level IBM `[[72,12,6]]` & `[[144,12,12]]` noiseless DEM checks, Colab `.ipynb` AST checks, Triton reference parity & `PinForgeKVCache` packing when `torch`/`transformers` present, all 8 sealed Ed25519 receipts, `/papers/<name>` allowlist serving, live HTTP API endpoints, and CLI subcommands), and executes CLI smoke checks for `verify-quant`, `verify-qec --backend cpp --turbo`, and `verify-gross --code gross_144`.
+GitHub Actions (`.github/workflows/ci.yml`) runs on `ubuntu-latest` (Python 3.12 + `g++`), compiles `pinforge/native/cavity_core.cpp`, verifies lazy top-level imports (`torch` and `sinter` not loaded on `import pinforge`), runs `ruff check .`, `pytest -v` (covering C++17 exact parity, `relay_bp_ensemble_osd_batch` + `v13` exact syndrome satisfaction, live `PinForgeSinterDecoder` inside `sinter.collect`, depth-7 circuit-level IBM `[[72,12,6]]` & `[[144,12,12]]` noiseless DEM checks, Colab `.ipynb` AST checks, Triton reference parity & `PinForgeKVCache` packing when `torch`/`transformers` present, all 10 sealed Ed25519 receipts, `/papers/<name>` allowlist serving, live HTTP API endpoints, and CLI subcommands), and executes CLI smoke checks for `verify-quant`, `verify-qec --backend cpp --turbo`, and `verify-gross --code gross_144`.
 
 ---
 

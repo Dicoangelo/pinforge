@@ -71,12 +71,14 @@ def _health_payload() -> dict[str, Any]:
     qec_sota_ok = (_BENCHMARKS_DIR / "qec_sota_v12_results.json").is_file()
     kv_sota_ok = (_BENCHMARKS_DIR / "kv_sota_v12_results.json").is_file()
     qec_v13_ok = (_BENCHMARKS_DIR / "qec_v13_sota_results.json").is_file()
+    qec_v14_ok = (_BENCHMARKS_DIR / "qec_v14_prestige_results.json").is_file()
     kv_v13_ok = (_BENCHMARKS_DIR / "kv_v13_gpu_results.json").is_file()
     kv_7b_ok = (_BENCHMARKS_DIR / "kv_v13_7b_colab_results.json").is_file()
     papers_ok = all((_PAPERS_DIR / name).is_file() for name in _ALLOWED_PAPERS)
     env["qec_sota_ready"] = qec_sota_ok
     env["kv_sota_ready"] = kv_sota_ok
     env["qec_v13_ready"] = qec_v13_ok
+    env["qec_v14_prestige_ready"] = qec_v14_ok
     env["kv_gpu_results_ready"] = kv_v13_ok
     env["kv_7b_colab_ready"] = kv_7b_ok
     env["papers_ready"] = papers_ok
@@ -88,6 +90,7 @@ def _health_payload() -> dict[str, Any]:
         "qec_sota_v12": qec_sota_ok,
         "kv_sota_v12": kv_sota_ok,
         "qec_v13_sota": qec_v13_ok,
+        "qec_v14_prestige": qec_v14_ok,
         "kv_v13_gpu": kv_v13_ok,
         "kv_v13_7b_colab": kv_7b_ok,
     }
@@ -102,6 +105,7 @@ def _sealed_results_payload() -> dict[str, Any]:
     qec_sota = _load_sealed_benchmark("qec_sota_v12_results.json")
     kv_sota = _load_sealed_benchmark("kv_sota_v12_results.json")
     qec_v13 = _load_sealed_benchmark("qec_v13_sota_results.json")
+    qec_v14 = _load_sealed_benchmark("qec_v14_prestige_results.json")
     kv_v13 = _load_sealed_benchmark("kv_v13_gpu_results.json")
     kv_7b = _load_sealed_benchmark("kv_v13_7b_colab_results.json")
     return {
@@ -113,6 +117,7 @@ def _sealed_results_payload() -> dict[str, Any]:
         "qec_sota_v12": qec_sota if qec_sota is not None else {"available": False},
         "kv_sota_v12": kv_sota if kv_sota is not None else {"available": False},
         "qec_v13_sota": qec_v13 if qec_v13 is not None else {"available": False},
+        "qec_v14_prestige": qec_v14 if qec_v14 is not None else {"available": False},
         "kv_v13_gpu": kv_v13 if kv_v13 is not None else {"available": False},
         "kv_v13_7b_colab": kv_7b if kv_7b is not None else {"available": False},
     }

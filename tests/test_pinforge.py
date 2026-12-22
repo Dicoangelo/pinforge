@@ -423,6 +423,68 @@ def test_sealed_qec_v13_sota_benchmark_verifies() -> None:
     assert len(data["suite_3_sinter_plugin_live"]["surface_d5_p0005"]["tasks"]) == 3
 
 
+def test_sealed_qec_v14_prestige_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "qec_v14_prestige_results.json"
+    assert path.is_file()
+    raw_text = path.read_text(encoding="utf-8")
+    data = json.loads(raw_text)
+    assert verify_ledger(data) is True
+
+    # 1-byte raw JSON tamper rejection (mutate a single digit inside payload).
+    needle = '"total_shots": 33000'
+    assert needle in raw_text
+    raw_tampered = json.loads(raw_text.replace(needle, '"total_shots": 33001', 1))
+    assert verify_ledger(raw_tampered) is False
+
+    s1 = data["suite_1_gross144_r12_z_loglog"]
+    assert s1["total_shots"] == 33_000
+    assert s1["sub_threshold_total_shots"] == 30_000
+    s1_by_p = {round(float(c["p"]), 6): c for c in s1["cells"]}
+    for p_sub in (0.002, 0.003, 0.004):
+        cell = s1_by_p[p_sub]
+        assert cell["shots"] == 10_000
+        assert cell["decoders"]["pinforge_v13_hq"]["exact_syndrome_rate"] == 1.0
+        assert cell["decoders"]["pinforge_v13_fast"]["exact_syndrome_rate"] == 1.0
+    c5 = s1_by_p[0.005]
+    assert c5["shots"] == 3_000
+    assert c5["decoders"]["pinforge_v13_hq"]["exact_syndrome_rate"] == 1.0
+    assert c5["decoders"]["pinforge_v13_fast"]["exact_syndrome_rate"] == 1.0
+
+    c4 = s1_by_p[0.004]
+    assert c4["decoders"]["pinforge_v13_hq"]["errors"] == 241
+    assert c4["decoders"]["pinforge_v13_fast"]["errors"] == 380
+    assert c4["decoders"]["ldpc_bp_osd7"]["errors"] == 431
+    assert c4["decoders"]["ibm_relay_bp_s5"]["errors"] == 424
+    assert c4["speedups_1t"]["hq_vs_osd7"] > 3.0
+    assert c4["speedups_1t"]["hq_vs_rb5"] > 1.5
+    assert s1["loglog_power_law_fits_sub_threshold"]["pinforge_v13_hq"]["r_squared"] > 0.99
+
+    s2 = data["suite_2_gross144_r12_joint_xz_nonzero"]
+    assert s2["total_shots"] == 2_000
+    s2_by_p = {round(float(c["p"]), 6): c for c in s2["cells"]}
+    for p_xz in (0.003, 0.004):
+        cell = s2_by_p[p_xz]
+        assert cell["shots"] == 1_000
+        assert cell["n_det"] == 1_728
+        assert cell["n_err"] == 67_608
+        assert cell["decoders"]["pinforge_v13_hq"]["exact_syndrome_rate"] == 1.0
+        assert cell["decoders"]["pinforge_v13_fast"]["exact_syndrome_rate"] == 1.0
+
+    xz3 = s2_by_p[0.003]
+    assert xz3["decoders"]["pinforge_v13_hq"]["errors"] == 1
+    assert xz3["decoders"]["pinforge_v13_fast"]["errors"] == 1
+    assert xz3["decoders"]["ibm_relay_bp_s1"]["errors"] == 3
+    assert xz3["decoders"]["ldpc_bp_lsd0"]["errors"] == 126
+
+    xz4 = s2_by_p[0.004]
+    assert xz4["decoders"]["pinforge_v13_hq"]["errors"] == 4
+    assert xz4["decoders"]["pinforge_v13_fast"]["errors"] == 7
+    assert xz4["decoders"]["ibm_relay_bp_s1"]["errors"] == 83
+    assert xz4["decoders"]["ldpc_bp_lsd0"]["errors"] == 517
+    assert xz4["pairwise_mcnemar_hq"]["vs_ibm_relay_bp_s1"]["mcnemar"]["p_value"] < 1e-20
+    assert xz4["pairwise_mcnemar_hq"]["vs_ldpc_bp_lsd0"]["mcnemar"]["p_value"] < 1e-150
+
+
 def test_sealed_kv_v13_gpu_benchmark_verifies() -> None:
     path = REPO_ROOT / "benchmarks" / "kv_v13_gpu_results.json"
     assert path.is_file()
@@ -831,6 +893,7 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     assert health["qec_sota_ready"] is True
     assert health["kv_sota_ready"] is True
     assert health["qec_v13_ready"] is True
+    assert health["qec_v14_prestige_ready"] is True
     assert health["kv_gpu_results_ready"] is True
     assert "papers_ready" in health
     assert "live_index_ready" in health
@@ -840,7 +903,9 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     assert health["sealed_benchmarks_available"]["qec_sota_v12"] is True
     assert health["sealed_benchmarks_available"]["kv_sota_v12"] is True
     assert health["sealed_benchmarks_available"]["qec_v13_sota"] is True
+    assert health["sealed_benchmarks_available"]["qec_v14_prestige"] is True
     assert health["sealed_benchmarks_available"]["kv_v13_gpu"] is True
+    assert health["sealed_benchmarks_available"]["kv_v13_7b_colab"] is True
 
 
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
@@ -855,7 +920,9 @@ def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
         "qec_sota_v12",
         "kv_sota_v12",
         "qec_v13_sota",
+        "qec_v14_prestige",
         "kv_v13_gpu",
+        "kv_v13_7b_colab",
     ):
         assert sealed[key]["available"] is True
         assert sealed[key]["verification"]["valid"] is True

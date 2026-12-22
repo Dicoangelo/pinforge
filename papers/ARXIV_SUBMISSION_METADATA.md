@@ -7,8 +7,8 @@ Both source tarballs are standalone-verified, pure 7-bit ASCII, include portable
 ## Paper 1: QEC (`quant-ph`) - Ready to Upload Immediately
 
 - **Upload URL:** https://arxiv.org/submit
-- **Source Tarball:** `/Users/dicoangelo/projects/apps/pinforge/papers/arxiv_qec_v13_source.tar.gz` (68 KB)
-- **Reference PDF (do NOT upload with tarball; for preview only):** `/Users/dicoangelo/projects/apps/pinforge/papers/pinforge_qec_sota.pdf` (11 pages)
+- **Source Tarball:** `/Users/dicoangelo/projects/apps/pinforge/papers/arxiv_qec_v13_source.tar.gz` (106 KB; `pinforge_qec_sota.tex` + 3 vector figures)
+- **Reference PDF (do NOT upload with tarball; for preview only):** `/Users/dicoangelo/projects/apps/pinforge/papers/pinforge_qec_sota.pdf` (13 pages)
 - **Primary Category:** `quant-ph` (Quantum Physics)
 - **Secondary Cross-Lists:** `cs.IT` (Information Theory), `cs.PF` (Performance)
 - **Authors:** `Dico Angelo`
@@ -16,16 +16,16 @@ Both source tarballs are standalone-verified, pure 7-bit ASCII, include portable
 - **ORCID iD:** `https://orcid.org/0009-0001-6291-7311`
 - **Google Scholar:** `https://scholar.google.com/citations?user=zT3WqY8AAAAJ`
 - **License:** `arXiv.org perpetual, non-exclusive license` (or `CC BY 4.0`)
-- **Comments:** `11 pages, 2 figures. Code, C++17 decoder, Google sinter 1.16.0 plugin, and Ed25519 + RFC 6962 Merkle benchmark receipts at https://github.com/Dicoangelo/pinforge`
+- **Comments:** `13 pages, 3 figures. Code, C++17 decoder, Google sinter 1.16.0 plugin, and five Ed25519 + RFC 6962 Merkle QEC benchmark receipts at https://github.com/Dicoangelo/pinforge`
 
 ### Title
 ```text
 PinForge-CavityOSD v1.3: Unscaled Disordered-Memory Relay-BP, Sparse Memory Queues, and Ensemble Cavity OSD-CS for Circuit-Level IBM Bivariate Bicycle qLDPC and Surface Codes
 ```
 
-### Plain-Text Abstract (1772 / 1,920 chars)
+### Plain-Text Abstract (1793 / 1,920 chars)
 ```text
-Decoding quantum low-density parity-check (qLDPC) codes under full circuit-level depolarizing noise requires handling high-weight hook errors, short Tanner-graph cycles, and trapping sets where standard belief propagation (BP) fails to converge. We present PinForge-CavityOSD v1.3, a zero-dependency native C++17 decoder (with a drop-in Google sinter 1.16.0 plugin) combining unscaled min-sum updates (alpha=1.00, damping=0.0) inside per-iteration disordered-memory Relay-BP, an exact epoch-stamped sparse dirty-variable memory queue (MemQueueScratch), and an ensemble-averaged cavity log-likelihood ratio (LLR) fallback via bitpacked uint64_t GF(2) ordered statistics decoding with combination sweep (OSD-CS, weight 1 to 4). Against unmodified Roffe et al. ldpc 2.4.1 (BP+OSD-7, BP+LSD-0) and IBM relay-bp 0.3.0 (RB1, RB5) on identical Stim 1.16.0 syndromes for the IBM [[144,12,12]] Gross code (R=12 Z-sector, 936x8,784, 5,000 unseen shots/cell) at p=0.004, PFv13-HQ strictly dominates every peer in both accuracy and 1-thread speed: logical block error rate drops to 0.0260 (-43.0% vs BP+OSD-7, p=3.86e-14, 4.47x faster 1T; -42.5% vs RB5, p=1.28e-15, 2.40x faster 1T; -45.8% vs RB1, p=6.39e-19; -74.0% vs BP+LSD-0, p=5.07e-94) with 100.0% exact syndrome satisfaction (vs 96.6% for RB1/RB5). On the full coupled X+Z Gross code (1,728x67,608, 369,360 nnz, 12 observables, 1,500 shots across p in {0.001, 0.002, 0.003}), PFv13-Fast records 0/1,500 logical errors (100.0% exact syndrome) at 236x-687x faster 1T than 5-shot BP+OSD-7 probes, 10.3x-12.7x faster than BP+LSD-0 (67/1,500 errors, p=1.36e-20), and 2.30x-5.32x faster than RB1. All receipts carry Ed25519 + RFC 6962 Merkle signatures; non-significant ties and surface-code MWPM speed gaps are disclosed explicitly.
+Decoding quantum low-density parity-check (qLDPC) codes under circuit-level depolarizing noise requires handling hook errors, short Tanner-graph cycles, and trapping sets where belief propagation (BP) fails to converge. We present PinForge-CavityOSD v1.3, a zero-dependency C++17 decoder (with a Google sinter plugin) combining unscaled min-sum updates inside per-iteration disordered-memory Relay-BP, an exact sparse dirty-variable memory queue, and an ensemble-averaged cavity LLR fallback via bitpacked GF(2) ordered statistics decoding with combination sweep (weight 1 to 4). Against unmodified ldpc 2.4.1 (BP+OSD-7, BP+LSD-0) and IBM relay-bp 0.3.0 (RB1, RB5) on identical Stim 1.16.0 syndromes for the IBM [[144,12,12]] Gross code (R=12 Z-sector, 936x8,784) at p=0.004, PFv13-HQ reaches a logical block error rate of 0.0260 on 5,000 shots (-43.0% vs BP+OSD-7, p=3.86e-14, 4.47x faster 1-thread; -42.5% vs RB5, p=1.28e-15, 2.40x faster) with 100.0% exact syndrome satisfaction. A fresh-seed sweep (35,000 further shots, Clopper-Pearson 95% intervals) confirms this at 10,000 shots/cell: at p=0.004, PFv13-HQ reaches 0.0241 (-44.1% vs BP+OSD-7, p=6.35e-25, 3.14x faster; -43.2% vs RB5, p=8.41e-26, 1.53x faster). Weighted log-log fits over p in {0.002, 0.003, 0.004} give slope 7.56+/-0.60 for PFv13-HQ versus 8.18 to 8.61 for RB1, RB5, and BP+OSD-7 (within 1.31 combined standard errors), and all six decoders tie at the p=0.002 floor. On the full coupled X+Z Gross code (1,728x67,608), PFv13-Fast records 1 logical error in 2,500 shots across p<=0.003 (two independent runs), and at p=0.004 PFv13-HQ records 4/1,000 versus 83/1,000 for RB1 (p=6.78e-23) at equal 1-thread latency. All receipts carry Ed25519 + RFC 6962 Merkle signatures; non-significant ties and speed gaps are disclosed.
 ```
 
 ---
