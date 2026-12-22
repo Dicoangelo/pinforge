@@ -1,4 +1,8 @@
-# PinForge v1.4.0
+# PinForge v1.4.1
+
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25546559-a855f7?style=for-the-badge&logo=zenodo&logoColor=white&labelColor=0d1117)](https://doi.org/10.5281/zenodo.25546559)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00d9ff?style=for-the-badge&labelColor=0d1117)](LICENSE)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0001--6291--7311-A6CE39?style=for-the-badge&logo=orcid&logoColor=white&labelColor=0d1117)](https://orcid.org/0009-0001-6291-7311)
 
 **Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs IBM `RB5` at `10,000` shots), `67,608`-Column Coupled `X+Z` Decoding (`4/1,000` vs `RB1 83/1,000` at `p=0.004`, `-95.2%`), Drop-In Google `sinter` Plugin, Live NVIDIA Tesla T4 `Qwen2.5-7B-Instruct` Fused Triton CUDA (`6.70x`, `max|diff|=0`, `5/5` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 10 Cryptographically Sealed Ledgers.**
 
