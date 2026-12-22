@@ -1080,12 +1080,13 @@ def test_pinforge_kv_cache_transformers_v5_signatures() -> None:
     from pinforge.kv_cache import PinForgeKVCache
 
     cache = PinForgeKVCache(bits=2, residual_window=8, use_triton=False)
-    # Transformers 5.x passes int query_length before layer initialization
-    assert cache.get_mask_sizes(16, layer_idx=0) == (16, 0)
+    assert cache.get_max_length() == -1
     k = torch.randn((1, 2, 16, 64), dtype=torch.float16)
     v = torch.randn((1, 2, 16, 64), dtype=torch.float16)
     # Transformers 5.x calls cache.update(..., kwargs={...})
     k_out, v_out = cache.update(k, v, 0, kwargs={"cache_position": torch.arange(16)})
     assert k_out.shape == k.shape and v_out.shape == v.shape
-    assert cache.get_mask_sizes(1, layer_idx=0) == (17, 0)
-    assert cache.get_mask_sizes(torch.tensor([16]), layer_idx=0) == (17, 0)
+    assert cache.layers[0].get_max_length() == -1
+    assert cache.layers[0].get_mask_sizes(1) == (17, 0)
+    assert cache.layers[0].get_mask_sizes(query_length=1) == (17, 0)
+    assert cache.layers[0].get_mask_sizes(torch.tensor([16])) == (17, 0)

@@ -43,6 +43,8 @@ class PinForgeKVCacheLayer(CacheLayerMixin):
 
     is_sliding = False
     is_croppable = True
+    is_compileable = False
+    supports_early_init = False
 
     def __init__(
         self,
@@ -229,12 +231,25 @@ class PinForgeKVCacheLayer(CacheLayerMixin):
     def get_max_cache_shape(self) -> int:
         return -1
 
-    def get_mask_sizes(self, cache_position: torch.Tensor | int) -> tuple[int, int]:
+    def get_max_length(self) -> int:
+        return -1
+
+    def get_mask_sizes(
+        self,
+        cache_position: torch.Tensor | int | None = None,
+        *,
+        query_length: int | None = None,
+    ) -> tuple[int, int]:
         kv_offset = 0
-        query_length = (
-            int(cache_position) if isinstance(cache_position, int) else int(cache_position.shape[0])
-        )
-        return self.get_seq_length() + query_length, kv_offset
+        if query_length is not None:
+            q_len = int(query_length)
+        elif isinstance(cache_position, int):
+            q_len = int(cache_position)
+        elif cache_position is not None:
+            q_len = int(cache_position.shape[0])
+        else:
+            q_len = 0
+        return self.get_seq_length() + q_len, kv_offset
 
     def crop(self, max_length: int) -> None:
         if max_length < 0:
@@ -403,13 +418,12 @@ class PinForgeKVCache(Cache):
             key_states, value_states, cache_kwargs, *args, **extra_kwargs
         )
 
-    def get_mask_sizes(
-        self, cache_position: torch.Tensor | int, layer_idx: int = 0
-    ) -> tuple[int, int]:
-        if layer_idx < len(self.layers):
-            return self.layers[layer_idx].get_mask_sizes(cache_position)
-        q_len = int(cache_position) if isinstance(cache_position, int) else int(cache_position.shape[0])
-        return q_len, 0
+    def get_max_length(self, layer_idx: int | None = None) -> int:
+        if not self.layers:
+            return -1
+        if layer_idx is not None and layer_idx >= len(self.layers):
+            return -1
+        return -1
 
     def flush_all(self) -> None:
         """Force-compress any pending FP16 tail tokens across all layers."""
