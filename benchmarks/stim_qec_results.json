@@ -1,0 +1,1672 @@
+{
+  "mission": "pinforge_mission_1_stim_qec",
+  "benchmark_task": "surface_code:rotated_memory_x",
+  "noise_model": "uniform circuit-level depolarizing (after_clifford=after_reset=before_measure=before_round_data=p)",
+  "generated_at_utc": "2026-12-22T11:36:16.896741+00:00",
+  "software": {
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "numpy": "2.3.5",
+    "has_numba": true
+  },
+  "protocol": {
+    "val_shots_per_cell": 20000,
+    "val_seed": 1001,
+    "test_shots_per_cell": 100000,
+    "test_seed": 20261222,
+    "distances": [
+      3,
+      5,
+      7
+    ],
+    "error_rates": [
+      0.002,
+      0.003,
+      0.005,
+      0.007
+    ],
+    "latency_disclosure": "PyMatching decode_batch uses single-thread C++ sparse blossom; PinForge CavityMWPM uses Numba multi-core prange (wall-clock batch latency / shots); Naive-BP-MWPM uses Numba parallel BP + multi-process PyMatching reweighting."
+  },
+  "validation_winner": {
+    "candidate_id": "relay_20_s088_d020",
+    "mechanism_family": "cavity_relay_corr",
+    "params": {
+      "n_legs": 20,
+      "leg0_iters": 20,
+      "leg_iters": 16,
+      "max_solutions": 3,
+      "scale": 0.88,
+      "damping": 0.2,
+      "gamma_low": -0.3,
+      "gamma_high": 0.75,
+      "energy_gate": 999.0,
+      "dirty_eps": 0.1,
+      "llr_clip": 30.0
+    },
+    "mean_ler": 0.011925,
+    "mean_latency_us": 254.00671352499558,
+    "cells": {
+      "d3_p0.005": {
+        "ler": 0.0147,
+        "latency_us_per_shot": 5.692224999984319,
+        "bp_convergence_rate": 0.9999
+      },
+      "d5_p0.005": {
+        "ler": 0.00915,
+        "latency_us_per_shot": 502.32120205000683,
+        "bp_convergence_rate": 0.97445
+      }
+    }
+  },
+  "validation_trials": [
+    {
+      "candidate_id": "bp_proj_d025_s085",
+      "mechanism_family": "cavity_bp_proj",
+      "params": {
+        "iters": 20,
+        "damping": 0.25,
+        "scale": 0.85,
+        "mix_prior": 0.0,
+        "direct_exit": true,
+        "llr_clip": 30.0
+      },
+      "mean_ler": 0.015475000000000001,
+      "mean_latency_us": 249.9111676999746,
+      "cells": {
+        "d3_p0.005": {
+          "ler": 0.01895,
+          "latency_us_per_shot": 163.2514832999732,
+          "bp_convergence_rate": 0.95885
+        },
+        "d5_p0.005": {
+          "ler": 0.012,
+          "latency_us_per_shot": 336.57085209997604,
+          "bp_convergence_rate": 0.79595
+        }
+      }
+    },
+    {
+      "candidate_id": "relay_12_s085_d020",
+      "mechanism_family": "cavity_relay_corr",
+      "params": {
+        "n_legs": 12,
+        "leg0_iters": 18,
+        "leg_iters": 14,
+        "max_solutions": 2,
+        "scale": 0.85,
+        "damping": 0.2,
+        "gamma_low": -0.3,
+        "gamma_high": 0.7,
+        "energy_gate": 999.0,
+        "dirty_eps": 0.1,
+        "llr_clip": 30.0
+      },
+      "mean_ler": 0.01255,
+      "mean_latency_us": 175.20439999998416,
+      "cells": {
+        "d3_p0.005": {
+          "ler": 0.01545,
+          "latency_us_per_shot": 6.091393749920826,
+          "bp_convergence_rate": 0.99895
+        },
+        "d5_p0.005": {
+          "ler": 0.00965,
+          "latency_us_per_shot": 344.3174062500475,
+          "bp_convergence_rate": 0.9559
+        }
+      }
+    },
+    {
+      "candidate_id": "relay_16_s085_d020",
+      "mechanism_family": "cavity_relay_corr",
+      "params": {
+        "n_legs": 16,
+        "leg0_iters": 20,
+        "leg_iters": 16,
+        "max_solutions": 3,
+        "scale": 0.85,
+        "damping": 0.2,
+        "gamma_low": -0.3,
+        "gamma_high": 0.7,
+        "energy_gate": 999.0,
+        "dirty_eps": 0.1,
+        "llr_clip": 30.0
+      },
+      "mean_ler": 0.012225,
+      "mean_latency_us": 241.5768364499854,
+      "cells": {
+        "d3_p0.005": {
+          "ler": 0.01495,
+          "latency_us_per_shot": 9.554218750054133,
+          "bp_convergence_rate": 0.99945
+        },
+        "d5_p0.005": {
+          "ler": 0.0095,
+          "latency_us_per_shot": 473.59945414991665,
+          "bp_convergence_rate": 0.965
+        }
+      }
+    },
+    {
+      "candidate_id": "relay_16_s082_d025",
+      "mechanism_family": "cavity_relay_corr",
+      "params": {
+        "n_legs": 16,
+        "leg0_iters": 20,
+        "leg_iters": 16,
+        "max_solutions": 3,
+        "scale": 0.82,
+        "damping": 0.25,
+        "gamma_low": -0.35,
+        "gamma_high": 0.65,
+        "energy_gate": 999.0,
+        "dirty_eps": 0.08,
+        "llr_clip": 30.0
+      },
+      "mean_ler": 0.012475,
+      "mean_latency_us": 277.18660002501565,
+      "cells": {
+        "d3_p0.005": {
+          "ler": 0.0152,
+          "latency_us_per_shot": 5.415135449948139,
+          "bp_convergence_rate": 0.9987
+        },
+        "d5_p0.005": {
+          "ler": 0.00975,
+          "latency_us_per_shot": 548.9580646000832,
+          "bp_convergence_rate": 0.95655
+        }
+      }
+    },
+    {
+      "candidate_id": "relay_20_s088_d020",
+      "mechanism_family": "cavity_relay_corr",
+      "params": {
+        "n_legs": 20,
+        "leg0_iters": 20,
+        "leg_iters": 16,
+        "max_solutions": 3,
+        "scale": 0.88,
+        "damping": 0.2,
+        "gamma_low": -0.3,
+        "gamma_high": 0.75,
+        "energy_gate": 999.0,
+        "dirty_eps": 0.1,
+        "llr_clip": 30.0
+      },
+      "mean_ler": 0.011925,
+      "mean_latency_us": 254.00671352499558,
+      "cells": {
+        "d3_p0.005": {
+          "ler": 0.0147,
+          "latency_us_per_shot": 5.692224999984319,
+          "bp_convergence_rate": 0.9999
+        },
+        "d5_p0.005": {
+          "ler": 0.00915,
+          "latency_us_per_shot": 502.32120205000683,
+          "bp_convergence_rate": 0.97445
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total_shots": 1200000,
+    "num_cells": 12,
+    "wins_vs_pymatching_mwpm": 12,
+    "wins_vs_pymatching_corr": 12,
+    "pooled_mwpm_ler": 0.01525,
+    "pooled_corr_ler": 0.012116666666666666,
+    "pooled_pinforge_ler": 0.010728333333333333,
+    "pooled_vs_pymatching_mwpm": {
+      "rel_ler_reduction_pct": 29.650273224043715,
+      "error_suppression_ratio": 1.421469628709026,
+      "mcnemar": {
+        "n10_fixed": 8776,
+        "n01_broken": 3350,
+        "net_saved": 5426,
+        "discordant": 12126,
+        "p_value": 0.0,
+        "odds_ratio": 2.619701492537313,
+        "odds_ratio_inf": false
+      }
+    },
+    "pooled_vs_pymatching_corr": {
+      "rel_ler_reduction_pct": 11.458046767537827,
+      "error_suppression_ratio": 1.129408109367718,
+      "mcnemar": {
+        "n10_fixed": 3457,
+        "n01_broken": 1791,
+        "net_saved": 1666,
+        "discordant": 5248,
+        "p_value": 6.709908619317282e-119,
+        "odds_ratio": 1.9302065884980457,
+        "odds_ratio_inf": false
+      }
+    },
+    "suppression_lambda": {
+      "0.002": {
+        "lambda_d3_to_d5": {
+          "pymatching_mwpm": 3.4193548387096775,
+          "pymatching_corr": 5.7666666666666675,
+          "pinforge_cavity_mwpm": 6.309523809523809
+        },
+        "lambda_d5_to_d7": {
+          "pymatching_mwpm": 3.875,
+          "pymatching_corr": 5.999999999999999,
+          "pinforge_cavity_mwpm": 7.0
+        }
+      },
+      "0.003": {
+        "lambda_d3_to_d5": {
+          "pymatching_mwpm": 1.812807881773399,
+          "pymatching_corr": 2.7296296296296294,
+          "pinforge_cavity_mwpm": 2.5274261603375523
+        },
+        "lambda_d5_to_d7": {
+          "pymatching_mwpm": 2.4311377245508985,
+          "pymatching_corr": 3.802816901408451,
+          "pinforge_cavity_mwpm": 3.885245901639345
+        }
+      },
+      "0.005": {
+        "lambda_d3_to_d5": {
+          "pymatching_mwpm": 1.1759201497192764,
+          "pymatching_corr": 1.5292181069958848,
+          "pinforge_cavity_mwpm": 1.3796212804328225
+        },
+        "lambda_d5_to_d7": {
+          "pymatching_mwpm": 1.2474708171206226,
+          "pymatching_corr": 1.728307254623044,
+          "pinforge_cavity_mwpm": 1.7247278382581648
+        }
+      },
+      "0.007": {
+        "lambda_d3_to_d5": {
+          "pymatching_mwpm": 0.9014084507042254,
+          "pymatching_corr": 1.095389507154213,
+          "pinforge_cavity_mwpm": 1.0633134013366163
+        },
+        "lambda_d5_to_d7": {
+          "pymatching_mwpm": 0.9415107743310442,
+          "pymatching_corr": 1.1735074626865671,
+          "pinforge_cavity_mwpm": 1.1299682034976153
+        }
+      }
+    },
+    "pooled_naive_bp_ler": 0.014265,
+    "pooled_vs_naive_bp_mwpm": {
+      "rel_ler_reduction_pct": 24.79261595980839,
+      "error_suppression_ratio": 1.329656672362902,
+      "mcnemar": {
+        "n10_fixed": 7764,
+        "n01_broken": 3520,
+        "net_saved": 4244,
+        "discordant": 11284,
+        "p_value": 0.0,
+        "odds_ratio": 2.205681818181818,
+        "odds_ratio_inf": false
+      }
+    },
+    "wins_vs_naive_bp_mwpm": 12
+  },
+  "cells": [
+    {
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.002,
+      "shots": 100000,
+      "seed": 20563231,
+      "num_detectors": 24,
+      "num_hypergraph_errors": 221,
+      "degree_histogram": {
+        "1": 24,
+        "2": 84,
+        "3": 76,
+        "4": 37
+      },
+      "hyperedge_3plus_fraction": 0.5113122171945701,
+      "pymatching_mwpm": {
+        "errors": 318,
+        "shots": 100000,
+        "ler": 0.00318,
+        "wilson_95_ci": [
+          0.002849614141087992,
+          0.00354855466409902
+        ],
+        "latency_us_per_shot": 0.11228915998799494
+      },
+      "pymatching_corr": {
+        "errors": 346,
+        "shots": 100000,
+        "ler": 0.00346,
+        "wilson_95_ci": [
+          0.0031146380461286156,
+          0.0038435092477153497
+        ],
+        "latency_us_per_shot": 0.294517080001242
+      },
+      "naive_bp_mwpm": {
+        "errors": 324,
+        "shots": 100000,
+        "ler": 0.00324,
+        "wilson_95_ci": [
+          0.002906350803851844,
+          0.003611813391761658
+        ],
+        "latency_us_per_shot": 47.51852833000157,
+        "bp_convergence_rate": 0.98295,
+        "active_shot_fraction": 0.29043,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 265,
+        "shots": 100000,
+        "ler": 0.00265,
+        "wilson_95_ci": [
+          0.0023499026560119584,
+          0.002988306867074392
+        ],
+        "latency_us_per_shot": 1.9987304199821665,
+        "bp_convergence_rate": 0.99995,
+        "fallback_fraction": 4.999999999999449e-05,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 16.666666666666668,
+        "error_suppression_ratio": 1.2,
+        "mcnemar": {
+          "n10_fixed": 113,
+          "n01_broken": 60,
+          "net_saved": 53,
+          "discordant": 173,
+          "p_value": 6.825163944248767e-05,
+          "odds_ratio": 1.8833333333333333,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 23.410404624277454,
+        "error_suppression_ratio": 1.3056603773584905,
+        "mcnemar": {
+          "n10_fixed": 129,
+          "n01_broken": 48,
+          "net_saved": 81,
+          "discordant": 177,
+          "p_value": 9.30367836700996e-10,
+          "odds_ratio": 2.6875,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 18.209876543209873,
+        "error_suppression_ratio": 1.2226415094339622,
+        "mcnemar": {
+          "n10_fixed": 112,
+          "n01_broken": 53,
+          "net_saved": 59,
+          "discordant": 165,
+          "p_value": 5.076173568329707e-06,
+          "odds_ratio": 2.1132075471698113,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.003,
+      "shots": 100000,
+      "seed": 20564231,
+      "num_detectors": 24,
+      "num_hypergraph_errors": 221,
+      "degree_histogram": {
+        "1": 24,
+        "2": 84,
+        "3": 76,
+        "4": 37
+      },
+      "hyperedge_3plus_fraction": 0.5113122171945701,
+      "pymatching_mwpm": {
+        "errors": 736,
+        "shots": 100000,
+        "ler": 0.00736,
+        "wilson_95_ci": [
+          0.00684883158227553,
+          0.00790901608929029
+        ],
+        "latency_us_per_shot": 0.16845583999383962
+      },
+      "pymatching_corr": {
+        "errors": 737,
+        "shots": 100000,
+        "ler": 0.00737,
+        "wilson_95_ci": [
+          0.006858474344230008,
+          0.007919372559073557
+        ],
+        "latency_us_per_shot": 0.4601141600142
+      },
+      "naive_bp_mwpm": {
+        "errors": 710,
+        "shots": 100000,
+        "ler": 0.0071,
+        "wilson_95_ci": [
+          0.00659820819102593,
+          0.007639659455358434
+        ],
+        "latency_us_per_shot": 55.68836124999506,
+        "bp_convergence_rate": 0.97079,
+        "active_shot_fraction": 0.40286,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 599,
+        "shots": 100000,
+        "ler": 0.00599,
+        "wilson_95_ci": [
+          0.005530357214169224,
+          0.006487595709325071
+        ],
+        "latency_us_per_shot": 2.7092383399940445,
+        "bp_convergence_rate": 0.99988,
+        "fallback_fraction": 0.00012000000000000899,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 18.614130434782616,
+        "error_suppression_ratio": 1.2287145242070119,
+        "mcnemar": {
+          "n10_fixed": 250,
+          "n01_broken": 113,
+          "net_saved": 137,
+          "discordant": 363,
+          "p_value": 5.030469192923585e-13,
+          "odds_ratio": 2.2123893805309733,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 18.72455902306649,
+        "error_suppression_ratio": 1.2303839732888147,
+        "mcnemar": {
+          "n10_fixed": 219,
+          "n01_broken": 81,
+          "net_saved": 138,
+          "discordant": 300,
+          "p_value": 7.85947316459484e-16,
+          "odds_ratio": 2.7037037037037037,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 15.633802816901419,
+        "error_suppression_ratio": 1.1853088480801337,
+        "mcnemar": {
+          "n10_fixed": 220,
+          "n01_broken": 109,
+          "net_saved": 111,
+          "discordant": 329,
+          "p_value": 9.251958800068976e-10,
+          "odds_ratio": 2.018348623853211,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.005,
+      "shots": 100000,
+      "seed": 20566231,
+      "num_detectors": 24,
+      "num_hypergraph_errors": 221,
+      "degree_histogram": {
+        "1": 24,
+        "2": 84,
+        "3": 76,
+        "4": 37
+      },
+      "hyperedge_3plus_fraction": 0.5113122171945701,
+      "pymatching_mwpm": {
+        "errors": 1885,
+        "shots": 100000,
+        "ler": 0.01885,
+        "wilson_95_ci": [
+          0.0180254049337412,
+          0.019711560004497457
+        ],
+        "latency_us_per_shot": 0.3119308399982401
+      },
+      "pymatching_corr": {
+        "errors": 1858,
+        "shots": 100000,
+        "ler": 0.01858,
+        "wilson_95_ci": [
+          0.017761356782118567,
+          0.019435628899200887
+        ],
+        "latency_us_per_shot": 0.8367745899886359
+      },
+      "naive_bp_mwpm": {
+        "errors": 2023,
+        "shots": 100000,
+        "ler": 0.02023,
+        "wilson_95_ci": [
+          0.01937566589723179,
+          0.02112119302081615
+        ],
+        "latency_us_per_shot": 66.67386375000206,
+        "bp_convergence_rate": 0.94008,
+        "active_shot_fraction": 0.57338,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 1530,
+        "shots": 100000,
+        "ler": 0.0153,
+        "wilson_95_ci": [
+          0.014557648955819862,
+          0.016079588715518137
+        ],
+        "latency_us_per_shot": 11.356044160020247,
+        "bp_convergence_rate": 0.99979,
+        "fallback_fraction": 0.00021000000000004349,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 18.832891246684348,
+        "error_suppression_ratio": 1.2320261437908497,
+        "mcnemar": {
+          "n10_fixed": 647,
+          "n01_broken": 292,
+          "net_saved": 355,
+          "discordant": 939,
+          "p_value": 1.3416934429008058e-31,
+          "odds_ratio": 2.2157534246575343,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 17.653390742734125,
+        "error_suppression_ratio": 1.2143790849673202,
+        "mcnemar": {
+          "n10_fixed": 544,
+          "n01_broken": 216,
+          "net_saved": 328,
+          "discordant": 760,
+          "p_value": 1.790067271196827e-33,
+          "odds_ratio": 2.5185185185185186,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 24.369747899159673,
+        "error_suppression_ratio": 1.3222222222222224,
+        "mcnemar": {
+          "n10_fixed": 752,
+          "n01_broken": 259,
+          "net_saved": 493,
+          "discordant": 1011,
+          "p_value": 2.7765028659136828e-56,
+          "odds_ratio": 2.9034749034749034,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 3,
+      "rounds": 3,
+      "p": 0.007,
+      "shots": 100000,
+      "seed": 20568231,
+      "num_detectors": 24,
+      "num_hypergraph_errors": 221,
+      "degree_histogram": {
+        "1": 24,
+        "2": 84,
+        "3": 76,
+        "4": 37
+      },
+      "hyperedge_3plus_fraction": 0.5113122171945701,
+      "pymatching_mwpm": {
+        "errors": 3584,
+        "shots": 100000,
+        "ler": 0.03584,
+        "wilson_95_ci": [
+          0.03470557031113107,
+          0.037010089349542016
+        ],
+        "latency_us_per_shot": 0.5477966699982062
+      },
+      "pymatching_corr": {
+        "errors": 3445,
+        "shots": 100000,
+        "ler": 0.03445,
+        "wilson_95_ci": [
+          0.033337368845990104,
+          0.035598397603135976
+        ],
+        "latency_us_per_shot": 1.2374895899847616
+      },
+      "naive_bp_mwpm": {
+        "errors": 3914,
+        "shots": 100000,
+        "ler": 0.03914,
+        "wilson_95_ci": [
+          0.03795563981716572,
+          0.04035976631696432
+        ],
+        "latency_us_per_shot": 65.22978916000284,
+        "bp_convergence_rate": 0.90877,
+        "active_shot_fraction": 0.70144,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 3023,
+        "shots": 100000,
+        "ler": 0.03023,
+        "wilson_95_ci": [
+          0.02918670179590098,
+          0.031309388859895294
+        ],
+        "latency_us_per_shot": 8.950503340020077,
+        "bp_convergence_rate": 0.99973,
+        "fallback_fraction": 0.00026999999999999247,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 15.65290178571428,
+        "error_suppression_ratio": 1.1855772411511742,
+        "mcnemar": {
+          "n10_fixed": 1113,
+          "n01_broken": 552,
+          "net_saved": 561,
+          "discordant": 1665,
+          "p_value": 1.1341172630689856e-43,
+          "odds_ratio": 2.016304347826087,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 12.249637155297536,
+        "error_suppression_ratio": 1.1395964273900099,
+        "mcnemar": {
+          "n10_fixed": 863,
+          "n01_broken": 441,
+          "net_saved": 422,
+          "discordant": 1304,
+          "p_value": 6.053074297404423e-32,
+          "odds_ratio": 1.9569160997732427,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 22.764435360245276,
+        "error_suppression_ratio": 1.294740324181277,
+        "mcnemar": {
+          "n10_fixed": 1381,
+          "n01_broken": 490,
+          "net_saved": 891,
+          "discordant": 1871,
+          "p_value": 6.790000897918447e-98,
+          "odds_ratio": 2.8183673469387753,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.002,
+      "shots": 100000,
+      "seed": 20763237,
+      "num_detectors": 120,
+      "num_hypergraph_errors": 1679,
+      "degree_histogram": {
+        "1": 72,
+        "2": 506,
+        "3": 480,
+        "4": 621
+      },
+      "hyperedge_3plus_fraction": 0.6557474687313878,
+      "pymatching_mwpm": {
+        "errors": 93,
+        "shots": 100000,
+        "ler": 0.00093,
+        "wilson_95_ci": [
+          0.000759280095080927,
+          0.0011390615691127084
+        ],
+        "latency_us_per_shot": 0.7804804199986393
+      },
+      "pymatching_corr": {
+        "errors": 60,
+        "shots": 100000,
+        "ler": 0.0006,
+        "wilson_95_ci": [
+          0.0004662062361749644,
+          0.0007721607806729757
+        ],
+        "latency_us_per_shot": 2.0498191700244206
+      },
+      "naive_bp_mwpm": {
+        "errors": 79,
+        "shots": 100000,
+        "ler": 0.00079,
+        "wilson_95_ci": [
+          0.0006339902734410431,
+          0.0009843621464241156
+        ],
+        "latency_us_per_shot": 192.7077737500076,
+        "bp_convergence_rate": 0.88698,
+        "active_shot_fraction": 0.81992,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 42,
+        "shots": 100000,
+        "ler": 0.00042,
+        "wilson_95_ci": [
+          0.00031075754717033817,
+          0.0005676232983981318
+        ],
+        "latency_us_per_shot": 71.52131958002428,
+        "bp_convergence_rate": 0.99653,
+        "fallback_fraction": 0.003469999999999973,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 54.83870967741935,
+        "error_suppression_ratio": 2.2142857142857144,
+        "mcnemar": {
+          "n10_fixed": 66,
+          "n01_broken": 15,
+          "net_saved": 51,
+          "discordant": 81,
+          "p_value": 8.625605549980351e-09,
+          "odds_ratio": 4.4,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 29.999999999999993,
+        "error_suppression_ratio": 1.4285714285714284,
+        "mcnemar": {
+          "n10_fixed": 29,
+          "n01_broken": 11,
+          "net_saved": 18,
+          "discordant": 40,
+          "p_value": 0.006426576095691416,
+          "odds_ratio": 2.6363636363636362,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 46.835443037974684,
+        "error_suppression_ratio": 1.880952380952381,
+        "mcnemar": {
+          "n10_fixed": 55,
+          "n01_broken": 18,
+          "net_saved": 37,
+          "discordant": 73,
+          "p_value": 1.6913617102985627e-05,
+          "odds_ratio": 3.0555555555555554,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.003,
+      "shots": 100000,
+      "seed": 20764237,
+      "num_detectors": 120,
+      "num_hypergraph_errors": 1679,
+      "degree_histogram": {
+        "1": 72,
+        "2": 506,
+        "3": 480,
+        "4": 621
+      },
+      "hyperedge_3plus_fraction": 0.6557474687313878,
+      "pymatching_mwpm": {
+        "errors": 406,
+        "shots": 100000,
+        "ler": 0.00406,
+        "wilson_95_ci": [
+          0.00368447870949703,
+          0.004473622488611837
+        ],
+        "latency_us_per_shot": 1.0755308299849275
+      },
+      "pymatching_corr": {
+        "errors": 270,
+        "shots": 100000,
+        "ler": 0.0027,
+        "wilson_95_ci": [
+          0.002396922315539642,
+          0.00304128336623545
+        ],
+        "latency_us_per_shot": 3.0990112500148825
+      },
+      "naive_bp_mwpm": {
+        "errors": 341,
+        "shots": 100000,
+        "ler": 0.00341,
+        "wilson_95_ci": [
+          0.003067266336528781,
+          0.0037908847986264428
+        ],
+        "latency_us_per_shot": 151.9359883299694,
+        "bp_convergence_rate": 0.79972,
+        "active_shot_fraction": 0.92469,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 237,
+        "shots": 100000,
+        "ler": 0.00237,
+        "wilson_95_ci": [
+          0.0020871408209103197,
+          0.002691090213519077
+        ],
+        "latency_us_per_shot": 144.0573745799702,
+        "bp_convergence_rate": 0.99092,
+        "fallback_fraction": 0.009079999999999977,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 41.6256157635468,
+        "error_suppression_ratio": 1.7130801687763713,
+        "mcnemar": {
+          "n10_fixed": 229,
+          "n01_broken": 60,
+          "net_saved": 169,
+          "discordant": 289,
+          "p_value": 2.010667634607836e-24,
+          "odds_ratio": 3.816666666666667,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 12.222222222222221,
+        "error_suppression_ratio": 1.139240506329114,
+        "mcnemar": {
+          "n10_fixed": 80,
+          "n01_broken": 47,
+          "net_saved": 33,
+          "discordant": 127,
+          "p_value": 0.004330818115086331,
+          "odds_ratio": 1.702127659574468,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 30.49853372434017,
+        "error_suppression_ratio": 1.4388185654008436,
+        "mcnemar": {
+          "n10_fixed": 175,
+          "n01_broken": 71,
+          "net_saved": 104,
+          "discordant": 246,
+          "p_value": 2.6059576410708075e-11,
+          "odds_ratio": 2.464788732394366,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.005,
+      "shots": 100000,
+      "seed": 20766237,
+      "num_detectors": 120,
+      "num_hypergraph_errors": 1679,
+      "degree_histogram": {
+        "1": 72,
+        "2": 506,
+        "3": 480,
+        "4": 621
+      },
+      "hyperedge_3plus_fraction": 0.6557474687313878,
+      "pymatching_mwpm": {
+        "errors": 1603,
+        "shots": 100000,
+        "ler": 0.01603,
+        "wilson_95_ci": [
+          0.015269978474421525,
+          0.016827203113772105
+        ],
+        "latency_us_per_shot": 1.8250608399830526
+      },
+      "pymatching_corr": {
+        "errors": 1215,
+        "shots": 100000,
+        "ler": 0.01215,
+        "wilson_95_ci": [
+          0.011489475632365857,
+          0.012848004041581415
+        ],
+        "latency_us_per_shot": 4.881987080007093
+      },
+      "naive_bp_mwpm": {
+        "errors": 1492,
+        "shots": 100000,
+        "ler": 0.01492,
+        "wilson_95_ci": [
+          0.01418702193736553,
+          0.015690244927938034
+        ],
+        "latency_us_per_shot": 172.21808582999074,
+        "bp_convergence_rate": 0.61578,
+        "active_shot_fraction": 0.98662,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 1109,
+        "shots": 100000,
+        "ler": 0.01109,
+        "wilson_95_ci": [
+          0.010459450306035319,
+          0.01175811080371063
+        ],
+        "latency_us_per_shot": 318.22088291999535,
+        "bp_convergence_rate": 0.97344,
+        "fallback_fraction": 0.026560000000000028,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 30.817217716781037,
+        "error_suppression_ratio": 1.4454463480613164,
+        "mcnemar": {
+          "n10_fixed": 838,
+          "n01_broken": 344,
+          "net_saved": 494,
+          "discordant": 1182,
+          "p_value": 4.9928523552932565e-48,
+          "odds_ratio": 2.436046511627907,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 8.724279835390949,
+        "error_suppression_ratio": 1.0955816050495943,
+        "mcnemar": {
+          "n10_fixed": 300,
+          "n01_broken": 194,
+          "net_saved": 106,
+          "discordant": 494,
+          "p_value": 2.121983677972652e-06,
+          "odds_ratio": 1.5463917525773196,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 25.67024128686327,
+        "error_suppression_ratio": 1.345356176735798,
+        "mcnemar": {
+          "n10_fixed": 719,
+          "n01_broken": 336,
+          "net_saved": 383,
+          "discordant": 1055,
+          "p_value": 1.259262365176155e-32,
+          "odds_ratio": 2.1398809523809526,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 5,
+      "rounds": 5,
+      "p": 0.007,
+      "shots": 100000,
+      "seed": 20768237,
+      "num_detectors": 120,
+      "num_hypergraph_errors": 1679,
+      "degree_histogram": {
+        "1": 72,
+        "2": 506,
+        "3": 480,
+        "4": 621
+      },
+      "hyperedge_3plus_fraction": 0.6557474687313878,
+      "pymatching_mwpm": {
+        "errors": 3976,
+        "shots": 100000,
+        "ler": 0.03976,
+        "wilson_95_ci": [
+          0.03856652597770811,
+          0.04098883252416233
+        ],
+        "latency_us_per_shot": 2.9138016600336414
+      },
+      "pymatching_corr": {
+        "errors": 3145,
+        "shots": 100000,
+        "ler": 0.03145,
+        "wilson_95_ci": [
+          0.030386138107962587,
+          0.032549858819838975
+        ],
+        "latency_us_per_shot": 7.207619170003454
+      },
+      "naive_bp_mwpm": {
+        "errors": 3723,
+        "shots": 100000,
+        "ler": 0.03723,
+        "wilson_95_ci": [
+          0.03607423785183115,
+          0.03842131502038896
+        ],
+        "latency_us_per_shot": 160.7555108300221,
+        "bp_convergence_rate": 0.45322,
+        "active_shot_fraction": 0.99764,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 2843,
+        "shots": 100000,
+        "ler": 0.02843,
+        "wilson_95_ci": [
+          0.027417888790296444,
+          0.02947834015270513
+        ],
+        "latency_us_per_shot": 541.5505179200045,
+        "bp_convergence_rate": 0.94673,
+        "fallback_fraction": 0.05327000000000004,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 28.49597585513078,
+        "error_suppression_ratio": 1.3985226873021455,
+        "mcnemar": {
+          "n10_fixed": 2003,
+          "n01_broken": 870,
+          "net_saved": 1133,
+          "discordant": 2873,
+          "p_value": 1.1161210646663236e-101,
+          "odds_ratio": 2.302298850574713,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 9.602543720190775,
+        "error_suppression_ratio": 1.1062258177981006,
+        "mcnemar": {
+          "n10_fixed": 859,
+          "n01_broken": 557,
+          "net_saved": 302,
+          "discordant": 1416,
+          "p_value": 9.816777104182637e-16,
+          "odds_ratio": 1.5421903052064632,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 23.6368520010744,
+        "error_suppression_ratio": 1.309532184312346,
+        "mcnemar": {
+          "n10_fixed": 1762,
+          "n01_broken": 882,
+          "net_saved": 880,
+          "discordant": 2644,
+          "p_value": 9.729730724161628e-67,
+          "odds_ratio": 1.997732426303855,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.002,
+      "shots": 100000,
+      "seed": 20963243,
+      "num_detectors": 336,
+      "num_hypergraph_errors": 5473,
+      "degree_histogram": {
+        "1": 144,
+        "2": 1536,
+        "3": 1228,
+        "4": 2565
+      },
+      "hyperedge_3plus_fraction": 0.6930385528960351,
+      "pymatching_mwpm": {
+        "errors": 24,
+        "shots": 100000,
+        "ler": 0.00024,
+        "wilson_95_ci": [
+          0.00016129191248332846,
+          0.0003571027618056714
+        ],
+        "latency_us_per_shot": 1.87798582999676
+      },
+      "pymatching_corr": {
+        "errors": 10,
+        "shots": 100000,
+        "ler": 0.0001,
+        "wilson_95_ci": [
+          5.4320734509630915e-05,
+          0.00018408469545089215
+        ],
+        "latency_us_per_shot": 5.306287499988684
+      },
+      "naive_bp_mwpm": {
+        "errors": 19,
+        "shots": 100000,
+        "ler": 0.00019,
+        "wilson_95_ci": [
+          0.00012164518206696231,
+          0.0002967533335332958
+        ],
+        "latency_us_per_shot": 439.2543112500061,
+        "bp_convergence_rate": 0.68626,
+        "active_shot_fraction": 0.99224,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 6,
+        "shots": 100000,
+        "ler": 6e-05,
+        "wilson_95_ci": [
+          2.74988190664287e-05,
+          0.00013090968394310096
+        ],
+        "latency_us_per_shot": 760.3504283300208,
+        "bp_convergence_rate": 0.98703,
+        "fallback_fraction": 0.012970000000000037,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 75.0,
+        "error_suppression_ratio": 4.0,
+        "mcnemar": {
+          "n10_fixed": 21,
+          "n01_broken": 3,
+          "net_saved": 18,
+          "discordant": 24,
+          "p_value": 0.0002771615982055664,
+          "odds_ratio": 7.0,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 40.0,
+        "error_suppression_ratio": 1.6666666666666667,
+        "mcnemar": {
+          "n10_fixed": 4,
+          "n01_broken": 0,
+          "net_saved": 4,
+          "discordant": 4,
+          "p_value": 0.125,
+          "odds_ratio": null,
+          "odds_ratio_inf": true
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 68.42105263157895,
+        "error_suppression_ratio": 3.166666666666667,
+        "mcnemar": {
+          "n10_fixed": 14,
+          "n01_broken": 1,
+          "net_saved": 13,
+          "discordant": 15,
+          "p_value": 0.0009765625,
+          "odds_ratio": 14.0,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.003,
+      "shots": 100000,
+      "seed": 20964243,
+      "num_detectors": 336,
+      "num_hypergraph_errors": 5473,
+      "degree_histogram": {
+        "1": 144,
+        "2": 1536,
+        "3": 1228,
+        "4": 2565
+      },
+      "hyperedge_3plus_fraction": 0.6930385528960351,
+      "pymatching_mwpm": {
+        "errors": 167,
+        "shots": 100000,
+        "ler": 0.00167,
+        "wilson_95_ci": [
+          0.0014353527308617238,
+          0.001942932081925289
+        ],
+        "latency_us_per_shot": 3.3240295900031924
+      },
+      "pymatching_corr": {
+        "errors": 71,
+        "shots": 100000,
+        "ler": 0.00071,
+        "wilson_95_ci": [
+          0.000562981236123048,
+          0.000895377329840124
+        ],
+        "latency_us_per_shot": 8.547379589981574
+      },
+      "naive_bp_mwpm": {
+        "errors": 117,
+        "shots": 100000,
+        "ler": 0.00117,
+        "wilson_95_ci": [
+          0.000976422511176806,
+          0.0014019007147227894
+        ],
+        "latency_us_per_shot": 521.5068520899877,
+        "bp_convergence_rate": 0.50153,
+        "active_shot_fraction": 0.99939,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 61,
+        "shots": 100000,
+        "ler": 0.00061,
+        "wilson_95_ci": [
+          0.0004749570000009567,
+          0.0007834092485847317
+        ],
+        "latency_us_per_shot": 1568.40653457999,
+        "bp_convergence_rate": 0.96348,
+        "fallback_fraction": 0.03652,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 63.47305389221558,
+        "error_suppression_ratio": 2.737704918032787,
+        "mcnemar": {
+          "n10_fixed": 128,
+          "n01_broken": 22,
+          "net_saved": 106,
+          "discordant": 150,
+          "p_value": 2.2220912616069364e-19,
+          "odds_ratio": 5.818181818181818,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 14.084507042253527,
+        "error_suppression_ratio": 1.1639344262295084,
+        "mcnemar": {
+          "n10_fixed": 17,
+          "n01_broken": 7,
+          "net_saved": 10,
+          "discordant": 24,
+          "p_value": 0.06391465663909912,
+          "odds_ratio": 2.4285714285714284,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 47.863247863247864,
+        "error_suppression_ratio": 1.918032786885246,
+        "mcnemar": {
+          "n10_fixed": 84,
+          "n01_broken": 28,
+          "net_saved": 56,
+          "discordant": 112,
+          "p_value": 1.1106999545541781e-07,
+          "odds_ratio": 3.0,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.005,
+      "shots": 100000,
+      "seed": 20966243,
+      "num_detectors": 336,
+      "num_hypergraph_errors": 5473,
+      "degree_histogram": {
+        "1": 144,
+        "2": 1536,
+        "3": 1228,
+        "4": 2565
+      },
+      "hyperedge_3plus_fraction": 0.6930385528960351,
+      "pymatching_mwpm": {
+        "errors": 1285,
+        "shots": 100000,
+        "ler": 0.01285,
+        "wilson_95_ci": [
+          0.012170418023049748,
+          0.01356700787253991
+        ],
+        "latency_us_per_shot": 6.041262500002631
+      },
+      "pymatching_corr": {
+        "errors": 703,
+        "shots": 100000,
+        "ler": 0.00703,
+        "wilson_95_ci": [
+          0.006530762446419768,
+          0.007567110577800355
+        ],
+        "latency_us_per_shot": 16.66459166997811
+      },
+      "naive_bp_mwpm": {
+        "errors": 973,
+        "shots": 100000,
+        "ler": 0.00973,
+        "wilson_95_ci": [
+          0.009140164102835207,
+          0.010357501490576971
+        ],
+        "latency_us_per_shot": 460.52335749998747,
+        "bp_convergence_rate": 0.22167,
+        "active_shot_fraction": 1.0,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 643,
+        "shots": 100000,
+        "ler": 0.00643,
+        "wilson_95_ci": [
+          0.005953210033981817,
+          0.006944709085973407
+        ],
+        "latency_us_per_shot": 3672.103089170014,
+        "bp_convergence_rate": 0.8572,
+        "fallback_fraction": 0.14280000000000004,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 49.961089494163424,
+        "error_suppression_ratio": 1.9984447900466564,
+        "mcnemar": {
+          "n10_fixed": 844,
+          "n01_broken": 202,
+          "net_saved": 642,
+          "discordant": 1046,
+          "p_value": 8.970594978887439e-94,
+          "odds_ratio": 4.178217821782178,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 8.534850640113795,
+        "error_suppression_ratio": 1.0933125972006221,
+        "mcnemar": {
+          "n10_fixed": 128,
+          "n01_broken": 68,
+          "net_saved": 60,
+          "discordant": 196,
+          "p_value": 2.1825566367577622e-05,
+          "odds_ratio": 1.8823529411764706,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 33.91572456320658,
+        "error_suppression_ratio": 1.5132192846034216,
+        "mcnemar": {
+          "n10_fixed": 599,
+          "n01_broken": 269,
+          "net_saved": 330,
+          "discordant": 868,
+          "p_value": 1.2115017675882508e-29,
+          "odds_ratio": 2.2267657992565058,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    {
+      "distance": 7,
+      "rounds": 7,
+      "p": 0.007,
+      "shots": 100000,
+      "seed": 20968243,
+      "num_detectors": 336,
+      "num_hypergraph_errors": 5473,
+      "degree_histogram": {
+        "1": 144,
+        "2": 1536,
+        "3": 1228,
+        "4": 2565
+      },
+      "hyperedge_3plus_fraction": 0.6930385528960351,
+      "pymatching_mwpm": {
+        "errors": 4223,
+        "shots": 100000,
+        "ler": 0.04223,
+        "wilson_95_ci": [
+          0.04100099299784955,
+          0.043494175743244726
+        ],
+        "latency_us_per_shot": 10.03461000000243
+      },
+      "pymatching_corr": {
+        "errors": 2680,
+        "shots": 100000,
+        "ler": 0.0268,
+        "wilson_95_ci": [
+          0.025817071700981898,
+          0.027819282468766696
+        ],
+        "latency_us_per_shot": 27.95044624999719
+      },
+      "naive_bp_mwpm": {
+        "errors": 3403,
+        "shots": 100000,
+        "ler": 0.03403,
+        "wilson_95_ci": [
+          0.03292405121318922,
+          0.03517174750295143
+        ],
+        "latency_us_per_shot": 447.6456983299795,
+        "bp_convergence_rate": 0.08413,
+        "active_shot_fraction": 1.0,
+        "backend": "numba_parallel"
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 2516,
+        "shots": 100000,
+        "ler": 0.02516,
+        "wilson_95_ci": [
+          0.024207420773983326,
+          0.026149059390774537
+        ],
+        "latency_us_per_shot": 6308.59951167,
+        "bp_convergence_rate": 0.6728,
+        "fallback_fraction": 0.32720000000000005,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 40.42150130239167,
+        "error_suppression_ratio": 1.6784578696343402,
+        "mcnemar": {
+          "n10_fixed": 2524,
+          "n01_broken": 817,
+          "net_saved": 1707,
+          "discordant": 3341,
+          "p_value": 1.1154148179213572e-200,
+          "odds_ratio": 3.0893512851897187,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 6.119402985074636,
+        "error_suppression_ratio": 1.0651828298887123,
+        "mcnemar": {
+          "n10_fixed": 285,
+          "n01_broken": 121,
+          "net_saved": 164,
+          "discordant": 406,
+          "p_value": 2.3381359540705094e-16,
+          "odds_ratio": 2.355371900826446,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_naive_bp_mwpm": {
+        "rel_ler_reduction_pct": 26.06523655598002,
+        "error_suppression_ratio": 1.352543720190779,
+        "mcnemar": {
+          "n10_fixed": 1891,
+          "n01_broken": 1004,
+          "net_saved": 887,
+          "discordant": 2895,
+          "p_value": 7.040727907962809e-62,
+          "odds_ratio": 1.8834661354581674,
+          "odds_ratio_inf": false
+        }
+      }
+    }
+  ],
+  "generalization_checks": {
+    "surface_code_rotated_memory_z_d5_p0.005": {
+      "task": "surface_code:rotated_memory_z",
+      "distance": 5,
+      "p": 0.005,
+      "shots": 20000,
+      "seed": 314159,
+      "decomposable": true,
+      "pymatching_mwpm": {
+        "errors": 277,
+        "shots": 20000,
+        "ler": 0.01385,
+        "wilson_95_ci": [
+          0.012321144311287308,
+          0.01556557234606322
+        ],
+        "latency_us_per_shot": 1.8345062499065534
+      },
+      "pymatching_corr": {
+        "errors": 207,
+        "shots": 20000,
+        "ler": 0.01035,
+        "wilson_95_ci": [
+          0.009038383442031575,
+          0.011849677467711685
+        ],
+        "latency_us_per_shot": 5.027845849872392
+      },
+      "pinforge_cavity_mwpm": {
+        "errors": 187,
+        "shots": 20000,
+        "ler": 0.00935,
+        "wilson_95_ci": [
+          0.008107200901625576,
+          0.010781244080229893
+        ],
+        "latency_us_per_shot": 266.6151520999847,
+        "bp_convergence_rate": 0.97495,
+        "fallback_fraction": 0.025050000000000017,
+        "mechanism_family": "cavity_relay_corr",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      },
+      "vs_pymatching_mwpm": {
+        "rel_ler_reduction_pct": 32.49097472924187,
+        "error_suppression_ratio": 1.481283422459893,
+        "mcnemar": {
+          "n10_fixed": 142,
+          "n01_broken": 52,
+          "net_saved": 90,
+          "discordant": 194,
+          "p_value": 7.591488591636766e-11,
+          "odds_ratio": 2.730769230769231,
+          "odds_ratio_inf": false
+        }
+      },
+      "vs_pymatching_corr": {
+        "rel_ler_reduction_pct": 9.661835748792262,
+        "error_suppression_ratio": 1.106951871657754,
+        "mcnemar": {
+          "n10_fixed": 58,
+          "n01_broken": 38,
+          "net_saved": 20,
+          "discordant": 96,
+          "p_value": 0.05191052214883844,
+          "odds_ratio": 1.5263157894736843,
+          "odds_ratio_inf": false
+        }
+      }
+    },
+    "color_code_memory_xyz_d5_p0.003": {
+      "task": "color_code:memory_xyz",
+      "distance": 5,
+      "p": 0.003,
+      "shots": 10000,
+      "seed": 314160,
+      "decomposable": false,
+      "pymatching_supported": false,
+      "pymatching_note": "PyMatching raises ValueError: undecomposable 3+ symptom color-code hyperedges.",
+      "degree_histogram": {
+        "1": 35,
+        "2": 152,
+        "3": 327,
+        "4": 289,
+        "5": 171,
+        "6": 101,
+        "7": 26,
+        "8": 3
+      },
+      "raw_error_rate_no_decoder": 0.1739,
+      "pinforge_cavity_osd": {
+        "errors": 126,
+        "shots": 10000,
+        "ler": 0.0126,
+        "wilson_95_ci": [
+          0.010593432231852846,
+          0.014980889379882699
+        ],
+        "latency_us_per_shot": 260.0335625000298,
+        "bp_convergence_rate": 0.9746,
+        "fallback_fraction": 0.025399999999999978,
+        "mechanism_family": "cavity_relay_osd",
+        "backend": "numba_parallel",
+        "n_threads": 8
+      }
+    }
+  },
+  "total_runtime_seconds": 1696.4887761249993,
+  "merkle_root": "8ea9d9f82937d6470c3e925140cf6ead52e744d31e69b30fb63d64aacbe2e8d1",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-stim-qec",
+    "public_key_b64": "/3wR6EK02Myn7BcWTHhonWFFjjgiLm8jvt2TjhrlT1Q=",
+    "payload_sha256": "7262c0affe5fb1fda58e19cc1d2c1f5cb67a009861b45cb7b0ff2fdffd272135",
+    "merkle_root": "8ea9d9f82937d6470c3e925140cf6ead52e744d31e69b30fb63d64aacbe2e8d1",
+    "signature_b64": "93ge2lMiFXD8NmUdOIfbjdlYxIpGI9aDN+DmjHA/0khsd4aadDEJuzN3d1p8zIc7D6GMXTrm/QLWiUHvpoaZAQ==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}

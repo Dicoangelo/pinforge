@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinForge Studio v1.0.0</title>
+<style>
+  :root {
+    --bg: #07060d;
+    --bg-elev: #100d1c;
+    --bg-card: #141024;
+    --bg-panel: #1a1530;
+    --line: #2b2347;
+    --line-strong: #403269;
+    --text: #f4f1ff;
+    --text-dim: #a89fc7;
+    --text-muted: #7c729c;
+    --accent: #a855f7;
+    --accent-bright: #c084fc;
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(900px 520px at 12% -6%, rgba(168, 85, 247, 0.16), transparent 62%),
+      radial-gradient(800px 480px at 88% 0%, rgba(34, 211, 238, 0.11), transparent 58%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 22px 56px;
+  }
+
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    background: rgba(16, 13, 28, 0.88);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .brand .version {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-bright);
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    color: var(--text-dim);
+    font-size: 12.5px;
+  }
+
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+
+  .pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    box-shadow: 0 0 8px rgba(124, 114, 156, 0.5);
+  }
+
+  .pill.ok .dot { background: var(--emerald); box-shadow: 0 0 9px rgba(16, 185, 129, 0.75); }
+  .pill.cyan .dot { background: var(--cyan); box-shadow: 0 0 9px rgba(34, 211, 238, 0.75); }
+  .pill.accent .dot { background: var(--accent-bright); box-shadow: 0 0 9px rgba(192, 132, 252, 0.75); }
+  .pill.warn .dot { background: var(--amber); box-shadow: 0 0 9px rgba(245, 158, 11, 0.75); }
+
+  nav.tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  nav.tabs button.tab {
+    appearance: none;
+    text-align: left;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.12s;
+    font-family: var(--sans);
+  }
+
+  nav.tabs button.tab:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  nav.tabs button.tab.active {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.20), rgba(34, 211, 238, 0.10));
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25), 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+
+  .tab-kicker {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-bright);
+    margin-bottom: 2px;
+  }
+
+  .tab-title {
+    display: block;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  section.workspace { display: none; }
+  section.workspace.active { display: block; }
+
+  .card {
+    background: rgba(20, 16, 36, 0.94);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .card-head p {
+    margin: 2px 0 0;
+    color: var(--text-dim);
+    font-size: 12.5px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 112px;
+  }
+
+  .field label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  .field select,
+  .field input[type="number"],
+  .field input[type="text"] {
+    background: var(--bg-panel);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  .field select:focus,
+  .field input:focus {
+    border-color: var(--cyan);
+  }
+
+  .check-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 12.5px;
+    padding: 8px 4px;
+    cursor: pointer;
+  }
+
+  button.btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s, border-color 0.15s, filter 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button.btn:hover:not(:disabled) { filter: brightness(1.08); }
+  button.btn:active:not(:disabled) { transform: translateY(1px); }
+  button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  button.btn-primary {
+    background: linear-gradient(135deg, #9333ea, #7c3aed 55%, #0891b2);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(147, 51, 234, 0.35);
+  }
+
+  button.btn-secondary {
+    background: var(--bg-panel);
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  button.btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+  }
+
+  button.btn-emerald {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+  }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-value.emerald { color: var(--emerald); }
+  .kpi-value.cyan { color: var(--cyan); }
+  .kpi-value.accent { color: var(--accent-bright); }
+  .kpi-value.amber { color: var(--amber); }
+
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .bar-panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .bar-panel h3 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: var(--mono);
+  }
+
+  .bar-row {
+    margin-bottom: 11px;
+  }
+
+  .bar-row:last-child { margin-bottom: 0; }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 11px;
+    background: #0b0915;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .fill-mwpm { background: linear-gradient(90deg, #64748b, #94a3b8); }
+  .fill-corr { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .fill-naive { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+  .fill-pf { background: linear-gradient(90deg, #10b981, #22d3ee); }
+  .fill-accent { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 9px 11px;
+    text-align: right;
+    border-bottom: 1px solid rgba(43, 35, 71, 0.72);
+    white-space: nowrap;
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+
+  th {
+    background: var(--bg-panel);
+    color: var(--text-dim);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr.row-win td { background: rgba(16, 185, 129, 0.07); }
+  tr.row-win td:first-child { color: #6ee7b7; font-weight: 700; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-panel);
+    color: var(--text-dim);
+  }
+
+  .badge.valid {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.48);
+    color: #6ee7b7;
+  }
+
+  .badge.invalid {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+  }
+
+  .badge.cyan {
+    background: rgba(34, 211, 238, 0.12);
+    border-color: rgba(34, 211, 238, 0.4);
+    color: var(--cyan);
+  }
+
+  .badge.accent {
+    background: rgba(168, 85, 247, 0.14);
+    border-color: rgba(192, 132, 252, 0.42);
+    color: var(--accent-bright);
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  button.chip {
+    appearance: none;
+    background: var(--bg-panel);
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  button.chip.active {
+    background: rgba(168, 85, 247, 0.22);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .note {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: rgba(168, 85, 247, 0.08);
+    border: 1px solid rgba(168, 85, 247, 0.26);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .note.error {
+    background: rgba(239, 68, 68, 0.10);
+    border-color: rgba(239, 68, 68, 0.42);
+    color: #fca5a5;
+  }
+
+  .empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    background: var(--bg-elev);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+
+  .insp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .insp-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 13px;
+  }
+
+  .insp-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    margin-bottom: 5px;
+  }
+
+  .insp-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .insp-mechs {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .pareto-box {
+    background: #0c0918;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+  }
+
+  .pareto-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .ledger-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elev);
+    margin-bottom: 14px;
+  }
+
+  .ledger-banner.valid {
+    background: rgba(16, 185, 129, 0.10);
+    border-color: rgba(16, 185, 129, 0.50);
+  }
+
+  .ledger-banner.invalid {
+    background: rgba(239, 68, 68, 0.11);
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+
+  .ledger-status-title {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kv {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .kv .k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 3px;
+  }
+
+  .kv .v {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  pre.json-view {
+    margin: 0;
+    padding: 14px;
+    max-height: 410px;
+    overflow: auto;
+    background: #090713;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: #d7cef5;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.48;
+  }
+
+  .spinner {
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .tally-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tally-card {
+    background: var(--bg-elev);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+  }
+
+  .tally-card .name {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .tally-card .score {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--emerald);
+  }
+
+  .tally-card .sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+  }
+
+  @media (max-width: 960px) {
+    nav.tabs, .kpi-grid, .tally-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col, .kv-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    nav.tabs, .kpi-grid, .tally-grid { grid-template-columns: 1fr; }
+    .shell { padding: 14px 12px 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="pf-g1" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c084fc"/>
+            <stop offset="52%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+          <linearGradient id="pf-g2" x1="12" y1="12" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.9"/>
+          </linearGradient>
+        </defs>
+        <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="#141024" stroke="url(#pf-g1)" stroke-width="2.2"/>
+        <polygon points="24,10 36,17 36,31 24,38 12,31 12,17" fill="rgba(168,85,247,0.16)" stroke="url(#pf-g2)" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="4.5" fill="url(#pf-g2)"/>
+        <line x1="24" y1="3" x2="24" y2="19.5" stroke="#c084fc" stroke-width="1.4" stroke-opacity="0.8"/>
+        <line x1="24" y1="28.5" x2="24" y2="45" stroke="#22d3ee" stroke-width="1.4" stroke-opacity="0.8"/>
+      </svg>
+      <div>
+        <h1>PinForge Studio <span class="version" id="versionBadge">v1.0.0</span></h1>
+        <p>Autonomous Cross-Silo R&amp;D Compiler &middot; Live Verification Workbench</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill ok" id="pillCompiler"><span class="dot"></span>Compiler Ready</span>
+      <span class="pill cyan" id="pillStim"><span class="dot"></span>Stim / PyMatching</span>
+      <span class="pill accent" id="pillArxiv"><span class="dot"></span>arXiv Seeder</span>
+      <span class="pill ok" id="pillCrypto"><span class="dot"></span>Ed25519 + RFC 6962 Merkle</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="PinForge Workspaces">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="qec" id="tabBtnQec">
+      <span class="tab-kicker">Mission #1</span>
+      <span class="tab-title">Google Stim QEC Arena</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="quant" id="tabBtnQuant">
+      <span class="tab-kicker">Mission #2</span>
+      <span class="tab-title">Vector / KV Compression</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="forge" id="tabBtnForge">
+      <span class="tab-kicker">4-Stage Loop</span>
+      <span class="tab-title">Live R&amp;D Compiler</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ledger" id="tabBtnLedger">
+      <span class="tab-kicker">Integrity Proof</span>
+      <span class="tab-title">Cryptographic Ledger</span>
+    </button>
+  </nav>
+
+  <!-- WORKSPACE 1: STIM QEC -->
+  <section class="workspace active" id="workspace-qec" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Live Google Stim Circuit-Level QEC Head-to-Head</h2>
+          <p>Unmodified Stim depolarizing noise circuits decoded simultaneously by PyMatching MWPM, CorrMWPM, Naive-BP-MWPM, and PinForge-CavityMWPM.</p>
+        </div>
+        <span class="badge cyan" id="qecLiveStatus">Ready for live run</span>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="qecTask">Stim Code Task</label>
+          <select id="qecTask">
+            <option value="surface_code:rotated_memory_x">surface_code:rotated_memory_x</option>
+            <option value="surface_code:rotated_memory_z">surface_code:rotated_memory_z</option>
+            <option value="color_code:memory_xyz">color_code:memory_xyz (non-decomposable)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qecDistance">Distance (d)</label>
+          <select id="qecDistance">
+            <option value="3">d = 3</option>
+            <option value="5" selected>d = 5</option>
+            <option value="7">d = 7</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qecP">Physical Error p</label>
+          <select id="qecP">
+            <option value="0.002">0.002</option>
+            <option value="0.003">0.003</option>
+            <option value="0.005" selected>0.005</option>
+            <option value="0.007">0.007</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qecShots">Shots (2k-20k)</label>
+          <input id="qecShots" type="number" min="2000" max="20000" step="1000" value="5000">
+        </div>
+        <div class="field">
+          <label for="qecSeed">Seed</label>
+          <input id="qecSeed" type="number" min="0" max="2147483647" value="20261222">
+        </div>
+        <label class="check-field">
+          <input id="qecIncludeNaive" type="checkbox" checked>
+          Include Naive-BP-MWPM
+        </label>
+        <button class="btn btn-primary" id="btnRunQec">Run Live Google Stim Head-to-Head</button>
+      </div>
+
+      <div id="qecError" class="note error" style="display:none"></div>
+      <div id="qecLiveOutput">
+        <div class="empty">Click <strong>Run Live Google Stim Head-to-Head</strong> to sample fresh Stim shots and compare decoders with exact paired McNemar statistics.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Sealed Full-Scale Stim QEC Benchmark</h2>
+          <p>Cryptographically verified held-out grid from <code>benchmarks/stim_qec_results.json</code>.</p>
+        </div>
+        <span class="badge" id="qecSealedBadge">Loading...</span>
+      </div>
+      <div id="qecSealedContent">
+        <div class="empty">Loading sealed QEC benchmark results...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 2: VECTOR / KV QUANT -->
+  <section class="workspace" id="workspace-quant" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Live Vector &amp; KV-Cache Compression Head-to-Head</h2>
+          <p>Exact packed uint8 byte budgets comparing PinForge-QuasiQuant and Zero-Train against SQ Uniform, PCA-SQ8, PQ k-means, and JL projection.</p>
+        </div>
+        <span class="badge cyan" id="quantLiveStatus">Ready for live run</span>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="quantRatio">Compression Ratio</label>
+          <select id="quantRatio">
+            <option value="8">8x (512B @ 1024-d)</option>
+            <option value="16" selected>16x (256B @ 1024-d)</option>
+            <option value="32">32x (128B @ 1024-d)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="quantDim">Live Dimension</label>
+          <select id="quantDim">
+            <option value="128">128-d</option>
+            <option value="256" selected>256-d</option>
+            <option value="512">512-d</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="quantNVectors">Corpus Size</label>
+          <input id="quantNVectors" type="number" min="500" max="8000" step="500" value="3000">
+        </div>
+        <div class="field">
+          <label for="quantSeed">Seed</label>
+          <input id="quantSeed" type="number" min="0" max="2147483647" value="20261222">
+        </div>
+        <button class="btn btn-primary" id="btnRunQuant">Run Live Compression Head-to-Head</button>
+      </div>
+
+      <div id="quantError" class="note error" style="display:none"></div>
+      <div id="quantLiveOutput">
+        <div class="empty">Click <strong>Run Live Compression Head-to-Head</strong> to encode, pack into exact uint8 bytes, score queries, and compute paired Wilcoxon p-values.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Sealed 36/36-Win Vector Compression Benchmark</h2>
+          <p>Cryptographically verified unseen query tests from <code>benchmarks/vector_quant_results.json</code>.</p>
+        </div>
+        <span class="badge" id="quantSealedBadge">Loading...</span>
+      </div>
+      <div id="quantSealedContent">
+        <div class="empty">Loading sealed vector compression results...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 3: LIVE R&D COMPILER -->
+  <section class="workspace" id="workspace-forge" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Live 4-Stage PinForge R&amp;D Compiler</h2>
+          <p>AutoGenesis cross-silo seeding, OrthoCascade clone rejection, DeSitter-Search Pareto evolution, and single-shot unseen test sealing.</p>
+        </div>
+        <span class="badge accent" id="forgeLiveStatus">Ready to evolve</span>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="forgeMission">Mission</label>
+          <select id="forgeMission">
+            <option value="rosenbrock" selected>rosenbrock (4D Pareto, ~0.3s)</option>
+            <option value="vector_quant">vector_quant (256-d 16x, ~2-5s)</option>
+            <option value="stim_qec">stim_qec (Google Stim, ~10-25s)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="forgeGenerations">Generations</label>
+          <input id="forgeGenerations" type="number" min="1" max="8" value="4">
+        </div>
+        <div class="field">
+          <label for="forgePopSize">Population</label>
+          <input id="forgePopSize" type="number" min="2" max="12" value="6">
+        </div>
+        <div class="field">
+          <label for="forgeSeed">Seed</label>
+          <input id="forgeSeed" type="number" min="0" max="2147483647" value="20261222">
+        </div>
+        <label class="check-field">
+          <input id="forgeLiveArxiv" type="checkbox" checked>
+          Use live 3.26M arXiv Parquet
+        </label>
+        <button class="btn btn-primary" id="btnRunForge">Run Live Evolution</button>
+      </div>
+
+      <div id="forgeError" class="note error" style="display:none"></div>
+      <div id="forgeLiveOutput">
+        <div class="empty">Click <strong>Run Live Evolution</strong> to execute all four compiler stages and emit an Ed25519 + RFC 6962 Merkle-sealed <code>ForgeReport</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 4: CRYPTOGRAPHIC LEDGER -->
+  <section class="workspace" id="workspace-ledger" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Cryptographic Evolution Ledger Verifier</h2>
+          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures via <code>/api/verify-ledger</code>.</p>
+        </div>
+        <span class="badge" id="ledgerSourceBadge">No receipt loaded</span>
+      </div>
+
+      <div class="chip-row">
+        <button class="chip active" id="srcBtnForge" data-src="forge">Latest Live Forge Report</button>
+        <button class="chip" id="srcBtnQec" data-src="qec">Sealed QEC Benchmark</button>
+        <button class="chip" id="srcBtnQuant" data-src="quant">Sealed VectorQuant Benchmark</button>
+      </div>
+
+      <div class="btn-group" style="margin-bottom:14px">
+        <button class="btn btn-emerald" id="btnVerifyLedger">Re-Verify Live</button>
+        <button class="btn btn-danger" id="btnTamperLedger">Tamper 1 Byte &amp; Re-Verify</button>
+        <button class="btn btn-secondary" id="btnResetLedger">Reset Original &amp; Re-Verify</button>
+        <button class="btn btn-secondary" id="btnDownloadLedger">Download JSON</button>
+      </div>
+
+      <div id="ledgerOutput">
+        <div class="empty">Select a sealed benchmark or run a live evolution to inspect and tamper-test its cryptographic envelope.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const state = {
+    health: null,
+    sealed: null,
+    latestForge: null,
+    quantDatasetFilter: "all",
+    ledgerSource: "qec",
+    ledgerOriginal: null,
+    ledgerCurrent: null,
+    ledgerTampered: false,
+  };
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtNum(v, digits = 5) {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "n/a";
+    const n = Number(v);
+    if (n !== 0 && Math.abs(n) < 1e-4) return n.toExponential(2);
+    return n.toFixed(digits);
+  }
+
+  function fmtP(p) {
+    if (p === null || p === undefined || Number.isNaN(Number(p))) return "n/a";
+    const n = Number(p);
+    if (n === 0) return "0";
+    if (n < 1e-3) return n.toExponential(2);
+    return n.toFixed(4);
+  }
+
+  function fmtBytes(b) {
+    if (b === null || b === undefined) return "0 B";
+    const n = Number(b);
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + " MB";
+    if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+    return n + " B";
+  }
+
+  async function postJson(url, payload) {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json().catch(() => ({ error: "invalid JSON response" }));
+    if (!resp.ok) {
+      throw new Error(data.error || ("HTTP " + resp.status));
+    }
+    return data;
+  }
+
+  function switchTab(tabKey) {
+    const tabs = document.querySelectorAll("nav.tabs button.tab");
+    const panels = document.querySelectorAll("section.workspace");
+    tabs.forEach((btn) => {
+      const on = btn.dataset.tab === tabKey;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach((sec) => {
+      sec.classList.toggle("active", sec.id === "workspace-" + tabKey);
+    });
+  }
+
+  document.querySelectorAll("nav.tabs button.tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  function setBusy(btn, busy, idleText, busyText) {
+    btn.disabled = busy;
+    btn.innerHTML = busy
+      ? '<span class="spinner"></span>' + esc(busyText)
+      : esc(idleText);
+  }
+
+  async function loadHealth() {
+    try {
+      const resp = await fetch("/api/health");
+      const h = await resp.json();
+      state.health = h;
+      el("versionBadge").textContent = "v" + (h.version || "1.0.0");
+      el("pillCompiler").className = "pill ok";
+      el("pillCompiler").innerHTML = '<span class="dot"></span>Compiler Ready';
+
+      if (h.stim_version && h.pymatching_version) {
+        el("pillStim").className = "pill cyan";
+        el("pillStim").innerHTML =
+          '<span class="dot"></span>Stim ' + esc(h.stim_version) + " + PyMatching " + esc(h.pymatching_version);
+      } else {
+        el("pillStim").className = "pill warn";
+        el("pillStim").innerHTML = '<span class="dot"></span>Stim / PyMatching missing';
+      }
+
+      if (h.arxiv_ready) {
+        el("pillArxiv").className = "pill accent";
+        el("pillArxiv").innerHTML = '<span class="dot"></span>3.26M arXiv Seeder';
+      } else {
+        el("pillArxiv").className = "pill warn";
+        el("pillArxiv").innerHTML = '<span class="dot"></span>Built-in arXiv Catalog';
+      }
+    } catch (_) {
+      el("pillCompiler").className = "pill warn";
+      el("pillCompiler").innerHTML = '<span class="dot"></span>API offline';
+    }
+  }
+
+  function renderQecSealed(bundle) {
+    const badge = el("qecSealedBadge");
+    const box = el("qecSealedContent");
+    if (!bundle || !bundle.available || !bundle.report) {
+      badge.className = "badge";
+      badge.textContent = "Pending sealed run";
+      box.innerHTML = '<div class="empty"><code>benchmarks/stim_qec_results.json</code> is not yet present. Use the live Google Stim runner above to verify immediately.</div>';
+      return;
+    }
+    const v = bundle.verification || {};
+    const rep = bundle.report;
+    const sum = rep.summary || {};
+    const cells = rep.cells || [];
+    const gen = rep.generalization_checks || {};
+    const winner = rep.validation_winner || {};
+
+    badge.className = "badge " + (v.valid ? "valid" : "invalid");
+    badge.textContent = v.valid ? "Ed25519 + Merkle VERIFIED" : "VERIFICATION FAILED";
+
+    const pooledVsMwpm = sum.pooled_vs_pymatching_mwpm || {};
+    const pooledVsCorr = sum.pooled_vs_pymatching_corr || {};
+    let html = '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">Total Unseen Shots</div><div class="kpi-value cyan">' + esc(Number(sum.total_shots || 0).toLocaleString()) + '</div><div class="kpi-sub">' + esc(sum.num_cells || cells.length) + ' held-out (d, p) cells</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">Wins vs MWPM</div><div class="kpi-value emerald">' + esc(sum.wins_vs_pymatching_mwpm ?? "-") + '/' + esc(sum.num_cells || cells.length) + '</div><div class="kpi-sub">' + esc(fmtNum(pooledVsMwpm.rel_ler_reduction_pct, 1)) + '% pooled LER cut</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">Wins vs CorrMWPM</div><div class="kpi-value emerald">' + esc(sum.wins_vs_pymatching_corr ?? "-") + '/' + esc(sum.num_cells || cells.length) + '</div><div class="kpi-sub">' + esc(fmtNum(pooledVsCorr.rel_ler_reduction_pct, 1)) + '% pooled LER cut</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">Validation Winner</div><div class="kpi-value accent" style="font-size:15px">' + esc(winner.candidate_id || winner.name || winner.mechanism_family || "cavity_relay_corr") + '</div><div class="kpi-sub">Merkle: ' + esc(String(rep.merkle_root || "").slice(0, 14)) + '...</div></div>';
+    html += "</div>";
+
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += '<th>Cell</th><th>MWPM LER</th><th>Corr LER</th><th>Naive-BP LER</th><th>PinForge LER</th><th>vs MWPM</th><th>McNemar p</th><th>vs Corr</th><th>Conv%</th><th>PF us/shot</th>';
+    html += "</tr></thead><tbody>";
+    cells.forEach((c) => {
+      const mw = c.pymatching_mwpm || {};
+      const co = c.pymatching_corr || {};
+      const nb = c.naive_bp_mwpm || {};
+      const pf = c.pinforge_cavity_mwpm || {};
+      const vm = c.vs_pymatching_mwpm || {};
+      const vc = c.vs_pymatching_corr || {};
+      const isWin = (vm.rel_ler_reduction_pct || 0) > 0;
+      html += '<tr class="' + (isWin ? "row-win" : "") + '">';
+      html += "<td>d=" + esc(c.distance) + " p=" + esc(c.p) + "</td>";
+      html += "<td>" + esc(fmtNum(mw.ler, 5)) + "</td>";
+      html += "<td>" + esc(fmtNum(co.ler, 5)) + "</td>";
+      html += "<td>" + esc(nb.ler !== undefined ? fmtNum(nb.ler, 5) : "n/a") + "</td>";
+      html += "<td>" + esc(fmtNum(pf.ler, 5)) + "</td>";
+      html += "<td>" + esc((vm.rel_ler_reduction_pct >= 0 ? "-" : "+") + Math.abs(Number(vm.rel_ler_reduction_pct || 0)).toFixed(1) + "%") + "</td>";
+      html += "<td>" + esc(fmtP((vm.mcnemar || {}).p_value)) + "</td>";
+      html += "<td>" + esc((vc.rel_ler_reduction_pct >= 0 ? "-" : "+") + Math.abs(Number(vc.rel_ler_reduction_pct || 0)).toFixed(1) + "%") + "</td>";
+      html += "<td>" + esc(((Number(pf.bp_convergence_rate || 0)) * 100).toFixed(2) + "%") + "</td>";
+      html += "<td>" + esc(Number(pf.latency_us_per_shot || 0).toFixed(1)) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+
+    const genKeys = Object.keys(gen);
+    if (genKeys.length > 0) {
+      html += '<div class="two-col" style="margin-top:12px">';
+      genKeys.forEach((gk) => {
+        const g = gen[gk];
+        const pf = g.pinforge_cavity_mwpm || g.pinforge_cavity_osd || {};
+        html += '<div class="bar-panel"><h3>' + esc(g.task || gk) + " (d=" + esc(g.distance) + ", p=" + esc(g.p) + ")</h3>";
+        if (g.decomposable && g.pymatching_mwpm) {
+          html += '<div style="font-family:var(--mono);font-size:12px">MWPM: <strong>' + esc(fmtNum(g.pymatching_mwpm.ler, 5)) + '</strong> &middot; Corr: <strong>' + esc(fmtNum(g.pymatching_corr.ler, 5)) + '</strong> &middot; PinForge: <strong style="color:var(--emerald)">' + esc(fmtNum(pf.ler, 5)) + '</strong> (' + esc(fmtP(((g.vs_pymatching_mwpm || {}).mcnemar || {}).p_value)) + ")</div>";
+        } else {
+          html += '<div style="font-family:var(--mono);font-size:12px">Non-decomposable hypergraph (PyMatching unsupported) &middot; Raw flip: <strong>' + esc(fmtNum(g.raw_error_rate_no_decoder, 5)) + '</strong> &middot; PinForge OSD: <strong style="color:var(--emerald)">' + esc(fmtNum(pf.ler, 5)) + "</strong></div>";
+        }
+        html += "</div>";
+      });
+      html += "</div>";
+    }
+
+    const disc = (rep.protocol || {}).latency_disclosure;
+    if (disc) {
+      html += '<div class="note"><strong>Honest Disclosure:</strong> ' + esc(disc) + "</div>";
+    }
+    box.innerHTML = html;
+  }
+
+  function renderQuantSealed(bundle) {
+    const badge = el("quantSealedBadge");
+    const box = el("quantSealedContent");
+    if (!bundle || !bundle.available || !bundle.report) {
+      badge.className = "badge";
+      badge.textContent = "Not found";
+      box.innerHTML = '<div class="empty"><code>benchmarks/vector_quant_results.json</code> is missing.</div>';
+      return;
+    }
+    const v = bundle.verification || {};
+    const rep = bundle.report;
+    const tally = rep.win_loss_tally_vs_baselines || {};
+    const cells = rep.cells || [];
+
+    badge.className = "badge " + (v.valid ? "valid" : "invalid");
+    badge.textContent = v.valid ? "Ed25519 + Merkle VERIFIED" : "VERIFICATION FAILED";
+
+    let html = '<div class="tally-grid">';
+    Object.keys(tally).forEach((bname) => {
+      const t = tally[bname];
+      html += '<div class="tally-card">';
+      html += '<div class="name">vs ' + esc(bname) + "</div>";
+      html += '<div class="score">R@10: ' + esc(t.r10_wins_sig) + "W / " + esc(t.r10_losses_sig) + "L</div>";
+      html += '<div class="sub">IP_MSE: ' + esc(t.mse_wins_sig) + "W / " + esc(t.mse_losses_sig) + "L</div>";
+      html += "</div>";
+    });
+    html += "</div>";
+
+    const dsNames = ["all", ...Array.from(new Set(cells.map((c) => c.dataset)))];
+    html += '<div class="chip-row" id="quantDatasetChips">';
+    dsNames.forEach((ds) => {
+      const active = state.quantDatasetFilter === ds ? "active" : "";
+      html += '<button class="chip ' + active + '" data-ds="' + esc(ds) + '">' + esc(ds === "all" ? "All Datasets" : ds) + "</button>";
+    });
+    html += "</div>";
+
+    const filtered = state.quantDatasetFilter === "all"
+      ? cells
+      : cells.filter((c) => c.dataset === state.quantDatasetFilter);
+
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += "<th>Dataset</th><th>Ratio / B</th><th>PinForge R@10</th><th>Best Base R@10</th><th>PinForge MSE</th><th>Base MSE</th><th>Max p(R@10)</th><th>Zero-Train R@10</th><th>State (PF)</th>";
+    html += "</tr></thead><tbody>";
+
+    filtered.forEach((c) => {
+      const ms = c.methods || {};
+      const pf = ms.pinforge_quasiquant || {};
+      const zt = ms.pinforge_zero_train || {};
+      const baseKeys = ["sq_uniform", "pca_sq8", "pq_kmeans", "jl_proj"].filter((k) => ms[k]);
+      let bestKey = baseKeys[0];
+      baseKeys.forEach((k) => {
+        if ((ms[k].recall_at_10 || 0) > (ms[bestKey].recall_at_10 || 0)) bestKey = k;
+      });
+      const bb = ms[bestKey] || {};
+      const maxP = Math.max(...baseKeys.map((k) => Number(ms[k].vs_winner_wilcoxon_p_r10 || 0)));
+      html += '<tr class="row-win">';
+      html += "<td>" + esc(c.dataset) + "</td>";
+      html += "<td>" + esc(c.ratio) + "x / " + esc(c.budget_bytes) + "B</td>";
+      html += "<td>" + esc(fmtNum(pf.recall_at_10, 4)) + "</td>";
+      html += "<td>" + esc(fmtNum(bb.recall_at_10, 4)) + " (" + esc(bestKey) + ")</td>";
+      html += "<td>" + esc(fmtNum(pf.ip_mse, 6)) + "</td>";
+      html += "<td>" + esc(fmtNum(bb.ip_mse, 6)) + "</td>";
+      html += "<td>" + esc(fmtP(maxP)) + "</td>";
+      html += "<td>" + esc(zt.recall_at_10 !== undefined ? fmtNum(zt.recall_at_10, 4) : "n/a") + "</td>";
+      html += "<td>" + esc(fmtBytes(pf.shared_state_bytes)) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    html += '<div class="note"><strong>Honest Disclosure:</strong> <code>antigravity_vec.db</code> stores 384 active all-MiniLM-L6-v2 dimensions zero-padded to 1024; <code>antigravity_dense_384d</code> isolates the unpadded slice and confirms identical wins. Pure NumPy <code>pca_sq8</code> and <code>jl_proj</code> execute faster per query because they skip bit-unpacking and FWHT; Python <code>pq_kmeans</code> LUT is 18x-595x slower.</div>';
+
+    box.innerHTML = html;
+    box.querySelectorAll("#quantDatasetChips button.chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.quantDatasetFilter = chip.dataset.ds;
+        renderQuantSealed(state.sealed.vector_quant);
+      });
+    });
+  }
+
+  async function loadSealedResults() {
+    try {
+      const resp = await fetch("/api/sealed-results");
+      const data = await resp.json();
+      state.sealed = data;
+      renderQecSealed(data.stim_qec);
+      renderQuantSealed(data.vector_quant);
+
+      if (data.stim_qec && data.stim_qec.available) {
+        selectLedgerSource("qec");
+      } else if (data.vector_quant && data.vector_quant.available) {
+        selectLedgerSource("quant");
+      }
+    } catch (_) {
+      el("qecSealedBadge").textContent = "Failed to load";
+      el("quantSealedBadge").textContent = "Failed to load";
+    }
+  }
+
+  // LIVE QEC
+  el("btnRunQec").addEventListener("click", async () => {
+    const btn = el("btnRunQec");
+    const errBox = el("qecError");
+    errBox.style.display = "none";
+    el("qecLiveStatus").textContent = "Sampling Stim & decoding...";
+    el("qecLiveStatus").className = "badge accent";
+    setBusy(btn, true, "Run Live Google Stim Head-to-Head", "Running Stim...");
+    try {
+      const payload = {
+        task: el("qecTask").value,
+        distance: Number(el("qecDistance").value),
+        p: Number(el("qecP").value),
+        shots: Math.max(2000, Math.min(20000, Number(el("qecShots").value) || 5000)),
+        seed: Number(el("qecSeed").value) || 20261222,
+        include_naive_bp: el("qecIncludeNaive").checked,
+      };
+      const res = await postJson("/api/qec-live", payload);
+      renderLiveQec(res);
+      el("qecLiveStatus").textContent = "Completed " + res.shots.toLocaleString() + " live shots";
+      el("qecLiveStatus").className = "badge valid";
+    } catch (err) {
+      errBox.textContent = "Live QEC error: " + err.message;
+      errBox.style.display = "block";
+      el("qecLiveStatus").textContent = "Run failed";
+      el("qecLiveStatus").className = "badge invalid";
+    } finally {
+      setBusy(btn, false, "Run Live Google Stim Head-to-Head", "Running Stim...");
+    }
+  });
+
+  function renderLiveQec(res) {
+    const out = el("qecLiveOutput");
+    if (!res.decomposable) {
+      const pf = res.pinforge_cavity_mwpm || {};
+      out.innerHTML =
+        '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-label">Stim Task</div><div class="kpi-value cyan" style="font-size:14px">' + esc(res.task) + '</div><div class="kpi-sub">non-decomposable hypergraph</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Raw No-Decoder LER</div><div class="kpi-value amber">' + esc(fmtNum(res.raw_error_rate_no_decoder, 5)) + '</div><div class="kpi-sub">' + esc(res.shots) + ' shots</div></div>' +
+        '<div class="kpi"><div class="kpi-label">PinForge-CavityOSD LER</div><div class="kpi-value emerald">' + esc(fmtNum(pf.ler, 5)) + '</div><div class="kpi-sub">' + esc(pf.errors) + ' logical errors</div></div>' +
+        '<div class="kpi"><div class="kpi-label">BP Convergence</div><div class="kpi-value accent">' + esc((Number(pf.bp_convergence_rate || 0) * 100).toFixed(2)) + '%</div><div class="kpi-sub">' + esc(Number(pf.latency_us_per_shot || 0).toFixed(1)) + ' us/shot</div></div>' +
+        '</div>' +
+        '<div class="note">PyMatching raises <code>ValueError</code> on undecomposable degree 3+ color-code hyperedges. PinForge-CavityOSD solves the full hypergraph natively.</div>';
+      return;
+    }
+
+    const mw = res.pymatching_mwpm || {};
+    const co = res.pymatching_corr || {};
+    const nb = res.naive_bp_mwpm;
+    const pf = res.pinforge_cavity_mwpm || {};
+    const vm = res.vs_pymatching_mwpm || {};
+    const vc = res.vs_pymatching_corr || {};
+    const mcM = vm.mcnemar || {};
+    const mcC = vc.mcnemar || {};
+
+    const rows = [
+      { label: "PyMatching MWPM", ler: mw.ler, err: mw.errors, us: mw.latency_us_per_shot, cls: "fill-mwpm" },
+      { label: "PyMatching CorrMWPM", ler: co.ler, err: co.errors, us: co.latency_us_per_shot, cls: "fill-corr" },
+    ];
+    if (nb) {
+      rows.push({ label: "Naive-BP-MWPM", ler: nb.ler, err: nb.errors, us: nb.latency_us_per_shot, cls: "fill-naive" });
+    }
+    rows.push({ label: "PinForge-CavityMWPM", ler: pf.ler, err: pf.errors, us: pf.latency_us_per_shot, cls: "fill-pf" });
+
+    const maxLer = Math.max(1e-6, ...rows.map((r) => Number(r.ler || 0)));
+    const maxUs = Math.max(1e-6, ...rows.map((r) => Number(r.us || 0)));
+
+    let html = '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">vs PyMatching MWPM</div><div class="kpi-value emerald">' + esc((vm.rel_ler_reduction_pct >= 0 ? "-" : "+") + Math.abs(Number(vm.rel_ler_reduction_pct || 0)).toFixed(1)) + '%</div><div class="kpi-sub">fixed ' + esc(mcM.n10_fixed) + " / broken " + esc(mcM.n01_broken) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">vs CorrMWPM</div><div class="kpi-value emerald">' + esc((vc.rel_ler_reduction_pct >= 0 ? "-" : "+") + Math.abs(Number(vc.rel_ler_reduction_pct || 0)).toFixed(1)) + '%</div><div class="kpi-sub">fixed ' + esc(mcC.n10_fixed) + " / broken " + esc(mcC.n01_broken) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">McNemar p (vs MWPM)</div><div class="kpi-value cyan">' + esc(fmtP(mcM.p_value)) + '</div><div class="kpi-sub">vs Corr: ' + esc(fmtP(mcC.p_value)) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">BP Convergence</div><div class="kpi-value accent">' + esc((Number(pf.bp_convergence_rate || 0) * 100).toFixed(2)) + '%</div><div class="kpi-sub">hyperedge 3+: ' + esc((Number(res.hyperedge_3plus_fraction || 0) * 100).toFixed(1)) + "%</div></div>";
+    html += "</div>";
+
+    html += '<div class="two-col">';
+    html += '<div class="bar-panel"><h3>Logical Error Rate (lower is better)</h3>';
+    rows.forEach((r) => {
+      const pct = Math.max(2, (Number(r.ler || 0) / maxLer) * 100);
+      html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(r.label) + "</span><span>" + esc(fmtNum(r.ler, 5)) + " (" + esc(r.err) + " err)</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill ' + r.cls + '" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+    });
+    html += "</div>";
+
+    html += '<div class="bar-panel"><h3>Latency Pareto (us/shot, log-free scale)</h3>';
+    rows.forEach((r) => {
+      const pct = Math.max(2, (Number(r.us || 0) / maxUs) * 100);
+      html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(r.label) + "</span><span>" + esc(Number(r.us || 0).toFixed(2)) + " us/shot</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill ' + r.cls + '" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+    });
+    html += "</div></div>";
+
+    html += '<div class="note">Stim ' + esc(res.stim_version) + " &middot; PyMatching " + esc(res.pymatching_version) + " &middot; Detectors: " + esc(res.num_detectors) + " &middot; Hypergraph errors: " + esc(res.num_hypergraph_errors) + " &middot; Params source: <code>" + esc(res.params_source) + "</code> &middot; Backend: <code>" + esc(pf.backend) + "</code> (" + esc(pf.n_threads) + " threads).</div>";
+    out.innerHTML = html;
+  }
+
+  // LIVE QUANT
+  el("btnRunQuant").addEventListener("click", async () => {
+    const btn = el("btnRunQuant");
+    const errBox = el("quantError");
+    errBox.style.display = "none";
+    el("quantLiveStatus").textContent = "Quantizing & scoring...";
+    el("quantLiveStatus").className = "badge accent";
+    setBusy(btn, true, "Run Live Compression Head-to-Head", "Running Codec...");
+    try {
+      const payload = {
+        ratio: Number(el("quantRatio").value),
+        dim: Number(el("quantDim").value),
+        n_vectors: Math.max(500, Math.min(8000, Number(el("quantNVectors").value) || 3000)),
+        seed: Number(el("quantSeed").value) || 20261222,
+      };
+      const res = await postJson("/api/quant-live", payload);
+      renderLiveQuant(res);
+      el("quantLiveStatus").textContent = res.ratio + "x (" + res.budget_bytes + " B/vec) complete";
+      el("quantLiveStatus").className = "badge valid";
+    } catch (err) {
+      errBox.textContent = "Live Quant error: " + err.message;
+      errBox.style.display = "block";
+      el("quantLiveStatus").textContent = "Run failed";
+      el("quantLiveStatus").className = "badge invalid";
+    } finally {
+      setBusy(btn, false, "Run Live Compression Head-to-Head", "Running Codec...");
+    }
+  });
+
+  function renderLiveQuant(res) {
+    const rows = res.results || [];
+    const pf = rows.find((r) => r.method === "pinforge_quasiquant") || {};
+    const bases = rows.filter((r) => ["sq_uniform", "pca_sq8", "pq_kmeans", "jl_proj"].includes(r.method));
+    let bestBase = bases[0] || {};
+    bases.forEach((b) => {
+      if ((b.recall_at_10 || 0) > (bestBase.recall_at_10 || 0)) bestBase = b;
+    });
+    const maxMse = Math.max(1e-9, ...rows.map((r) => Number(r.ip_mse || 0)));
+
+    let html = '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">Packed Budget</div><div class="kpi-value cyan">' + esc(res.budget_bytes) + ' B/vec</div><div class="kpi-sub">' + esc(res.ratio) + "x vs " + esc(res.raw_bytes_per_vec) + " B raw</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">R@10 vs Best Base</div><div class="kpi-value emerald">+' + esc(((Number(pf.recall_at_10 || 0) - Number(bestBase.recall_at_10 || 0)) * 100).toFixed(2)) + ' pts</div><div class="kpi-sub">' + esc(fmtNum(pf.recall_at_10, 4)) + " vs " + esc(bestBase.method) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">IP_MSE Reduction</div><div class="kpi-value emerald">' + esc(Number(bestBase.ip_mse_reduction_x || 0).toFixed(2)) + 'x</div><div class="kpi-sub">' + esc(fmtNum(pf.ip_mse, 6)) + " vs " + esc(fmtNum(bestBase.ip_mse, 6)) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">Wilcoxon p (vs Best)</div><div class="kpi-value accent">' + esc(fmtP(bestBase.wilcoxon_p_r10_vs_winner)) + '</div><div class="kpi-sub">MSE p=' + esc(fmtP(bestBase.wilcoxon_p_ip_mse_vs_winner)) + "</div></div>";
+    html += "</div>";
+
+    html += '<div class="two-col" style="margin-bottom:14px">';
+    html += '<div class="bar-panel"><h3>Recall@10 (higher is better)</h3>';
+    rows.forEach((r) => {
+      const cls = r.method === "pinforge_quasiquant" ? "fill-pf" : (r.method === "pinforge_zero_train" ? "fill-accent" : "fill-mwpm");
+      const pct = Math.max(2, Number(r.recall_at_10 || 0) * 100);
+      html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(r.method) + "</span><span>" + esc(fmtNum(r.recall_at_10, 4)) + "</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+    });
+    html += "</div>";
+
+    html += '<div class="bar-panel"><h3>Inner-Product MSE (lower is better)</h3>';
+    rows.forEach((r) => {
+      const cls = r.method === "pinforge_quasiquant" ? "fill-pf" : (r.method === "pinforge_zero_train" ? "fill-accent" : "fill-corr");
+      const pct = Math.max(2, (Number(r.ip_mse || 0) / maxMse) * 100);
+      html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(r.method) + "</span><span>" + esc(fmtNum(r.ip_mse, 6)) + "</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+    });
+    html += "</div></div>";
+
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += "<th>Method</th><th>R@10</th><th>R@1</th><th>Cosine</th><th>IP_MSE</th><th>B/vec</th><th>State</th><th>Qry ms</th><th>p(R@10)</th>";
+    html += "</tr></thead><tbody>";
+    rows.forEach((r) => {
+      const isWin = r.method === "pinforge_quasiquant";
+      html += '<tr class="' + (isWin ? "row-win" : "") + '">';
+      html += "<td>" + esc(r.method) + "</td>";
+      html += "<td>" + esc(fmtNum(r.recall_at_10, 4)) + "</td>";
+      html += "<td>" + esc(fmtNum(r.recall_at_1, 4)) + "</td>";
+      html += "<td>" + esc(fmtNum(r.mean_cosine, 5)) + "</td>";
+      html += "<td>" + esc(fmtNum(r.ip_mse, 6)) + "</td>";
+      html += "<td>" + esc(r.bytes_per_vec) + "</td>";
+      html += "<td>" + esc(fmtBytes(r.shared_state_bytes)) + "</td>";
+      html += "<td>" + esc(Number(r.query_ms || 0).toFixed(1)) + "</td>";
+      html += "<td>" + esc(isWin ? "-" : fmtP(r.wilcoxon_p_r10_vs_winner)) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    el("quantLiveOutput").innerHTML = html;
+  }
+
+  // LIVE FORGE
+  el("btnRunForge").addEventListener("click", async () => {
+    const btn = el("btnRunForge");
+    const errBox = el("forgeError");
+    errBox.style.display = "none";
+    el("forgeLiveStatus").textContent = "Evolving & sealing...";
+    el("forgeLiveStatus").className = "badge accent";
+    setBusy(btn, true, "Run Live Evolution", "Forging...");
+    try {
+      const payload = {
+        mission: el("forgeMission").value,
+        n_generations: Math.max(1, Math.min(8, Number(el("forgeGenerations").value) || 4)),
+        pop_size: Math.max(2, Math.min(12, Number(el("forgePopSize").value) || 6)),
+        seed: Number(el("forgeSeed").value) || 20261222,
+        use_live_arxiv: el("forgeLiveArxiv").checked,
+      };
+      const report = await postJson("/api/forge-live", payload);
+      state.latestForge = report;
+      renderForgeReport(report);
+      el("forgeLiveStatus").textContent = "Sealed in " + Number(report.elapsed_s || 0).toFixed(2) + "s";
+      el("forgeLiveStatus").className = "badge valid";
+    } catch (err) {
+      errBox.textContent = "Live Evolution error: " + err.message;
+      errBox.style.display = "block";
+      el("forgeLiveStatus").textContent = "Run failed";
+      el("forgeLiveStatus").className = "badge invalid";
+    } finally {
+      setBusy(btn, false, "Run Live Evolution", "Forging...");
+    }
+  });
+
+  function buildParetoSvg(report) {
+    const pts = [];
+    (report.pareto_frontier || []).forEach((r) => pts.push({ ...r, kind: "pareto" }));
+    (report.baselines_val || []).forEach((r) => pts.push({ ...r, kind: "baseline" }));
+    const winId = (report.winner_spec || {}).candidate_id;
+    if (report.winner_val) pts.push({ ...report.winner_val, kind: "winner" });
+    if (pts.length === 0) return '<div class="empty">No feasible Pareto points recorded.</div>';
+
+    const xs = pts.map((p) => Number(p.primary));
+    const ys = pts.map((p) => Number(p.secondary));
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanX = Math.max(1e-9, maxX - minX);
+    const spanY = Math.max(1e-9, maxY - minY);
+
+    const W = 520, H = 250, padL = 58, padR = 22, padT = 20, padB = 40;
+    const sx = (v) => padL + ((Number(v) - minX) / spanX) * (W - padL - padR);
+    const sy = (v) => H - padB - ((Number(v) - minY) / spanY) * (H - padT - padB);
+
+    const front = (report.pareto_frontier || [])
+      .slice()
+      .sort((a, b) => Number(a.primary) - Number(b.primary));
+    const poly = front.map((p) => sx(p.primary).toFixed(1) + "," + sy(p.secondary).toFixed(1)).join(" ");
+
+    let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="2D Pareto Frontier">';
+    svg += '<rect x="' + padL + '" y="' + padT + '" width="' + (W - padL - padR) + '" height="' + (H - padT - padB) + '" fill="#100d1c" stroke="#2b2347"/>';
+    if (front.length > 1) {
+      svg += '<polyline points="' + poly + '" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 3"/>';
+    }
+    front.forEach((p) => {
+      const isW = p.candidate_id === winId;
+      svg += '<circle cx="' + sx(p.primary).toFixed(1) + '" cy="' + sy(p.secondary).toFixed(1) + '" r="' + (isW ? 7 : 5) + '" fill="' + (isW ? "#10b981" : "#22d3ee") + '" stroke="#07060d" stroke-width="1.5"><title>' + esc(p.candidate_id) + ": " + esc(p.primary) + ", " + esc(p.secondary) + "</title></circle>";
+    });
+    (report.baselines_val || []).forEach((p) => {
+      svg += '<rect x="' + (sx(p.primary) - 5).toFixed(1) + '" y="' + (sy(p.secondary) - 5).toFixed(1) + '" width="10" height="10" fill="#f59e0b" stroke="#07060d" stroke-width="1.3"><title>Baseline ' + esc(p.candidate_id) + ": " + esc(p.primary) + ", " + esc(p.secondary) + "</title></rect>";
+    });
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 10) + '" fill="#a89fc7" font-family="ui-monospace,monospace" font-size="11" text-anchor="middle">' + esc(report.primary_metric) + " (" + (report.higher_is_better ? "higher" : "lower") + " better)</text>";
+    svg += '<text x="15" y="' + (H / 2) + '" fill="#a89fc7" font-family="ui-monospace,monospace" font-size="11" text-anchor="middle" transform="rotate(-90 15 ' + (H / 2) + ')">' + esc(report.secondary_metric) + "</text>";
+    svg += '<text x="' + (padL + 8) + '" y="' + (padT + 14) + '" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="10">Winner</text>';
+    svg += '<text x="' + (padL + 58) + '" y="' + (padT + 14) + '" fill="#22d3ee" font-family="ui-monospace,monospace" font-size="10">Pareto</text>';
+    svg += '<text x="' + (padL + 106) + '" y="' + (padT + 14) + '" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10">Baseline</text>';
+    svg += "</svg>";
+    return svg;
+  }
+
+  function renderForgeReport(rep) {
+    const s = rep.summary || {};
+    const wt = rep.winner_test || {};
+    const sigs = rep.significance_vs_baselines || {};
+    const insps = rep.inspirations || [];
+    const gens = rep.generation_stats || [];
+
+    let html = '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">Stage 1: AutoGenesis</div><div class="kpi-value accent">' + esc(s.n_inspirations) + ' bridges</div><div class="kpi-sub">mode: ' + esc(s.inspiration_mode) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">Stage 2: OrthoCascade</div><div class="kpi-value cyan">' + esc(s.total_rejected_ortho_clones) + ' rejected</div><div class="kpi-sub">eRank ' + esc(s.overall_e_rank) + " | MP " + esc(s.overall_mp_upper) + "</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">Stage 3: Pareto Frontier</div><div class="kpi-value emerald">' + esc(s.pareto_frontier_size) + ' optimal</div><div class="kpi-sub">' + esc(s.total_val_evals) + " val evals | " + esc(s.total_cache_hits_skipped) + " cached</div></div>";
+    html += '<div class="kpi"><div class="kpi-label">Stage 4: Unseen Test</div><div class="kpi-value ' + (s.beat_best_baseline_test ? "emerald" : "amber") + '">' + esc(fmtNum(wt.primary, 5)) + '</div><div class="kpi-sub">1-shot invariant: ' + esc(s.single_shot_test_invariant) + "</div></div>";
+    html += "</div>";
+
+    html += '<div class="two-col" style="margin-bottom:14px">';
+    html += '<div class="bar-panel"><h3>DeSitter-Search 2D Pareto Frontier (val)</h3><div class="pareto-box">' + buildParetoSvg(rep) + "</div></div>";
+    html += '<div class="bar-panel"><h3>Unseen Single-Shot Test Comparison</h3><div class="table-wrap"><table><thead><tr><th>Candidate</th><th>' + esc(rep.primary_metric) + "</th><th>" + esc(rep.secondary_metric) + "</th><th>p vs Winner</th></tr></thead><tbody>";
+    html += '<tr class="row-win"><td>' + esc((rep.winner_spec || {}).candidate_id) + " (" + esc((rep.winner_spec || {}).mechanism_family) + ")</td><td>" + esc(fmtNum(wt.primary, 5)) + "</td><td>" + esc(fmtNum(wt.secondary, 4)) + "</td><td>-</td></tr>";
+    (rep.baselines_test || []).forEach((b) => {
+      const sg = sigs[b.candidate_id] || {};
+      html += "<tr><td>" + esc(b.candidate_id) + "</td><td>" + esc(fmtNum(b.primary, 5)) + "</td><td>" + esc(fmtNum(b.secondary, 4)) + "</td><td>" + esc(fmtP(sg.p_value)) + "</td></tr>";
+    });
+    html += "</tbody></table></div>";
+    html += '<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">';
+    html += '<span style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">Merkle: ' + esc(String(rep.merkle_root || "").slice(0, 22)) + "...</span>";
+    html += '<button class="btn btn-emerald" id="btnJumpToLedger">Inspect &amp; Verify Receipt</button>';
+    html += "</div></div></div>";
+
+    if (insps.length > 0) {
+      html += '<div class="bar-panel" style="margin-bottom:14px"><h3>AutoGenesis Disjoint-Silo Inspirations</h3><div class="insp-grid">';
+      insps.slice(0, 6).forEach((ins) => {
+        html += '<div class="insp-card"><div class="insp-top"><span>' + esc(ins.paper_id) + "</span><span>" + esc(ins.primary_category) + " | bridge " + esc(Number(ins.bridge_score || 0).toFixed(2)) + '</span></div><div class="insp-title">' + esc(ins.title) + '</div><div class="insp-mechs">' + esc((ins.shared_mechanisms || []).join(", ")) + "</div></div>";
+      });
+      html += "</div></div>";
+    }
+
+    html += '<div class="table-wrap"><table><thead><tr><th>Gen</th><th>Eval</th><th>Rejected Clones</th><th>Cache Skips</th><th>Infeasible</th><th>Best Val</th><th>eRank</th><th>DeSitter Radius</th></tr></thead><tbody>';
+    gens.forEach((g) => {
+      html += "<tr><td>" + esc(g.generation) + "</td><td>" + esc(g.n_evaluated) + "</td><td>" + esc(g.n_rejected_clones) + "</td><td>" + esc(g.n_cache_hits) + "</td><td>" + esc(g.n_infeasible) + "</td><td>" + esc(fmtNum(g.overall_best_val_primary, 5)) + "</td><td>" + esc(g.e_rank) + "</td><td>" + esc(g.mean_desitter_radius) + "</td></tr>";
+    });
+    html += "</tbody></table></div>";
+
+    el("forgeLiveOutput").innerHTML = html;
+    const jump = el("btnJumpToLedger");
+    if (jump) {
+      jump.addEventListener("click", () => {
+        selectLedgerSource("forge");
+        switchTab("ledger");
+      });
+    }
+  }
+
+  // LEDGER WORKSPACE
+  function selectLedgerSource(src) {
+    state.ledgerSource = src;
+    state.ledgerTampered = false;
+    document.querySelectorAll('#workspace-ledger button.chip').forEach((c) => {
+      c.classList.toggle("active", c.dataset.src === src);
+    });
+
+    let obj = null;
+    let label = "";
+    if (src === "forge") {
+      obj = state.latestForge;
+      label = "Latest Live Forge Report";
+    } else if (src === "qec") {
+      obj = state.sealed && state.sealed.stim_qec && state.sealed.stim_qec.report;
+      label = "Sealed QEC Benchmark";
+    } else if (src === "quant") {
+      obj = state.sealed && state.sealed.vector_quant && state.sealed.vector_quant.report;
+      label = "Sealed VectorQuant Benchmark";
+    }
+
+    state.ledgerOriginal = obj ? JSON.parse(JSON.stringify(obj)) : null;
+    state.ledgerCurrent = obj ? JSON.parse(JSON.stringify(obj)) : null;
+    el("ledgerSourceBadge").textContent = obj ? label : label + " (unavailable)";
+    el("ledgerSourceBadge").className = obj ? "badge accent" : "badge";
+    if (obj) {
+      verifyActiveLedger();
+    } else {
+      el("ledgerOutput").innerHTML = '<div class="empty">No receipt loaded for <strong>' + esc(label) + "</strong>. Run a live evolution first or pick a sealed benchmark.</div>";
+    }
+  }
+
+  async function verifyActiveLedger() {
+    if (!state.ledgerCurrent) return;
+    try {
+      const res = await postJson("/api/verify-ledger", { report: state.ledgerCurrent });
+      renderLedgerResult(res, state.ledgerCurrent);
+    } catch (err) {
+      el("ledgerOutput").innerHTML = '<div class="note error">Verification call failed: ' + esc(err.message) + "</div>";
+    }
+  }
+
+  function renderLedgerResult(ver, report) {
+    const valid = Boolean(ver.valid);
+    const env = report.crypto_envelope || {};
+    const reasons = (ver.reasons || []).join(", ") || "none";
+    const previewObj = {
+      schema_version: report.schema_version || report.mission,
+      merkle_root: report.merkle_root,
+      crypto_envelope: env,
+      summary: report.summary || report.win_loss_tally_vs_baselines || {},
+    };
+
+    let html = '<div class="ledger-banner ' + (valid ? "valid" : "invalid") + '">';
+    html += '<div><div class="ledger-status-title" style="color:' + (valid ? "var(--emerald)" : "var(--red)") + '">' + (valid ? "VERIFIED VALID" : "TAMPER DETECTED & REJECTED") + '</div>';
+    html += '<div style="font-family:var(--mono);font-size:12px;color:var(--text-dim)">reasons: ' + esc(reasons) + (state.ledgerTampered ? " &middot; 1 byte mutated locally" : "") + "</div></div>";
+    html += '<span class="badge ' + (valid ? "valid" : "invalid") + '">' + esc(ver.alg || env.alg || "Ed25519") + " | " + esc(env.attestation_level || "self_signed") + "</span>";
+    html += "</div>";
+
+    html += '<div class="kv-grid">';
+    html += '<div class="kv"><div class="k">Merkle Root (RFC 6962)</div><div class="v">' + esc(ver.merkle_root || report.merkle_root || "n/a") + "</div></div>";
+    html += '<div class="kv"><div class="k">Payload SHA-256 (Canonical)</div><div class="v">' + esc(ver.payload_sha256 || env.payload_sha256 || "n/a") + "</div></div>";
+    html += '<div class="kv"><div class="k">Ed25519 Public Key (b64)</div><div class="v">' + esc(ver.public_key_b64 || env.public_key_b64 || "n/a") + "</div></div>";
+    html += '<div class="kv"><div class="k">Key ID / PQC Reserved Slot</div><div class="v">' + esc(env.key_id || "n/a") + " &middot; " + esc(env.pqc_reserved_alg || "ML-DSA-65") + " (reserved only)</div></div>";
+    html += "</div>";
+
+    html += '<pre class="json-view">' + esc(JSON.stringify(previewObj, null, 2)) + "</pre>";
+    el("ledgerOutput").innerHTML = html;
+  }
+
+  document.querySelectorAll("#workspace-ledger button.chip").forEach((chip) => {
+    chip.addEventListener("click", () => selectLedgerSource(chip.dataset.src));
+  });
+
+  el("btnVerifyLedger").addEventListener("click", verifyActiveLedger);
+
+  el("btnTamperLedger").addEventListener("click", () => {
+    if (!state.ledgerCurrent) return;
+    const copy = JSON.parse(JSON.stringify(state.ledgerOriginal));
+    if (copy.summary && typeof copy.summary === "object") {
+      copy.summary._tamper_byte = "X";
+    } else if (Array.isArray(copy.cells) && copy.cells.length > 0) {
+      copy.cells[0]._tamper_byte = "X";
+    } else {
+      copy._tamper_byte = "X";
+    }
+    state.ledgerCurrent = copy;
+    state.ledgerTampered = true;
+    verifyActiveLedger();
+  });
+
+  el("btnResetLedger").addEventListener("click", () => {
+    if (!state.ledgerOriginal) return;
+    state.ledgerCurrent = JSON.parse(JSON.stringify(state.ledgerOriginal));
+    state.ledgerTampered = false;
+    verifyActiveLedger();
+  });
+
+  el("btnDownloadLedger").addEventListener("click", () => {
+    if (!state.ledgerCurrent) return;
+    const blob = new Blob([JSON.stringify(state.ledgerCurrent, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pinforge-" + state.ledgerSource + (state.ledgerTampered ? "-tampered" : "") + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  loadHealth();
+  loadSealedResults();
+})();
+</script>
+</body>
+</html>

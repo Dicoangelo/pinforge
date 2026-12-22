@@ -1,0 +1,37 @@
+name: PinForge CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy stim pymatching pytest ruff
+          python -m pip install --no-build-isolation --no-deps -e .
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run test suite (includes live Google Stim + PyMatching)
+        run: pytest -v
+
+      - name: Smoke test CLI
+        run: |
+          pinforge missions
+          pinforge verify-quant --ratio 16 --n-vectors 600 --dim 128 --seed 20261222 --json > /tmp/vq.json
+          python -c 'import json; d = json.load(open("/tmp/vq.json")); assert d["budget_bytes"] == 32; assert len(d["results"]) >= 5'
+          pinforge verify-qec --distance 3 --p 0.005 --shots 1000 --seed 20261222 --skip-naive-bp --json > /tmp/qec.json
+          python -c 'import json; d = json.load(open("/tmp/qec.json")); assert d["pinforge_cavity_mwpm"]["shots"] == 1000'

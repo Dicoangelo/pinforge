@@ -1,0 +1,484 @@
+"""Deterministic test suite for PinForge v1.0.0."""
+
+from __future__ import annotations
+
+import copy
+import json
+import subprocess
+import sys
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from pinforge.compiler import (
+    CandidateSpec,
+    EvalResult,
+    PinForgeCompiler,
+    RosenbrockParetoMission,
+    _pareto_frontier_records,
+)
+from pinforge.crypto import (
+    generate_keypair,
+    merkle_root,
+    seal_ledger,
+    sign,
+    verify,
+    verify_ledger,
+    verify_ledger_report,
+)
+from pinforge.exterior import ExteriorMechanismMiner, mine_outside_mechanisms
+from pinforge.missions.stim_qec import (
+    StimQECMission,
+    compile_stim_dem,
+    decode_pinforge_cavity,
+    decode_pymatching_corr,
+    decode_pymatching_mwpm,
+    run_live_stim_comparison,
+)
+from pinforge.missions.vector_quant import (
+    VectorQuantMission,
+    budget_bytes_for_ratio,
+    make_synthetic_kv_dataset,
+    run_live_quant_comparison,
+)
+from pinforge.server import create_server
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+# ---------------------------------------------------------------------------
+# Crypto & Merkle tests
+# ---------------------------------------------------------------------------
+
+
+def test_ed25519_sign_verify_roundtrip() -> None:
+    seed32, pub32 = generate_keypair()
+    msg = b"pinforge-canonical-payload"
+    sig = sign(seed32, msg)
+    assert len(sig) == 64
+    assert verify(pub32, msg, sig) is True
+    assert verify(pub32, msg + b"!", sig) is False
+    bad_sig = bytearray(sig)
+    bad_sig[0] ^= 0x01
+    assert verify(pub32, msg, bytes(bad_sig)) is False
+
+
+def test_seal_and_verify_ledger_roundtrip_and_tamper() -> None:
+    payload = {
+        "mission": "unit_test",
+        "ledger_entries": [
+            {"seq": 0, "status": "baseline_val", "primary": 0.5},
+            {"seq": 1, "status": "evaluated_feasible", "primary": 0.2},
+        ],
+        "summary": {"wins": 2},
+    }
+    sealed = seal_ledger(payload, key_id="pytest-key")
+    report = verify_ledger_report(sealed)
+    assert report["valid"] is True
+    assert report["reasons"] == []
+    assert verify_ledger(sealed) is True
+
+    tampered = copy.deepcopy(sealed)
+    tampered["summary"]["wins"] = 99
+    t_report = verify_ledger_report(tampered)
+    assert t_report["valid"] is False
+    assert "payload_sha256_mismatch" in t_report["reasons"]
+    assert "ed25519_signature_invalid" in t_report["reasons"]
+
+
+def test_ledger_tamper_entry_breaks_merkle_root() -> None:
+    sealed = seal_ledger(
+        {
+            "ledger_entries": [
+                {"seq": 0, "val": 1},
+                {"seq": 1, "val": 2},
+            ]
+        }
+    )
+    tampered = copy.deepcopy(sealed)
+    tampered["ledger_entries"][0]["val"] = 999
+    t_report = verify_ledger_report(tampered)
+    assert t_report["valid"] is False
+    assert "merkle_root_mismatch" in t_report["reasons"]
+
+
+def test_ledger_rejects_wrong_expected_pubkey_and_pqc_sig() -> None:
+    sealed = seal_ledger({"mission": "key_check", "x": 1})
+    _, other_pub = generate_keypair()
+    import base64
+
+    other_b64 = base64.b64encode(other_pub).decode("ascii")
+    res = verify_ledger_report(sealed, expected_pub_b64=other_b64)
+    assert res["valid"] is False
+    assert "public_key_mismatch" in res["reasons"]
+
+    bad_pqc = copy.deepcopy(sealed)
+    bad_pqc["crypto_envelope"]["pqc_sig"] = "fake"
+    assert verify_ledger(bad_pqc) is False
+
+
+def test_merkle_root_domain_separation_deterministic() -> None:
+    a = "a" * 64
+    b = "b" * 64
+    assert merkle_root([a, b]) == merkle_root([a, b])
+    assert merkle_root([a, b]) != merkle_root([b, a])
+    assert len(merkle_root([])) == 64
+
+
+# ---------------------------------------------------------------------------
+# Exterior mechanism miner tests
+# ---------------------------------------------------------------------------
+
+
+def test_exterior_miner_builtin_fallback_disjoint() -> None:
+    res = mine_outside_mechanisms(
+        "quantum surface code syndrome decoder hypergraph",
+        domain="quantum_error_correction",
+        max_results=4,
+        allow_parquet=False,
+    )
+    assert res["status"] == "ok"
+    assert res["mode"] == "builtin_catalog"
+    assert len(res["inspirations"]) >= 3
+    for item in res["inspirations"]:
+        assert item["author_overlap"] == 0
+        assert item["category_overlap"] == 0
+        assert not item["primary_category"].startswith("quant-ph")
+
+
+def test_exterior_miner_handles_missing_parquet_path() -> None:
+    miner = ExteriorMechanismMiner(parquet_path="/nonexistent/missing.parquet")
+    res = miner.mine("vector quantization waterfilling", domain="vector_kv_compression", max_results=3)
+    assert res["mode"] == "builtin_catalog"
+    assert res["fallback_reason"] == "parquet_not_found"
+    assert len(res["inspirations"]) >= 1
+
+
+# ---------------------------------------------------------------------------
+# PinForgeCompiler invariants
+# ---------------------------------------------------------------------------
+
+
+def test_pareto_frontier_non_dominance() -> None:
+    records = [
+        {"candidate_id": "a", "primary": 1.0, "secondary": 5.0, "feasible": True},
+        {"candidate_id": "b", "primary": 2.0, "secondary": 2.0, "feasible": True},
+        {"candidate_id": "dom", "primary": 2.5, "secondary": 6.0, "feasible": True},
+        {"candidate_id": "inf", "primary": 0.1, "secondary": 0.1, "feasible": False},
+    ]
+    front = _pareto_frontier_records(
+        records, higher_is_better=False, secondary_higher_is_better=False
+    )
+    ids = {r["candidate_id"] for r in front}
+    assert ids == {"a", "b"}
+
+
+def test_compiler_rosenbrock_single_shot_and_sealed() -> None:
+    compiler = PinForgeCompiler(use_live_arxiv=False, ortho_corr_threshold=0.92)
+    mission = RosenbrockParetoMission(n_val_instances=12, n_test_instances=20)
+    report = compiler.forge(mission, n_generations=3, pop_size=5, seed=20261222)
+    assert report.verify() is True
+    assert report.summary["single_shot_test_invariant"] is True
+    assert report.summary["test_eval_calls"] <= len(mission.baseline_specs()) + 1
+    assert report.summary["pareto_frontier_size"] >= 1
+    assert report.summary["overall_e_rank"] > 0.0
+    assert report.summary["n_inspirations"] >= 1
+    assert len(report.generation_stats) == 3
+    assert report.winner_test["split"] == "test"
+
+
+def test_compiler_single_shot_counts_exact_test_calls() -> None:
+    class CountingMission(RosenbrockParetoMission):
+        def __init__(self) -> None:
+            super().__init__(n_val_instances=6, n_test_instances=8)
+            self.test_calls = 0
+
+        def evaluate(self, candidate: CandidateSpec, split: str = "val", seed: int = 0) -> EvalResult:
+            if split == "test":
+                self.test_calls += 1
+            return super().evaluate(candidate, split=split, seed=seed)
+
+    mission = CountingMission()
+    compiler = PinForgeCompiler(use_live_arxiv=False)
+    report = compiler.forge(mission, n_generations=2, pop_size=4, seed=7)
+    assert mission.test_calls == report.summary["test_eval_calls"]
+    assert mission.test_calls <= len(mission.baseline_specs()) + 1
+
+
+def test_compiler_orthocascade_rejects_near_duplicate_clones() -> None:
+    compiler = PinForgeCompiler(use_live_arxiv=False, ortho_corr_threshold=0.55)
+    mission = RosenbrockParetoMission(n_val_instances=6, n_test_instances=8)
+    report = compiler.forge(mission, n_generations=3, pop_size=6, seed=42)
+    rejected = [e for e in report.ledger_entries if e["status"] == "rejected_ortho_clone"]
+    assert len(rejected) == report.summary["total_rejected_ortho_clones"]
+    assert len(rejected) >= 1
+
+
+def test_compiler_report_save_and_reload_verify(tmp_path: Path) -> None:
+    compiler = PinForgeCompiler(use_live_arxiv=False)
+    report = compiler.forge(RosenbrockParetoMission(n_val_instances=6, n_test_instances=8), 2, 4, seed=11)
+    out = tmp_path / "ledger.pinforge.json"
+    saved = report.save(out)
+    assert saved.is_file()
+    loaded = json.loads(saved.read_text(encoding="utf-8"))
+    assert verify_ledger(loaded) is True
+
+
+# ---------------------------------------------------------------------------
+# Real Google Stim + PyMatching QEC tests
+# ---------------------------------------------------------------------------
+
+
+def test_live_google_stim_cavity_beats_pymatching_mwpm() -> None:
+    res = run_live_stim_comparison(distance=5, p=0.005, shots=4000, seed=20261222)
+    assert res["decomposable"] is True
+    assert res["pymatching_mwpm"]["shots"] == 4000
+    assert res["pinforge_cavity_mwpm"]["shots"] == 4000
+    assert res["pinforge_cavity_mwpm"]["ler"] < res["pymatching_mwpm"]["ler"]
+    assert res["vs_pymatching_mwpm"]["rel_ler_reduction_pct"] > 0.0
+    assert res["pinforge_cavity_mwpm"]["bp_convergence_rate"] > 0.90
+
+
+def test_stim_qec_color_code_non_decomposable_runs_osd() -> None:
+    dem = compile_stim_dem(5, 0.003, task="color_code:memory_xyz")
+    assert dem.decomposable is False
+    dets, obs = dem.circuit.compile_detector_sampler(seed=123).sample(200, separate_observables=True)
+    preds, us, meta = decode_pinforge_cavity(
+        dem,
+        np.ascontiguousarray(dets, dtype=np.uint8),
+        mechanism_family="cavity_relay_osd",
+        params={"n_legs": 10, "leg0_iters": 16, "leg_iters": 16, "osd_cs_order": 8},
+        seed=123,
+    )
+    assert preds.shape == (200,)
+    assert us > 0.0
+    assert meta["mechanism_family"] == "cavity_relay_osd"
+    raw_err = float(np.mean(obs[:, 0] != 0))
+    dec_err = float(np.mean(preds != obs[:, 0]))
+    assert dec_err <= raw_err
+
+
+def test_stim_qec_mission_interface_smoke() -> None:
+    mission = StimQECMission(
+        val_cells=((3, 0.005),),
+        test_cells=((3, 0.005),),
+        val_shots=500,
+        test_shots=500,
+    )
+    bases = mission.baseline_specs()
+    assert len(bases) == 3
+    dem, dets, obs = None, None, None
+    dem = compile_stim_dem(3, 0.005)
+    dets_raw, obs_raw = dem.circuit.compile_detector_sampler(seed=9).sample(400, separate_observables=True)
+    dets = np.ascontiguousarray(dets_raw, dtype=np.uint8)
+    obs = np.ascontiguousarray(obs_raw[:, 0], dtype=np.uint8)
+    mwpm_p, _ = decode_pymatching_mwpm(dem, dets)
+    corr_p, _ = decode_pymatching_corr(dem, dets)
+    assert mwpm_p.shape == obs.shape and corr_p.shape == obs.shape
+    ev = mission.evaluate(bases[0], split="val", seed=9)
+    assert ev.feasible is True
+
+
+# ---------------------------------------------------------------------------
+# Real VectorQuant compression tests
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("ratio,expected_bytes", [(8, 128), (16, 64), (32, 32)])
+def test_vector_quant_exact_byte_budgets_and_beats_baselines(ratio: int, expected_bytes: int) -> None:
+    assert budget_bytes_for_ratio(256, ratio) == expected_bytes
+    res = run_live_quant_comparison(ratio=ratio, n_vectors=1200, seed=20261222, dim=256)
+    assert res["budget_bytes"] == expected_bytes
+    by_name = {r["method"]: r for r in res["results"]}
+    for r in res["results"]:
+        assert r["bytes_per_vec"] == expected_bytes
+        assert r["feasible"] is True
+    pf = by_name["pinforge_quasiquant"]
+    assert pf["recall_at_10"] > by_name["sq_uniform"]["recall_at_10"]
+    assert pf["recall_at_10"] > by_name["jl_proj"]["recall_at_10"]
+    assert pf["ip_mse"] < by_name["sq_uniform"]["ip_mse"]
+    assert pf["ip_mse"] < by_name["pca_sq8"]["ip_mse"]
+    assert pf["ip_mse"] < by_name["jl_proj"]["ip_mse"]
+
+
+def test_vector_quant_mission_compiler_roundtrip() -> None:
+    ds = make_synthetic_kv_dataset(seed=99, n_train=400, n_val=80, n_test=120, n_corpus=400, dim=128)
+    mission = VectorQuantMission(dataset=ds, ratio=16, seed=99, include_pq_baseline=False)
+    report = PinForgeCompiler(use_live_arxiv=False).forge(mission, n_generations=2, pop_size=4, seed=99)
+    assert report.verify() is True
+    assert report.summary["single_shot_test_invariant"] is True
+    assert report.winner_test["metrics"]["bytes_per_vec"] == 32
+
+
+def test_sealed_vector_quant_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "vector_quant_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+    tally = data["win_loss_tally_vs_baselines"]
+    for baseline in ("sq_uniform", "pca_sq8", "pq_kmeans", "jl_proj"):
+        assert tally[baseline]["r10_wins_sig"] == 9
+        assert tally[baseline]["mse_wins_sig"] == 9
+
+
+def test_sealed_stim_qec_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "stim_qec_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+    summary = data["summary"]
+    assert summary["total_shots"] == 1_200_000
+    assert summary["wins_vs_pymatching_mwpm"] == 12
+    assert summary["wins_vs_pymatching_corr"] == 12
+    assert summary["wins_vs_naive_bp_mwpm"] == 12
+
+
+# ---------------------------------------------------------------------------
+# Live HTTP API Server tests (ephemeral port)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def studio_url():
+    srv = create_server(host="127.0.0.1", port=0)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        yield f"http://127.0.0.1:{port}"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        t.join(timeout=3.0)
+
+
+def _http_json(url: str, payload: dict | None = None) -> tuple[int, dict, dict]:
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"Content-Type": "application/json"} if data is not None else {}
+    req = urllib.request.Request(url, data=data, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.status, dict(resp.headers), json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        return err.code, dict(err.headers), json.loads(err.read().decode("utf-8"))
+
+
+def test_server_serves_studio_html_and_health(studio_url: str) -> None:
+    with urllib.request.urlopen(f"{studio_url}/", timeout=10) as resp:
+        html = resp.read().decode("utf-8")
+        assert resp.status == 200
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+        assert "PinForge Studio" in html
+        assert "https://" not in html  # zero external CDNs or remote links
+
+    status, headers, health = _http_json(f"{studio_url}/api/health")
+    assert status == 200
+    assert headers.get("X-Content-Type-Options") == "nosniff"
+    assert health["version"] == "1.0.0"
+    assert health["sealed_benchmarks_available"]["vector_quant"] is True
+
+
+def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
+    status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
+    assert status == 200
+    assert sealed["vector_quant"]["available"] is True
+    assert sealed["vector_quant"]["verification"]["valid"] is True
+
+    rep = sealed["vector_quant"]["report"]
+    st_ok, _, ok = _http_json(f"{studio_url}/api/verify-ledger", {"report": rep})
+    assert st_ok == 200 and ok["valid"] is True
+
+    bad = copy.deepcopy(rep)
+    bad["cells"][0]["budget_bytes"] = 999
+    st_bad, _, fail = _http_json(f"{studio_url}/api/verify-ledger", {"report": bad})
+    assert st_bad == 200 and fail["valid"] is False
+
+
+def test_server_live_quant_qec_forge_endpoints(studio_url: str) -> None:
+    st_vq, _, vq = _http_json(f"{studio_url}/api/quant-live", {"ratio": 16, "n_vectors": 600, "dim": 128})
+    assert st_vq == 200
+    assert vq["budget_bytes"] == 32
+
+    st_q, _, qec = _http_json(
+        f"{studio_url}/api/qec-live",
+        {"distance": 3, "p": 0.005, "shots": 1000, "seed": 42, "include_naive_bp": False},
+    )
+    assert st_q == 200
+    assert qec["pinforge_cavity_mwpm"]["shots"] == 1000
+    assert "vs_pymatching_mwpm" in qec
+
+    st_f, _, forge = _http_json(
+        f"{studio_url}/api/forge-live",
+        {"mission": "rosenbrock", "n_generations": 2, "pop_size": 4, "use_live_arxiv": False},
+    )
+    assert st_f == 200
+    assert verify_ledger(forge) is True
+
+    st_err, _, err = _http_json(f"{studio_url}/api/forge-live", {"mission": "unknown_mission"})
+    assert st_err == 400 and "error" in err
+
+
+# ---------------------------------------------------------------------------
+# CLI subprocess tests
+# ---------------------------------------------------------------------------
+
+
+def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
+    p_m = subprocess.run(
+        [sys.executable, "-m", "pinforge.cli", "missions", "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_m.returncode == 0
+    info = json.loads(p_m.stdout)
+    assert info["version"] == "1.0.0"
+
+    out_path = tmp_path / "cli_report.json"
+    p_f = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pinforge.cli",
+            "forge",
+            "--mission",
+            "rosenbrock",
+            "--generations",
+            "2",
+            "--pop-size",
+            "4",
+            "--no-arxiv",
+            "--out",
+            str(out_path),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_f.returncode == 0
+    assert out_path.is_file()
+
+    p_ok = subprocess.run(
+        [sys.executable, "-m", "pinforge.cli", "verify-ledger", str(out_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_ok.returncode == 0 and "VALID" in p_ok.stdout
+
+    tampered = json.loads(out_path.read_text(encoding="utf-8"))
+    tampered["summary"]["winner_test_primary"] = -999.0
+    bad_path = tmp_path / "cli_tampered.json"
+    bad_path.write_text(json.dumps(tampered), encoding="utf-8")
+    p_bad = subprocess.run(
+        [sys.executable, "-m", "pinforge.cli", "verify-ledger", str(bad_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_bad.returncode == 1 and "INVALID" in p_bad.stdout

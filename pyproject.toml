@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinforge"
+version = "1.0.0"
+description = "Autonomous cross-silo R&D compiler with orthogonal filtering, metastable Pareto search, and Ed25519/Merkle experiment ledgers."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+qec = [
+    "stim>=1.14",
+    "pymatching>=2.2",
+]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[project.scripts]
+pinforge = "pinforge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pinforge*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

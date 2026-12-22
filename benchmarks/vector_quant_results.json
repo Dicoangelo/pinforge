@@ -1,0 +1,2501 @@
+{
+  "mission": "pinforge_mission_2_vector_quant",
+  "codec_name": "PinForge-QuasiQuant",
+  "seed": 20261222,
+  "ratios": [
+    8,
+    16,
+    32
+  ],
+  "quick_mode": false,
+  "n_generations": 4,
+  "pop_size": 6,
+  "skipped_sources": [],
+  "win_loss_tally_vs_baselines": {
+    "sq_uniform": {
+      "r10_wins_sig": 9,
+      "r10_losses_sig": 0,
+      "r10_higher_mean": 9,
+      "mse_wins_sig": 9,
+      "mse_losses_sig": 0,
+      "mse_lower_mean": 9,
+      "total": 9
+    },
+    "pca_sq8": {
+      "r10_wins_sig": 9,
+      "r10_losses_sig": 0,
+      "r10_higher_mean": 9,
+      "mse_wins_sig": 9,
+      "mse_losses_sig": 0,
+      "mse_lower_mean": 9,
+      "total": 9
+    },
+    "pq_kmeans": {
+      "r10_wins_sig": 9,
+      "r10_losses_sig": 0,
+      "r10_higher_mean": 9,
+      "mse_wins_sig": 9,
+      "mse_losses_sig": 0,
+      "mse_lower_mean": 9,
+      "total": 9
+    },
+    "jl_proj": {
+      "r10_wins_sig": 9,
+      "r10_losses_sig": 0,
+      "r10_higher_mean": 9,
+      "mse_wins_sig": 9,
+      "mse_losses_sig": 0,
+      "mse_lower_mean": 9,
+      "total": 9
+    }
+  },
+  "cells": [
+    {
+      "dataset": "synthetic_kv_1024d",
+      "source": "synthetic_reproducible",
+      "dim": 1024,
+      "ratio": 8,
+      "budget_bytes": 512,
+      "raw_bytes_per_vec": 4096,
+      "n_train": 4000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 10000,
+      "is_unit_norm": false,
+      "notes": "Anisotropic multi-cluster (K=96), Zipf alpha=0.4, 24 outlier channels (5x-14x), Student-t df=4.0, lognormal norm sigma=0.25.",
+      "forge_summary": {
+        "winner_id": "ds-0019",
+        "mechanism_family": "quasiquant_fiblock",
+        "params": {
+          "fwht_rounds": 3,
+          "lloyd_max_beta": 1.243664,
+          "max_bit_width": 8,
+          "n_top_pca_modes": 72,
+          "pre_norm": true,
+          "top_bits": 8,
+          "unbiased_rescale": "norm",
+          "use_centering": false
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 11.1886,
+        "merkle_root": "c8ee739786d27b92ce18a550529f745cbc57be06f3bf0b6acaf767b83b492753",
+        "crypto_verified": true,
+        "forge_elapsed_s": 112.054
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.8895,
+          "recall_at_10_ci95": [
+            0.884609,
+            0.894391
+          ],
+          "recall_at_1": 0.81,
+          "mean_cosine": 0.920451,
+          "ip_mse": 0.00022945533896927373,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 4,
+          "shared_state_bytes": 0,
+          "encode_ms": 42.972,
+          "query_ms": 56.91,
+          "codec_meta": {
+            "bits_per_coord": 4,
+            "coords_kept": 1016
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 3.044158247692265e-135,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 10.43,
+          "ip_mse_ratio_base_over_winner": 210.368,
+          "winner_r1_fixed_n10": 180,
+          "winner_r1_broken_n01": 3
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.9651,
+          "recall_at_10_ci95": [
+            0.961777,
+            0.968423
+          ],
+          "recall_at_1": 0.909,
+          "mean_cosine": 0.982138,
+          "ip_mse": 2.0863485807240068e-05,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 2103296,
+          "encode_ms": 17.436,
+          "query_ms": 10.871,
+          "codec_meta": {
+            "k_components": 512
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 3.3424799843299866e-50,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 2.87,
+          "ip_mse_ratio_base_over_winner": 19.1279,
+          "winner_r1_fixed_n10": 86,
+          "winner_r1_broken_n01": 8
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.9305,
+          "recall_at_10_ci95": [
+            0.926424,
+            0.934576
+          ],
+          "recall_at_1": 0.839,
+          "mean_cosine": 0.997092,
+          "ip_mse": 5.5804171540330575e-05,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1048576,
+          "encode_ms": 1839.864,
+          "query_ms": 55843.812,
+          "codec_meta": {
+            "subspaces_M": 512,
+            "sub_dim": 2,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.6844415626465908e-104,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 6.33,
+          "ip_mse_ratio_base_over_winner": 51.1621,
+          "winner_r1_fixed_n10": 154,
+          "winner_r1_broken_n01": 6
+        },
+        "jl_proj": {
+          "recall_at_10": 0.8315,
+          "recall_at_10_ci95": [
+            0.825134,
+            0.837866
+          ],
+          "recall_at_1": 0.747,
+          "mean_cosine": 0.574114,
+          "ip_mse": 0.0026599602696369402,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 2048,
+          "encode_ms": 28.436,
+          "query_ms": 19.18,
+          "codec_meta": {
+            "proj_dim": 512,
+            "seed": 20261329
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.0559101253812987e-151,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 16.23,
+          "ip_mse_ratio_base_over_winner": 2438.69,
+          "winner_r1_fixed_n10": 243,
+          "winner_r1_broken_n01": 3
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.9839,
+          "recall_at_10_ci95": [
+            0.981554,
+            0.986246
+          ],
+          "recall_at_1": 0.965,
+          "mean_cosine": 0.9927,
+          "ip_mse": 2.9710985281781176e-05,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 1308.555,
+          "query_ms": 242.435,
+          "codec_meta": {
+            "bits_per_coord": 4,
+            "coords_kept": 1020,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.8210836094287737e-14,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 0.99,
+          "ip_mse_ratio_base_over_winner": 27.2395,
+          "winner_r1_fixed_n10": 30,
+          "winner_r1_broken_n01": 8
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.9898,
+          "recall_at_10_ci95": [
+            0.987903,
+            0.991697
+          ],
+          "recall_at_1": 0.979,
+          "mean_cosine": 0.999058,
+          "ip_mse": 2.4183870079923508e-06,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 4198400,
+          "encode_ms": 601.301,
+          "query_ms": 286.53,
+          "codec_meta": {
+            "active_modes": 1024,
+            "bit_histogram": {
+              "2": 3,
+              "3": 391,
+              "4": 413,
+              "5": 112,
+              "6": 67,
+              "7": 17,
+              "8": 21
+            },
+            "fwht_rounds": 0,
+            "beta": 1.243664,
+            "rescale": "norm",
+            "pre_norm": true,
+            "use_centering": false
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.00015705228423075119,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 0.4,
+          "ip_mse_ratio_base_over_winner": 2.2172,
+          "winner_r1_fixed_n10": 14,
+          "winner_r1_broken_n01": 6
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9938,
+          "recall_at_10_ci95": [
+            0.992305,
+            0.995295
+          ],
+          "recall_at_1": 0.987,
+          "mean_cosine": 0.998847,
+          "ip_mse": 1.0907332685263782e-06,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 4198400,
+          "encode_ms": 348.366,
+          "query_ms": 93.775,
+          "codec_meta": {
+            "active_modes": 1024,
+            "bit_histogram": {
+              "3": 304,
+              "4": 648,
+              "8": 72
+            },
+            "fwht_rounds": 3,
+            "beta": 1.243664,
+            "rescale": "norm",
+            "pre_norm": true,
+            "use_centering": false
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ds-0019",
+          "mechanism_family": "quasiquant_fiblock",
+          "params": {
+            "fwht_rounds": 3,
+            "lloyd_max_beta": 1.243664,
+            "max_bit_width": 8,
+            "n_top_pca_modes": 72,
+            "pre_norm": true,
+            "top_bits": 8,
+            "unbiased_rescale": "norm",
+            "use_centering": false
+          }
+        }
+      }
+    },
+    {
+      "dataset": "synthetic_kv_1024d",
+      "source": "synthetic_reproducible",
+      "dim": 1024,
+      "ratio": 16,
+      "budget_bytes": 256,
+      "raw_bytes_per_vec": 4096,
+      "n_train": 4000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 10000,
+      "is_unit_norm": false,
+      "notes": "Anisotropic multi-cluster (K=96), Zipf alpha=0.4, 24 outlier channels (5x-14x), Student-t df=4.0, lognormal norm sigma=0.25.",
+      "forge_summary": {
+        "winner_id": "ds-0011",
+        "mechanism_family": "quasiquant_fiblock",
+        "params": {
+          "fwht_rounds": 3,
+          "lloyd_max_beta": 1.212816,
+          "max_bit_width": 6,
+          "n_top_pca_modes": 299,
+          "pre_norm": true,
+          "top_bits": 8,
+          "unbiased_rescale": "none",
+          "use_centering": false
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 10.7206,
+        "merkle_root": "5347cdd8ec709e277a0698f7ba2bb9cbf01c866873d104998931a36b73062081",
+        "crypto_verified": true,
+        "forge_elapsed_s": 35.779
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.2598,
+          "recall_at_10_ci95": [
+            0.251278,
+            0.268322
+          ],
+          "recall_at_1": 0.156,
+          "mean_cosine": 0.489235,
+          "ip_mse": 0.009251067579491064,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 4,
+          "shared_state_bytes": 0,
+          "encode_ms": 38.18,
+          "query_ms": 48.461,
+          "codec_meta": {
+            "bits_per_coord": 2,
+            "coords_kept": 1008
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 6.537330374513672e-167,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 71.81,
+          "ip_mse_ratio_base_over_winner": 1014.732,
+          "winner_r1_fixed_n10": 808,
+          "winner_r1_broken_n01": 1
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.9613,
+          "recall_at_10_ci95": [
+            0.95784,
+            0.96476
+          ],
+          "recall_at_1": 0.907,
+          "mean_cosine": 0.967791,
+          "ip_mse": 2.5622904869123884e-05,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1053696,
+          "encode_ms": 13.804,
+          "query_ms": 9.6,
+          "codec_meta": {
+            "k_components": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 8.211538575777402e-20,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 1.66,
+          "ip_mse_ratio_base_over_winner": 2.8105,
+          "winner_r1_fixed_n10": 75,
+          "winner_r1_broken_n01": 19
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.8901,
+          "recall_at_10_ci95": [
+            0.885096,
+            0.895104
+          ],
+          "recall_at_1": 0.773,
+          "mean_cosine": 0.976678,
+          "ip_mse": 0.00018688551316517986,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1048576,
+          "encode_ms": 1041.244,
+          "query_ms": 12297.57,
+          "codec_meta": {
+            "subspaces_M": 256,
+            "sub_dim": 4,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.4481746159968177e-115,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 6.114411844555586e-204,
+          "winner_r10_delta_pts": 8.78,
+          "ip_mse_ratio_base_over_winner": 20.4991,
+          "winner_r1_fixed_n10": 202,
+          "winner_r1_broken_n01": 12
+        },
+        "jl_proj": {
+          "recall_at_10": 0.7707,
+          "recall_at_10_ci95": [
+            0.762593,
+            0.778807
+          ],
+          "recall_at_1": 0.655,
+          "mean_cosine": 0.449846,
+          "ip_mse": 0.005282947945524938,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1024,
+          "encode_ms": 29.372,
+          "query_ms": 15.497,
+          "codec_meta": {
+            "proj_dim": 256,
+            "seed": 20261337
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 3.5183712729498232e-152,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 20.72,
+          "ip_mse_ratio_base_over_winner": 579.4765,
+          "winner_r1_fixed_n10": 321,
+          "winner_r1_broken_n01": 13
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.944,
+          "recall_at_10_ci95": [
+            0.940165,
+            0.947835
+          ],
+          "recall_at_1": 0.916,
+          "mean_cosine": 0.93575,
+          "ip_mse": 0.0007334949686628534,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 761.776,
+          "query_ms": 222.852,
+          "codec_meta": {
+            "bits_per_coord": 2,
+            "coords_kept": 1016,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 8.436856462832202e-44,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 3.39,
+          "ip_mse_ratio_base_over_winner": 80.4557,
+          "winner_r1_fixed_n10": 66,
+          "winner_r1_broken_n01": 19
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.957,
+          "recall_at_10_ci95": [
+            0.953575,
+            0.960425
+          ],
+          "recall_at_1": 0.921,
+          "mean_cosine": 0.988117,
+          "ip_mse": 3.643077572996844e-05,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 3886800,
+          "encode_ms": 176.256,
+          "query_ms": 189.238,
+          "codec_meta": {
+            "active_modes": 948,
+            "bit_histogram": {
+              "1": 325,
+              "2": 351,
+              "3": 147,
+              "4": 70,
+              "5": 30,
+              "6": 25
+            },
+            "fwht_rounds": 0,
+            "beta": 1.212816,
+            "rescale": "none",
+            "pre_norm": false,
+            "use_centering": false
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.4529339416717726e-27,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 2.09,
+          "ip_mse_ratio_base_over_winner": 3.996,
+          "winner_r1_fixed_n10": 65,
+          "winner_r1_broken_n01": 23
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9779,
+          "recall_at_10_ci95": [
+            0.975268,
+            0.980532
+          ],
+          "recall_at_1": 0.963,
+          "mean_cosine": 0.975296,
+          "ip_mse": 9.116759468270174e-06,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1578500,
+          "encode_ms": 171.223,
+          "query_ms": 62.026,
+          "codec_meta": {
+            "active_modes": 385,
+            "bit_histogram": {
+              "1": 2,
+              "3": 84,
+              "6": 299
+            },
+            "fwht_rounds": 3,
+            "beta": 1.212816,
+            "rescale": "none",
+            "pre_norm": false,
+            "use_centering": false
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ds-0011",
+          "mechanism_family": "quasiquant_fiblock",
+          "params": {
+            "fwht_rounds": 3,
+            "lloyd_max_beta": 1.212816,
+            "max_bit_width": 6,
+            "n_top_pca_modes": 299,
+            "pre_norm": true,
+            "top_bits": 8,
+            "unbiased_rescale": "none",
+            "use_centering": false
+          }
+        }
+      }
+    },
+    {
+      "dataset": "synthetic_kv_1024d",
+      "source": "synthetic_reproducible",
+      "dim": 1024,
+      "ratio": 32,
+      "budget_bytes": 128,
+      "raw_bytes_per_vec": 4096,
+      "n_train": 4000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 10000,
+      "is_unit_norm": false,
+      "notes": "Anisotropic multi-cluster (K=96), Zipf alpha=0.4, 24 outlier channels (5x-14x), Student-t df=4.0, lognormal norm sigma=0.25.",
+      "forge_summary": {
+        "winner_id": "ds-0024",
+        "mechanism_family": "quasiquant_fiblock",
+        "params": {
+          "fwht_rounds": 1,
+          "lloyd_max_beta": 1.146102,
+          "max_bit_width": 6,
+          "n_top_pca_modes": 266,
+          "pre_norm": true,
+          "top_bits": 10,
+          "unbiased_rescale": "norm",
+          "use_centering": false
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 10.6695,
+        "merkle_root": "3abd3ff5975f313936f37540ab22fd9fda4c73f2eaec60eeeacc78c6174895ad",
+        "crypto_verified": true,
+        "forge_elapsed_s": 37.65
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.6776,
+          "recall_at_10_ci95": [
+            0.668192,
+            0.687008
+          ],
+          "recall_at_1": 0.522,
+          "mean_cosine": 0.548496,
+          "ip_mse": 0.023185327786719428,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 19.681,
+          "query_ms": 68.136,
+          "codec_meta": {
+            "bits_per_coord": 1,
+            "coords_kept": 1008
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 6.54283122826162e-163,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 29.59,
+          "ip_mse_ratio_base_over_winner": 1177.1453,
+          "winner_r1_fixed_n10": 453,
+          "winner_r1_broken_n01": 12
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.9557,
+          "recall_at_10_ci95": [
+            0.952101,
+            0.959299
+          ],
+          "recall_at_1": 0.904,
+          "mean_cosine": 0.950525,
+          "ip_mse": 3.987950394594009e-05,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 528896,
+          "encode_ms": 14.203,
+          "query_ms": 8.272,
+          "codec_meta": {
+            "k_components": 128
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 9.977830389755067e-21,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 1.78,
+          "ip_mse_ratio_base_over_winner": 2.0247,
+          "winner_r1_fixed_n10": 79,
+          "winner_r1_broken_n01": 20
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.8395,
+          "recall_at_10_ci95": [
+            0.833346,
+            0.845654
+          ],
+          "recall_at_1": 0.696,
+          "mean_cosine": 0.933336,
+          "ip_mse": 0.00041869589958150755,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1048576,
+          "encode_ms": 954.735,
+          "query_ms": 8434.065,
+          "codec_meta": {
+            "subspaces_M": 128,
+            "sub_dim": 8,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.3402461829568906e-134,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 13.4,
+          "ip_mse_ratio_base_over_winner": 21.2577,
+          "winner_r1_fixed_n10": 280,
+          "winner_r1_broken_n01": 13
+        },
+        "jl_proj": {
+          "recall_at_10": 0.6877,
+          "recall_at_10_ci95": [
+            0.678065,
+            0.697335
+          ],
+          "recall_at_1": 0.531,
+          "mean_cosine": 0.333231,
+          "ip_mse": 0.009783979228115641,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 512,
+          "encode_ms": 8.422,
+          "query_ms": 8.277,
+          "codec_meta": {
+            "proj_dim": 128,
+            "seed": 20261353
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 7.767728345181587e-162,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 28.58,
+          "ip_mse_ratio_base_over_winner": 496.7437,
+          "winner_r1_fixed_n10": 442,
+          "winner_r1_broken_n01": 10
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.8868,
+          "recall_at_10_ci95": [
+            0.881768,
+            0.891832
+          ],
+          "recall_at_1": 0.822,
+          "mean_cosine": 0.792161,
+          "ip_mse": 0.005681681786605623,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 718.588,
+          "query_ms": 132.939,
+          "codec_meta": {
+            "bits_per_coord": 1,
+            "coords_kept": 1008,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 6.893012245311608e-110,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258591189345135e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 8.67,
+          "ip_mse_ratio_base_over_winner": 288.4654,
+          "winner_r1_fixed_n10": 166,
+          "winner_r1_broken_n01": 25
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.9549,
+          "recall_at_10_ci95": [
+            0.951372,
+            0.958428
+          ],
+          "recall_at_1": 0.941,
+          "mean_cosine": 0.972226,
+          "ip_mse": 5.104471392769483e-05,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 2234500,
+          "encode_ms": 107.966,
+          "query_ms": 123.001,
+          "codec_meta": {
+            "active_modes": 545,
+            "bit_histogram": {
+              "1": 303,
+              "2": 117,
+              "3": 66,
+              "4": 34,
+              "5": 13,
+              "6": 12
+            },
+            "fwht_rounds": 0,
+            "beta": 1.146102,
+            "rescale": "norm",
+            "pre_norm": true,
+            "use_centering": false
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.775984600995304e-20,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3458908158349085e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 1.86,
+          "ip_mse_ratio_base_over_winner": 2.5916,
+          "winner_r1_fixed_n10": 47,
+          "winner_r1_broken_n01": 25
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9735,
+          "recall_at_10_ci95": [
+            0.970613,
+            0.976387
+          ],
+          "recall_at_1": 0.963,
+          "mean_cosine": 0.957804,
+          "ip_mse": 1.969623318836966e-05,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 688800,
+          "encode_ms": 168.205,
+          "query_ms": 42.904,
+          "codec_meta": {
+            "active_modes": 168,
+            "bit_histogram": {
+              "6": 168
+            },
+            "fwht_rounds": 1,
+            "beta": 1.146102,
+            "rescale": "norm",
+            "pre_norm": true,
+            "use_centering": false
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ds-0024",
+          "mechanism_family": "quasiquant_fiblock",
+          "params": {
+            "fwht_rounds": 1,
+            "lloyd_max_beta": 1.146102,
+            "max_bit_width": 6,
+            "n_top_pca_modes": 266,
+            "pre_norm": true,
+            "top_bits": 10,
+            "unbiased_rescale": "norm",
+            "use_centering": false
+          }
+        }
+      }
+    },
+    {
+      "dataset": "antigravity_raw_1024d",
+      "source": "antigravity_vec.db",
+      "dim": 1024,
+      "ratio": 8,
+      "budget_bytes": 512,
+      "raw_bytes_per_vec": 4096,
+      "n_train": 5000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 20000,
+      "is_unit_norm": true,
+      "notes": "Real 29790 raw float[1024] blobs from antigravity_vec.db; vec_index_meta={'embedding_model': 'all-MiniLM-L6-v2', 'embedding_dim': '1024'}. Note: dims 0..383 are active all-MiniLM-L6-v2 unit-norm values and dims 384..1023 are zero-padded in the source table.",
+      "forge_summary": {
+        "winner_id": "ag-0004",
+        "mechanism_family": "quasiquant_waterfill",
+        "params": {
+          "fwht_rounds": 2,
+          "lloyd_max_beta": 0.894251,
+          "max_bit_width": 10,
+          "n_top_pca_modes": 81,
+          "pre_norm": false,
+          "top_bits": 4,
+          "unbiased_rescale": "unbiased",
+          "use_centering": true
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 10.8039,
+        "merkle_root": "b5e9902e443967a0b1dfc264f91bbbc2463d1a5ce2e774e5887eede46b7f83dd",
+        "crypto_verified": true,
+        "forge_elapsed_s": 198.858
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.9272,
+          "recall_at_10_ci95": [
+            0.921194,
+            0.933206
+          ],
+          "recall_at_1": 0.901,
+          "mean_cosine": 0.982578,
+          "ip_mse": 3.511574154981645e-05,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 4,
+          "shared_state_bytes": 0,
+          "encode_ms": 125.057,
+          "query_ms": 159.078,
+          "codec_meta": {
+            "bits_per_coord": 4,
+            "coords_kept": 1016
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.453645203069345e-94,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 6.58,
+          "ip_mse_ratio_base_over_winner": 5000.9973,
+          "winner_r1_fixed_n10": 95,
+          "winner_r1_broken_n01": 0
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.9763,
+          "recall_at_10_ci95": [
+            0.972155,
+            0.980445
+          ],
+          "recall_at_1": 0.97,
+          "mean_cosine": 0.999876,
+          "ip_mse": 1.252711841971177e-06,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 2103296,
+          "encode_ms": 42.019,
+          "query_ms": 26.241,
+          "codec_meta": {
+            "k_components": 512
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.8737587761851662e-26,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 1.67,
+          "ip_mse_ratio_base_over_winner": 178.4046,
+          "winner_r1_fixed_n10": 27,
+          "winner_r1_broken_n01": 1
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.9343,
+          "recall_at_10_ci95": [
+            0.928354,
+            0.940246
+          ],
+          "recall_at_1": 0.908,
+          "mean_cosine": 0.995349,
+          "ip_mse": 2.714021593419602e-05,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1048576,
+          "encode_ms": 4728.283,
+          "query_ms": 89784.694,
+          "codec_meta": {
+            "subspaces_M": 512,
+            "sub_dim": 2,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.443154596525295e-84,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 5.87,
+          "ip_mse_ratio_base_over_winner": 3865.1653,
+          "winner_r1_fixed_n10": 89,
+          "winner_r1_broken_n01": 1
+        },
+        "jl_proj": {
+          "recall_at_10": 0.708,
+          "recall_at_10_ci95": [
+            0.697879,
+            0.718121
+          ],
+          "recall_at_1": 0.684,
+          "mean_cosine": 0.577278,
+          "ip_mse": 0.0021459201750112697,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 2048,
+          "encode_ms": 63.396,
+          "query_ms": 24.032,
+          "codec_meta": {
+            "proj_dim": 512,
+            "seed": 20261429
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 8.153029060710842e-159,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 28.5,
+          "ip_mse_ratio_base_over_winner": 305610.5467,
+          "winner_r1_fixed_n10": 314,
+          "winner_r1_broken_n01": 2
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.9639,
+          "recall_at_10_ci95": [
+            0.960064,
+            0.967736
+          ],
+          "recall_at_1": 0.958,
+          "mean_cosine": 0.993372,
+          "ip_mse": 1.5294356124286422e-05,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 1697.79,
+          "query_ms": 257.878,
+          "codec_meta": {
+            "bits_per_coord": 4,
+            "coords_kept": 1020,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.208256395676191e-50,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 2.91,
+          "ip_mse_ratio_base_over_winner": 2178.1409,
+          "winner_r1_fixed_n10": 40,
+          "winner_r1_broken_n01": 2
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.9904,
+          "recall_at_10_ci95": [
+            0.987102,
+            0.993698
+          ],
+          "recall_at_1": 0.993,
+          "mean_cosine": 0.999996,
+          "ip_mse": 3.4410967497677804e-08,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 1566196,
+          "encode_ms": 867.576,
+          "query_ms": 222.035,
+          "codec_meta": {
+            "active_modes": 381,
+            "bit_histogram": {
+              "10": 381
+            },
+            "fwht_rounds": 0,
+            "beta": 0.894251,
+            "rescale": "unbiased",
+            "pre_norm": false,
+            "use_centering": true
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.003496167499868217,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258441476838206e-165,
+          "vs_winner_wilcoxon_p_cos": 2.0688154477468707e-43,
+          "winner_r10_delta_pts": 0.26,
+          "ip_mse_ratio_base_over_winner": 4.9006,
+          "winner_r1_fixed_n10": 5,
+          "winner_r1_broken_n01": 2
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.993,
+          "recall_at_10_ci95": [
+            0.990006,
+            0.995994
+          ],
+          "recall_at_1": 0.996,
+          "mean_cosine": 0.999999,
+          "ip_mse": 7.021747770341591e-09,
+          "bytes_per_vec": 512,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 1566196,
+          "encode_ms": 1015.035,
+          "query_ms": 226.167,
+          "codec_meta": {
+            "active_modes": 381,
+            "bit_histogram": {
+              "10": 381
+            },
+            "fwht_rounds": 2,
+            "beta": 0.894251,
+            "rescale": "unbiased",
+            "pre_norm": false,
+            "use_centering": true
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ag-0004",
+          "mechanism_family": "quasiquant_waterfill",
+          "params": {
+            "fwht_rounds": 2,
+            "lloyd_max_beta": 0.894251,
+            "max_bit_width": 10,
+            "n_top_pca_modes": 81,
+            "pre_norm": false,
+            "top_bits": 4,
+            "unbiased_rescale": "unbiased",
+            "use_centering": true
+          }
+        }
+      }
+    },
+    {
+      "dataset": "antigravity_raw_1024d",
+      "source": "antigravity_vec.db",
+      "dim": 1024,
+      "ratio": 16,
+      "budget_bytes": 256,
+      "raw_bytes_per_vec": 4096,
+      "n_train": 5000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 20000,
+      "is_unit_norm": true,
+      "notes": "Real 29790 raw float[1024] blobs from antigravity_vec.db; vec_index_meta={'embedding_model': 'all-MiniLM-L6-v2', 'embedding_dim': '1024'}. Note: dims 0..383 are active all-MiniLM-L6-v2 unit-norm values and dims 384..1023 are zero-padded in the source table.",
+      "forge_summary": {
+        "winner_id": "ag-0001",
+        "mechanism_family": "quasiquant_waterfill",
+        "params": {
+          "fwht_rounds": 1,
+          "lloyd_max_beta": 0.94448,
+          "max_bit_width": 10,
+          "n_top_pca_modes": 88,
+          "pre_norm": false,
+          "top_bits": 4,
+          "unbiased_rescale": "unbiased",
+          "use_centering": false
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 11.1877,
+        "merkle_root": "03e109b29c845ef3daa93d1ddcdffee7ab9c1fc4d4c7149e9a5377b1fd841eb4",
+        "crypto_verified": true,
+        "forge_elapsed_s": 94.786
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.7164,
+          "recall_at_10_ci95": [
+            0.706472,
+            0.726328
+          ],
+          "recall_at_1": 0.673,
+          "mean_cosine": 0.659702,
+          "ip_mse": 0.0008936074902303517,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 4,
+          "shared_state_bytes": 0,
+          "encode_ms": 98.898,
+          "query_ms": 122.052,
+          "codec_meta": {
+            "bits_per_coord": 2,
+            "coords_kept": 1008
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.12943327251551e-157,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 26.5,
+          "ip_mse_ratio_base_over_winner": 394.8256,
+          "winner_r1_fixed_n10": 312,
+          "winner_r1_broken_n01": 5
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.9457,
+          "recall_at_10_ci95": [
+            0.940677,
+            0.950723
+          ],
+          "recall_at_1": 0.929,
+          "mean_cosine": 0.982595,
+          "ip_mse": 1.5373781110156414e-05,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1053696,
+          "encode_ms": 24.25,
+          "query_ms": 13.542,
+          "codec_meta": {
+            "k_components": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.6194851263972795e-51,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258441476838206e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 3.57,
+          "ip_mse_ratio_base_over_winner": 6.7926,
+          "winner_r1_fixed_n10": 59,
+          "winner_r1_broken_n01": 8
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.8231,
+          "recall_at_10_ci95": [
+            0.814921,
+            0.831279
+          ],
+          "recall_at_1": 0.789,
+          "mean_cosine": 0.954866,
+          "ip_mse": 0.0002960912801354425,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1048576,
+          "encode_ms": 2507.589,
+          "query_ms": 33044.773,
+          "codec_meta": {
+            "subspaces_M": 256,
+            "sub_dim": 4,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.1406907122780828e-143,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 15.83,
+          "ip_mse_ratio_base_over_winner": 130.823,
+          "winner_r1_fixed_n10": 198,
+          "winner_r1_broken_n01": 7
+        },
+        "jl_proj": {
+          "recall_at_10": 0.6175,
+          "recall_at_10_ci95": [
+            0.606262,
+            0.628738
+          ],
+          "recall_at_1": 0.599,
+          "mean_cosine": 0.442769,
+          "ip_mse": 0.003944729526760057,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1024,
+          "encode_ms": 28.062,
+          "query_ms": 12.868,
+          "codec_meta": {
+            "proj_dim": 256,
+            "seed": 20261437
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.5679498538258562e-162,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 36.39,
+          "ip_mse_ratio_base_over_winner": 1742.9132,
+          "winner_r1_fixed_n10": 384,
+          "winner_r1_broken_n01": 3
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.8865,
+          "recall_at_10_ci95": [
+            0.880328,
+            0.892672
+          ],
+          "recall_at_1": 0.887,
+          "mean_cosine": 0.935919,
+          "ip_mse": 0.00039614712905313354,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 1125.96,
+          "query_ms": 174.52,
+          "codec_meta": {
+            "bits_per_coord": 2,
+            "coords_kept": 1016,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 7.270828310152285e-116,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 9.49,
+          "ip_mse_ratio_base_over_winner": 175.031,
+          "winner_r1_fixed_n10": 97,
+          "winner_r1_broken_n01": 4
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.9793,
+          "recall_at_10_ci95": [
+            0.976006,
+            0.982594
+          ],
+          "recall_at_1": 0.981,
+          "mean_cosine": 0.999457,
+          "ip_mse": 2.199830105496403e-06,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 1562100,
+          "encode_ms": 503.105,
+          "query_ms": 234.996,
+          "codec_meta": {
+            "active_modes": 381,
+            "bit_histogram": {
+              "3": 26,
+              "4": 64,
+              "5": 103,
+              "6": 139,
+              "7": 43,
+              "8": 6
+            },
+            "fwht_rounds": 0,
+            "beta": 0.94448,
+            "rescale": "unbiased",
+            "pre_norm": false,
+            "use_centering": false
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.1425755505425301,
+          "vs_winner_wilcoxon_p_ip_mse": 1.8711047662500582e-39,
+          "vs_winner_wilcoxon_p_cos": 6.465665623630051e-115,
+          "winner_r10_delta_pts": 0.21,
+          "ip_mse_ratio_base_over_winner": 0.972,
+          "winner_r1_fixed_n10": 12,
+          "winner_r1_broken_n01": 13
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9814,
+          "recall_at_10_ci95": [
+            0.977841,
+            0.984959
+          ],
+          "recall_at_1": 0.98,
+          "mean_cosine": 0.999399,
+          "ip_mse": 2.263296594833264e-06,
+          "bytes_per_vec": 256,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 1562100,
+          "encode_ms": 590.294,
+          "query_ms": 285.915,
+          "codec_meta": {
+            "active_modes": 381,
+            "bit_histogram": {
+              "3": 26,
+              "4": 64,
+              "5": 103,
+              "6": 139,
+              "7": 43,
+              "8": 6
+            },
+            "fwht_rounds": 1,
+            "beta": 0.94448,
+            "rescale": "unbiased",
+            "pre_norm": false,
+            "use_centering": false
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ag-0001",
+          "mechanism_family": "quasiquant_waterfill",
+          "params": {
+            "fwht_rounds": 1,
+            "lloyd_max_beta": 0.94448,
+            "max_bit_width": 10,
+            "n_top_pca_modes": 88,
+            "pre_norm": false,
+            "top_bits": 4,
+            "unbiased_rescale": "unbiased",
+            "use_centering": false
+          }
+        }
+      }
+    },
+    {
+      "dataset": "antigravity_raw_1024d",
+      "source": "antigravity_vec.db",
+      "dim": 1024,
+      "ratio": 32,
+      "budget_bytes": 128,
+      "raw_bytes_per_vec": 4096,
+      "n_train": 5000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 20000,
+      "is_unit_norm": true,
+      "notes": "Real 29790 raw float[1024] blobs from antigravity_vec.db; vec_index_meta={'embedding_model': 'all-MiniLM-L6-v2', 'embedding_dim': '1024'}. Note: dims 0..383 are active all-MiniLM-L6-v2 unit-norm values and dims 384..1023 are zero-padded in the source table.",
+      "forge_summary": {
+        "winner_id": "ex-0007",
+        "mechanism_family": "quasiquant_waterfill",
+        "params": {
+          "fwht_rounds": 1,
+          "lloyd_max_beta": 1.099079,
+          "max_bit_width": 6,
+          "n_top_pca_modes": 42,
+          "pre_norm": true,
+          "top_bits": 8,
+          "unbiased_rescale": "unbiased",
+          "use_centering": true
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 11.2127,
+        "merkle_root": "8bd1ada1a025aa0b134c82523d3c6a9fce024620ccb35769f79601e6364949c0",
+        "crypto_verified": true,
+        "forge_elapsed_s": 53.03
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.7147,
+          "recall_at_10_ci95": [
+            0.705098,
+            0.724302
+          ],
+          "recall_at_1": 0.704,
+          "mean_cosine": 0.489405,
+          "ip_mse": 0.00540374253760092,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 23.732,
+          "query_ms": 431.114,
+          "codec_meta": {
+            "bits_per_coord": 1,
+            "coords_kept": 1008
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 7.85971287402149e-139,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 20.96,
+          "ip_mse_ratio_base_over_winner": 100.7278,
+          "winner_r1_fixed_n10": 248,
+          "winner_r1_broken_n01": 24
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.786,
+          "recall_at_10_ci95": [
+            0.777335,
+            0.794665
+          ],
+          "recall_at_1": 0.729,
+          "mean_cosine": 0.893596,
+          "ip_mse": 0.0002513205740433477,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 528896,
+          "encode_ms": 30.961,
+          "query_ms": 11.623,
+          "codec_meta": {
+            "k_components": 128
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.5259785291792713e-116,
+          "vs_winner_wilcoxon_p_ip_mse": 3.9703328897931704e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 13.83,
+          "ip_mse_ratio_base_over_winner": 4.6847,
+          "winner_r1_fixed_n10": 229,
+          "winner_r1_broken_n01": 30
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.6818,
+          "recall_at_10_ci95": [
+            0.671326,
+            0.692274
+          ],
+          "recall_at_1": 0.652,
+          "mean_cosine": 0.851118,
+          "ip_mse": 0.0011072031051153318,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 1048576,
+          "encode_ms": 1680.409,
+          "query_ms": 11491.357,
+          "codec_meta": {
+            "subspaces_M": 128,
+            "sub_dim": 8,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.944805352711086e-153,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 24.25,
+          "ip_mse_ratio_base_over_winner": 20.6387,
+          "winner_r1_fixed_n10": 298,
+          "winner_r1_broken_n01": 22
+        },
+        "jl_proj": {
+          "recall_at_10": 0.4778,
+          "recall_at_10_ci95": [
+            0.464647,
+            0.490953
+          ],
+          "recall_at_1": 0.488,
+          "mean_cosine": 0.331625,
+          "ip_mse": 0.0077552704121917485,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 512,
+          "encode_ms": 15.566,
+          "query_ms": 9.12,
+          "codec_meta": {
+            "proj_dim": 128,
+            "seed": 20261453
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.3756924086457383e-163,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 44.65,
+          "ip_mse_ratio_base_over_winner": 144.5612,
+          "winner_r1_fixed_n10": 447,
+          "winner_r1_broken_n01": 7
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.7964,
+          "recall_at_10_ci95": [
+            0.787873,
+            0.804927
+          ],
+          "recall_at_1": 0.785,
+          "mean_cosine": 0.791337,
+          "ip_mse": 0.002946668579359539,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 882.831,
+          "query_ms": 111.172,
+          "codec_meta": {
+            "bits_per_coord": 1,
+            "coords_kept": 1008,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 7.973188362788187e-117,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 12.79,
+          "ip_mse_ratio_base_over_winner": 54.927,
+          "winner_r1_fixed_n10": 173,
+          "winner_r1_broken_n01": 30
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.9207,
+          "recall_at_10_ci95": [
+            0.914706,
+            0.926694
+          ],
+          "recall_at_1": 0.913,
+          "mean_cosine": 0.988437,
+          "ip_mse": 5.71983382506005e-05,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 1439096,
+          "encode_ms": 273.362,
+          "query_ms": 179.883,
+          "codec_meta": {
+            "active_modes": 350,
+            "bit_histogram": {
+              "1": 49,
+              "2": 63,
+              "3": 138,
+              "4": 83,
+              "5": 15,
+              "6": 2
+            },
+            "fwht_rounds": 0,
+            "beta": 1.099079,
+            "rescale": "unbiased",
+            "pre_norm": true,
+            "use_centering": true
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.127212084281512,
+          "vs_winner_wilcoxon_p_ip_mse": 4.4075237425640617e-162,
+          "vs_winner_wilcoxon_p_cos": 3.846967758039491e-86,
+          "winner_r10_delta_pts": 0.36,
+          "ip_mse_ratio_base_over_winner": 1.0662,
+          "winner_r1_fixed_n10": 53,
+          "winner_r1_broken_n01": 38
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9243,
+          "recall_at_10_ci95": [
+            0.918417,
+            0.930183
+          ],
+          "recall_at_1": 0.928,
+          "mean_cosine": 0.988245,
+          "ip_mse": 5.364698743869667e-05,
+          "bytes_per_vec": 128,
+          "raw_bytes_per_vec": 4096,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 1439096,
+          "encode_ms": 285.212,
+          "query_ms": 167.597,
+          "codec_meta": {
+            "active_modes": 350,
+            "bit_histogram": {
+              "1": 49,
+              "2": 63,
+              "3": 138,
+              "4": 83,
+              "5": 15,
+              "6": 2
+            },
+            "fwht_rounds": 1,
+            "beta": 1.099079,
+            "rescale": "unbiased",
+            "pre_norm": true,
+            "use_centering": true
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ex-0007",
+          "mechanism_family": "quasiquant_waterfill",
+          "params": {
+            "fwht_rounds": 1,
+            "lloyd_max_beta": 1.099079,
+            "max_bit_width": 6,
+            "n_top_pca_modes": 42,
+            "pre_norm": true,
+            "top_bits": 8,
+            "unbiased_rescale": "unbiased",
+            "use_centering": true
+          }
+        }
+      }
+    },
+    {
+      "dataset": "antigravity_dense_384d",
+      "source": "antigravity_vec.db",
+      "dim": 384,
+      "ratio": 8,
+      "budget_bytes": 192,
+      "raw_bytes_per_vec": 1536,
+      "n_train": 5000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 20000,
+      "is_unit_norm": true,
+      "notes": "Real 29790 embeddings from antigravity_vec.db; vec_index_meta={'embedding_model': 'all-MiniLM-L6-v2', 'embedding_dim': '1024'}. Unpadded active slice [:, :384] (exact dense 384-d unit-norm).",
+      "forge_summary": {
+        "winner_id": "ag-0004",
+        "mechanism_family": "quasiquant_waterfill",
+        "params": {
+          "fwht_rounds": 1,
+          "lloyd_max_beta": 1.037402,
+          "max_bit_width": 8,
+          "n_top_pca_modes": 183,
+          "pre_norm": false,
+          "top_bits": 8,
+          "unbiased_rescale": "mmse",
+          "use_centering": true
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 10.3677,
+        "merkle_root": "71c5d473a0a2c230d24be2b8781aaa43948cf7a382c9acf7a048f24fe819a40d",
+        "crypto_verified": true,
+        "forge_elapsed_s": 57.546
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.9046,
+          "recall_at_10_ci95": [
+            0.898003,
+            0.911197
+          ],
+          "recall_at_1": 0.873,
+          "mean_cosine": 0.980582,
+          "ip_mse": 0.00013583201499204733,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 4,
+          "shared_state_bytes": 0,
+          "encode_ms": 45.579,
+          "query_ms": 70.91,
+          "codec_meta": {
+            "bits_per_coord": 4,
+            "coords_kept": 376
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.329752077804107e-73,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 5.92,
+          "ip_mse_ratio_base_over_winner": 14.2004,
+          "winner_r1_fixed_n10": 102,
+          "winner_r1_broken_n01": 21
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.8817,
+          "recall_at_10_ci95": [
+            0.874977,
+            0.888423
+          ],
+          "recall_at_1": 0.862,
+          "mean_cosine": 0.949146,
+          "ip_mse": 8.297299224614108e-05,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 297216,
+          "encode_ms": 20.539,
+          "query_ms": 22.415,
+          "codec_meta": {
+            "k_components": 192
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 5.991723330115854e-97,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 8.21,
+          "ip_mse_ratio_base_over_winner": 8.6743,
+          "winner_r1_fixed_n10": 107,
+          "winner_r1_broken_n01": 15
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.9295,
+          "recall_at_10_ci95": [
+            0.924002,
+            0.934998
+          ],
+          "recall_at_1": 0.907,
+          "mean_cosine": 0.995359,
+          "ip_mse": 2.7117609713968703e-05,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 393216,
+          "encode_ms": 1814.506,
+          "query_ms": 16978.891,
+          "codec_meta": {
+            "subspaces_M": 192,
+            "sub_dim": 2,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 8.251571000308483e-38,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 3.43,
+          "ip_mse_ratio_base_over_winner": 2.835,
+          "winner_r1_fixed_n10": 66,
+          "winner_r1_broken_n01": 19
+        },
+        "jl_proj": {
+          "recall_at_10": 0.5556,
+          "recall_at_10_ci95": [
+            0.543051,
+            0.568149
+          ],
+          "recall_at_1": 0.523,
+          "mean_cosine": 0.577096,
+          "ip_mse": 0.005478896907763556,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 768,
+          "encode_ms": 11.682,
+          "query_ms": 10.023,
+          "codec_meta": {
+            "proj_dim": 192,
+            "seed": 20261529
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.110972463703733e-161,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 40.82,
+          "ip_mse_ratio_base_over_winner": 572.7839,
+          "winner_r1_fixed_n10": 437,
+          "winner_r1_broken_n01": 6
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.9333,
+          "recall_at_10_ci95": [
+            0.928339,
+            0.938261
+          ],
+          "recall_at_1": 0.92,
+          "mean_cosine": 0.990377,
+          "ip_mse": 5.514985509944381e-05,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 550.716,
+          "query_ms": 73.901,
+          "codec_meta": {
+            "bits_per_coord": 4,
+            "coords_kept": 380,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.1680840226724245e-36,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258460190866374e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 3.05,
+          "ip_mse_ratio_base_over_winner": 5.7656,
+          "winner_r1_fixed_n10": 56,
+          "winner_r1_broken_n01": 22
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.9598,
+          "recall_at_10_ci95": [
+            0.954979,
+            0.964621
+          ],
+          "recall_at_1": 0.962,
+          "mean_cosine": 0.997698,
+          "ip_mse": 1.0051175849184802e-05,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 588276,
+          "encode_ms": 418.146,
+          "query_ms": 204.425,
+          "codec_meta": {
+            "active_modes": 381,
+            "bit_histogram": {
+              "1": 4,
+              "2": 50,
+              "3": 59,
+              "4": 131,
+              "5": 110,
+              "6": 24,
+              "7": 3
+            },
+            "fwht_rounds": 0,
+            "beta": 1.037402,
+            "rescale": "mmse",
+            "pre_norm": false,
+            "use_centering": true
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.05158268198178863,
+          "vs_winner_wilcoxon_p_ip_mse": 7.151024719075546e-133,
+          "vs_winner_wilcoxon_p_cos": 7.350856081913956e-131,
+          "winner_r10_delta_pts": 0.4,
+          "ip_mse_ratio_base_over_winner": 1.0508,
+          "winner_r1_fixed_n10": 19,
+          "winner_r1_broken_n01": 27
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9638,
+          "recall_at_10_ci95": [
+            0.959341,
+            0.968259
+          ],
+          "recall_at_1": 0.954,
+          "mean_cosine": 0.997609,
+          "ip_mse": 9.565382363689423e-06,
+          "bytes_per_vec": 192,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 8.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 588276,
+          "encode_ms": 462.566,
+          "query_ms": 210.118,
+          "codec_meta": {
+            "active_modes": 381,
+            "bit_histogram": {
+              "1": 4,
+              "2": 50,
+              "3": 59,
+              "4": 131,
+              "5": 110,
+              "6": 24,
+              "7": 3
+            },
+            "fwht_rounds": 1,
+            "beta": 1.037402,
+            "rescale": "mmse",
+            "pre_norm": false,
+            "use_centering": true
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ag-0004",
+          "mechanism_family": "quasiquant_waterfill",
+          "params": {
+            "fwht_rounds": 1,
+            "lloyd_max_beta": 1.037402,
+            "max_bit_width": 8,
+            "n_top_pca_modes": 183,
+            "pre_norm": false,
+            "top_bits": 8,
+            "unbiased_rescale": "mmse",
+            "use_centering": true
+          }
+        }
+      }
+    },
+    {
+      "dataset": "antigravity_dense_384d",
+      "source": "antigravity_vec.db",
+      "dim": 384,
+      "ratio": 16,
+      "budget_bytes": 96,
+      "raw_bytes_per_vec": 1536,
+      "n_train": 5000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 20000,
+      "is_unit_norm": true,
+      "notes": "Real 29790 embeddings from antigravity_vec.db; vec_index_meta={'embedding_model': 'all-MiniLM-L6-v2', 'embedding_dim': '1024'}. Unpadded active slice [:, :384] (exact dense 384-d unit-norm).",
+      "forge_summary": {
+        "winner_id": "ex-0023",
+        "mechanism_family": "quasiquant_waterfill",
+        "params": {
+          "fwht_rounds": 3,
+          "lloyd_max_beta": 1.12804,
+          "max_bit_width": 8,
+          "n_top_pca_modes": 39,
+          "pre_norm": true,
+          "top_bits": 8,
+          "unbiased_rescale": "mmse",
+          "use_centering": false
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 11.1347,
+        "merkle_root": "fbe01afa728d1b6e8c2e9be9230094b5b217684fceb2d4a15c9b7faefce0942d",
+        "crypto_verified": true,
+        "forge_elapsed_s": 30.419
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.7053,
+          "recall_at_10_ci95": [
+            0.695278,
+            0.715322
+          ],
+          "recall_at_1": 0.659,
+          "mean_cosine": 0.848653,
+          "ip_mse": 0.0009886875991360284,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 4,
+          "shared_state_bytes": 0,
+          "encode_ms": 27.181,
+          "query_ms": 45.179,
+          "codec_meta": {
+            "bits_per_coord": 2,
+            "coords_kept": 368
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 9.515739438883395e-141,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 19.53,
+          "ip_mse_ratio_base_over_winner": 7.9107,
+          "winner_r1_fixed_n10": 263,
+          "winner_r1_broken_n01": 38
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.7102,
+          "recall_at_10_ci95": [
+            0.700038,
+            0.720362
+          ],
+          "recall_at_1": 0.619,
+          "mean_cosine": 0.851979,
+          "ip_mse": 0.0004177590702420275,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 149376,
+          "encode_ms": 11.421,
+          "query_ms": 8.907,
+          "codec_meta": {
+            "k_components": 96
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 4.2974075966285074e-135,
+          "vs_winner_wilcoxon_p_ip_mse": 4.2286532575333055e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 19.04,
+          "ip_mse_ratio_base_over_winner": 3.3426,
+          "winner_r1_fixed_n10": 306,
+          "winner_r1_broken_n01": 41
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.8266,
+          "recall_at_10_ci95": [
+            0.818574,
+            0.834626
+          ],
+          "recall_at_1": 0.796,
+          "mean_cosine": 0.954893,
+          "ip_mse": 0.00029485809577454346,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 393216,
+          "encode_ms": 982.227,
+          "query_ms": 6386.354,
+          "codec_meta": {
+            "subspaces_M": 96,
+            "sub_dim": 4,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.1047091326216302e-65,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 7.4,
+          "ip_mse_ratio_base_over_winner": 2.3592,
+          "winner_r1_fixed_n10": 141,
+          "winner_r1_broken_n01": 53
+        },
+        "jl_proj": {
+          "recall_at_10": 0.4271,
+          "recall_at_10_ci95": [
+            0.413792,
+            0.440408
+          ],
+          "recall_at_1": 0.428,
+          "mean_cosine": 0.447911,
+          "ip_mse": 0.010493531654123216,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 384,
+          "encode_ms": 4.867,
+          "query_ms": 5.554,
+          "codec_meta": {
+            "proj_dim": 96,
+            "seed": 20261537
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.9268435426304694e-162,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 47.35,
+          "ip_mse_ratio_base_over_winner": 83.961,
+          "winner_r1_fixed_n10": 474,
+          "winner_r1_broken_n01": 18
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.8351,
+          "recall_at_10_ci95": [
+            0.828052,
+            0.842148
+          ],
+          "recall_at_1": 0.828,
+          "mean_cosine": 0.930476,
+          "ip_mse": 0.0006299850424111355,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 298.926,
+          "query_ms": 64.986,
+          "codec_meta": {
+            "bits_per_coord": 2,
+            "coords_kept": 376,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 3.250727406196214e-62,
+          "vs_winner_wilcoxon_p_ip_mse": 3.325842276282625e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 6.55,
+          "ip_mse_ratio_base_over_winner": 5.0406,
+          "winner_r1_fixed_n10": 108,
+          "winner_r1_broken_n01": 52
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.8952,
+          "recall_at_10_ci95": [
+            0.88943,
+            0.90097
+          ],
+          "recall_at_1": 0.876,
+          "mean_cosine": 0.972885,
+          "ip_mse": 0.0001337008537229849,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 474320,
+          "encode_ms": 137.475,
+          "query_ms": 132.439,
+          "codec_meta": {
+            "active_modes": 308,
+            "bit_histogram": {
+              "1": 48,
+              "2": 117,
+              "3": 108,
+              "4": 29,
+              "5": 6
+            },
+            "fwht_rounds": 0,
+            "beta": 1.12804,
+            "rescale": "mmse",
+            "pre_norm": true,
+            "use_centering": false
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.06567474205128783,
+          "vs_winner_wilcoxon_p_ip_mse": 1.5680353497063682e-164,
+          "vs_winner_wilcoxon_p_cos": 0.7616315687512418,
+          "winner_r10_delta_pts": 0.54,
+          "ip_mse_ratio_base_over_winner": 1.0698,
+          "winner_r1_fixed_n10": 69,
+          "winner_r1_broken_n01": 61
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.9006,
+          "recall_at_10_ci95": [
+            0.89479,
+            0.90641
+          ],
+          "recall_at_1": 0.884,
+          "mean_cosine": 0.97292,
+          "ip_mse": 0.00012498107415012783,
+          "bytes_per_vec": 96,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 16.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 474320,
+          "encode_ms": 124.297,
+          "query_ms": 96.064,
+          "codec_meta": {
+            "active_modes": 308,
+            "bit_histogram": {
+              "1": 48,
+              "2": 117,
+              "3": 108,
+              "4": 29,
+              "5": 6
+            },
+            "fwht_rounds": 3,
+            "beta": 1.12804,
+            "rescale": "mmse",
+            "pre_norm": true,
+            "use_centering": false
+          },
+          "feasible": true,
+          "evolved_candidate_id": "ex-0023",
+          "mechanism_family": "quasiquant_waterfill",
+          "params": {
+            "fwht_rounds": 3,
+            "lloyd_max_beta": 1.12804,
+            "max_bit_width": 8,
+            "n_top_pca_modes": 39,
+            "pre_norm": true,
+            "top_bits": 8,
+            "unbiased_rescale": "mmse",
+            "use_centering": false
+          }
+        }
+      }
+    },
+    {
+      "dataset": "antigravity_dense_384d",
+      "source": "antigravity_vec.db",
+      "dim": 384,
+      "ratio": 32,
+      "budget_bytes": 48,
+      "raw_bytes_per_vec": 1536,
+      "n_train": 5000,
+      "n_val": 500,
+      "n_test_queries": 1000,
+      "n_corpus": 20000,
+      "is_unit_norm": true,
+      "notes": "Real 29790 embeddings from antigravity_vec.db; vec_index_meta={'embedding_model': 'all-MiniLM-L6-v2', 'embedding_dim': '1024'}. Unpadded active slice [:, :384] (exact dense 384-d unit-norm).",
+      "forge_summary": {
+        "winner_id": "oj-0027",
+        "mechanism_family": "quasiquant_waterfill",
+        "params": {
+          "fwht_rounds": 1,
+          "lloyd_max_beta": 0.859564,
+          "max_bit_width": 10,
+          "n_top_pca_modes": 57,
+          "pre_norm": false,
+          "top_bits": 8,
+          "unbiased_rescale": "mmse",
+          "use_centering": true
+        },
+        "n_generations": 4,
+        "pop_size": 6,
+        "rejected_ortho_clones": 0,
+        "infeasible_dead_ends": 0,
+        "overall_e_rank": 10.8723,
+        "merkle_root": "7ebd218c0ec96507eac2d90ff37293d3a1fcb919ed15cf66ac78668f96183a24",
+        "crypto_verified": true,
+        "forge_elapsed_s": 21.459
+      },
+      "methods": {
+        "sq_uniform": {
+          "recall_at_10": 0.7042,
+          "recall_at_10_ci95": [
+            0.694422,
+            0.713978
+          ],
+          "recall_at_1": 0.684,
+          "mean_cosine": 0.774965,
+          "ip_mse": 0.002064844909822568,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 19.576,
+          "query_ms": 48.294,
+          "codec_meta": {
+            "bits_per_coord": 1,
+            "coords_kept": 368
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 3.5375629290235147e-44,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258441476838206e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 7.21,
+          "ip_mse_ratio_base_over_winner": 4.1944,
+          "winner_r1_fixed_n10": 173,
+          "winner_r1_broken_n01": 114
+        },
+        "pca_sq8": {
+          "recall_at_10": 0.485,
+          "recall_at_10_ci95": [
+            0.472259,
+            0.497741
+          ],
+          "recall_at_1": 0.343,
+          "mean_cosine": 0.751554,
+          "ip_mse": 0.0009697461268806365,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 75456,
+          "encode_ms": 5.774,
+          "query_ms": 8.848,
+          "codec_meta": {
+            "k_components": 48
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 8.448679599697799e-149,
+          "vs_winner_wilcoxon_p_ip_mse": 3.4571041060433172e-164,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 29.13,
+          "ip_mse_ratio_base_over_winner": 1.9699,
+          "winner_r1_fixed_n10": 439,
+          "winner_r1_broken_n01": 39
+        },
+        "pq_kmeans": {
+          "recall_at_10": 0.6848,
+          "recall_at_10_ci95": [
+            0.674278,
+            0.695322
+          ],
+          "recall_at_1": 0.646,
+          "mean_cosine": 0.85114,
+          "ip_mse": 0.0011088708493625745,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 393216,
+          "encode_ms": 426.16,
+          "query_ms": 3217.763,
+          "codec_meta": {
+            "subspaces_M": 48,
+            "sub_dim": 8,
+            "centroids_per_subspace": 256
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 1.2815961070981713e-65,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258441476838206e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 9.15,
+          "ip_mse_ratio_base_over_winner": 2.2525,
+          "winner_r1_fixed_n10": 194,
+          "winner_r1_broken_n01": 97
+        },
+        "jl_proj": {
+          "recall_at_10": 0.2787,
+          "recall_at_10_ci95": [
+            0.265499,
+            0.291901
+          ],
+          "recall_at_1": 0.286,
+          "mean_cosine": 0.328889,
+          "ip_mse": 0.020150699596852065,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 0,
+          "shared_state_bytes": 192,
+          "encode_ms": 5.38,
+          "query_ms": 5.929,
+          "codec_meta": {
+            "proj_dim": 48,
+            "seed": 20261553
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 2.499785572566043e-162,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258441476838206e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 49.76,
+          "ip_mse_ratio_base_over_winner": 40.9329,
+          "winner_r1_fixed_n10": 493,
+          "winner_r1_broken_n01": 36
+        },
+        "pinforge_zero_train": {
+          "recall_at_10": 0.6854,
+          "recall_at_10_ci95": [
+            0.675175,
+            0.695625
+          ],
+          "recall_at_1": 0.654,
+          "mean_cosine": 0.780338,
+          "ip_mse": 0.003671121843508445,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 0,
+          "encode_ms": 363.191,
+          "query_ms": 57.013,
+          "codec_meta": {
+            "bits_per_coord": 1,
+            "coords_kept": 368,
+            "fwht_rounds": 2,
+            "rescale": "mmse",
+            "beta": 1.0
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 3.6285280746744044e-61,
+          "vs_winner_wilcoxon_p_ip_mse": 3.3258441476838206e-165,
+          "vs_winner_wilcoxon_p_cos": 0.0,
+          "winner_r10_delta_pts": 9.09,
+          "ip_mse_ratio_base_over_winner": 7.4573,
+          "winner_r1_fixed_n10": 187,
+          "winner_r1_broken_n01": 98
+        },
+        "pinforge_no_fwht": {
+          "recall_at_10": 0.7786,
+          "recall_at_10_ci95": [
+            0.769989,
+            0.787211
+          ],
+          "recall_at_1": 0.741,
+          "mean_cosine": 0.907294,
+          "ip_mse": 0.0005001346428180113,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 348036,
+          "encode_ms": 59.792,
+          "query_ms": 77.098,
+          "codec_meta": {
+            "active_modes": 225,
+            "bit_histogram": {
+              "1": 114,
+              "2": 84,
+              "3": 22,
+              "4": 5
+            },
+            "fwht_rounds": 0,
+            "beta": 0.859564,
+            "rescale": "mmse",
+            "pre_norm": false,
+            "use_centering": true
+          },
+          "feasible": true,
+          "vs_winner_wilcoxon_p_r10": 0.7255185632839062,
+          "vs_winner_wilcoxon_p_ip_mse": 8.968498366710547e-46,
+          "vs_winner_wilcoxon_p_cos": 3.5416205210352832e-93,
+          "winner_r10_delta_pts": -0.23,
+          "ip_mse_ratio_base_over_winner": 1.0159,
+          "winner_r1_fixed_n10": 106,
+          "winner_r1_broken_n01": 104
+        },
+        "pinforge_quasiquant": {
+          "recall_at_10": 0.7763,
+          "recall_at_10_ci95": [
+            0.767923,
+            0.784677
+          ],
+          "recall_at_1": 0.743,
+          "mean_cosine": 0.906206,
+          "ip_mse": 0.0004922861212980933,
+          "bytes_per_vec": 48,
+          "raw_bytes_per_vec": 1536,
+          "compression_ratio": 32.0,
+          "header_bytes": 2,
+          "shared_state_bytes": 348036,
+          "encode_ms": 93.57,
+          "query_ms": 66.241,
+          "codec_meta": {
+            "active_modes": 225,
+            "bit_histogram": {
+              "1": 114,
+              "2": 84,
+              "3": 22,
+              "4": 5
+            },
+            "fwht_rounds": 1,
+            "beta": 0.859564,
+            "rescale": "mmse",
+            "pre_norm": false,
+            "use_centering": true
+          },
+          "feasible": true,
+          "evolved_candidate_id": "oj-0027",
+          "mechanism_family": "quasiquant_waterfill",
+          "params": {
+            "fwht_rounds": 1,
+            "lloyd_max_beta": 0.859564,
+            "max_bit_width": 10,
+            "n_top_pca_modes": 57,
+            "pre_norm": false,
+            "top_bits": 8,
+            "unbiased_rescale": "mmse",
+            "use_centering": true
+          }
+        }
+      }
+    }
+  ],
+  "total_elapsed_s": 746.393,
+  "merkle_root": "4b3ae7377ccd72f462d87478daaa1de250dc2a4191e93e96f49013043e7d1408",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-vector-quant",
+    "public_key_b64": "eU7Z73UJDI72AU5qrPwgCWJMyXhIPLEOlK3WUPPztNM=",
+    "payload_sha256": "81236bb0706691e2426c7f847e8499a6ca68ecf627dd504b438fe0e530e5c2b1",
+    "merkle_root": "4b3ae7377ccd72f462d87478daaa1de250dc2a4191e93e96f49013043e7d1408",
+    "signature_b64": "kdj4Gy6Aat3W2Kjrd5hx4RMVr4BZZSQvFETOH+zR1PQHnVHVOHjv3XEqlvZi1ya5zn+I/6J+sI+9DbKTzewQCg==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}
