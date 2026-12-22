@@ -1,4 +1,4 @@
-# PinForge v1.3.0
+# PinForge v1.4.0
 
 **Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs IBM `RB5` at `10,000` shots), `67,608`-Column Coupled `X+Z` Decoding (`4/1,000` vs `RB1 83/1,000` at `p=0.004`, `-95.2%`), Drop-In Google `sinter` Plugin, Live NVIDIA Tesla T4 `Qwen2.5-7B-Instruct` Fused Triton CUDA (`6.70x`, `max|diff|=0`, `5/5` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 10 Cryptographically Sealed Ledgers.**
 
@@ -82,7 +82,7 @@ Honest notes: at `p=0.002` (10k deep floor, 1-2 errors/decoder), all McNemar dif
 | **Exact `KVQuant-1%-Sparse` (NeurIPS 2024) Comparison** | At `8x (2-bit)`: **`PFv13` leads 4-Task RULER (`36/48 = 75.0%` vs `33/48 = 68.8%`)** at `2.141 bpd` (`KVQuant-1%-Sparse` spends `+19.4%` more RAM at `2.555 bpd` and `108x` slower CPU codec), while `KVQuant-1%-Sparse` edges 512-tok `WikiText-2` PPL (`9.29` vs `9.56`, `KL 0.1025` vs `0.1173`). At `4x (4-bit)`: tied RULER (`40/48`), lower `PFv13` KL (`0.00521` vs `0.00596`) at `-0.415 bpd` | `benchmarks/kv_v13_gpu_results.json` |
 | **Updated arXiv PDFs + Colab 7B/8B Notebook** | Both preprints in `papers/` rebuilt with v1.3 results (`GET /papers/<name>`), plus upgraded `notebooks/pinforge_kvcache_7b_sota_colab.ipynb` covering `PinForgeKVCache`, `KVQuant-1%-Sparse`, and optional Triton CUDA benchmarks | `papers/`, `notebooks/` |
 
-### Drop-In 1-Liners (v1.3.0)
+### Drop-In 1-Liners (v1.4.0)
 
 ```python
 # 1. Google Sinter QEC pipeline (surface codes or non-graphlike BB qLDPC)

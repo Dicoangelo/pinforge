@@ -1,4 +1,4 @@
-"""Deterministic test suite for PinForge v1.3.0."""
+"""Deterministic test suite for PinForge v1.4.0."""
 
 from __future__ import annotations
 
@@ -742,7 +742,7 @@ def test_lazy_top_level_exports_stay_light() -> None:
             "-c",
             (
                 "import sys, pinforge; "
-                "assert pinforge.__version__ == '1.3.0'; "
+                "assert pinforge.__version__ == '1.4.0'; "
                 "assert 'PinForgeKVCache' in pinforge.__all__; "
                 "assert 'PinForgeSinterDecoder' in pinforge.__all__; "
                 "assert 'torch' not in sys.modules; "
@@ -885,7 +885,7 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     status, headers, health = _http_json(f"{studio_url}/api/health")
     assert status == 200
     assert headers.get("X-Content-Type-Options") == "nosniff"
-    assert health["version"] == "1.3.0"
+    assert health["version"] == "1.4.0"
     assert "cpp_native_ready" in health
     assert "gross_code_ready" in health
     assert "sinter_plugin_ready" in health
@@ -911,7 +911,7 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
     assert status == 200
-    assert sealed["version"] == "1.3.0"
+    assert sealed["version"] == "1.4.0"
     for key in (
         "stim_qec",
         "vector_quant",
@@ -1057,7 +1057,7 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
     )
     assert p_m.returncode == 0
     info = json.loads(p_m.stdout)
-    assert info["version"] == "1.3.0"
+    assert info["version"] == "1.4.0"
 
     out_path = tmp_path / "cli_report.json"
     p_f = subprocess.run(

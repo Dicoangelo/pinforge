@@ -1,4 +1,4 @@
-# arXiv Submission Packet (PinForge v1.3)
+# arXiv Submission Packet (PinForge v1.4)
 
 Both source tarballs are standalone-verified, pure 7-bit ASCII, include portable `\pdfoutput=1` directives, contain zero compiled paper PDFs, and exclude `.DS_Store` / macOS resource forks.
 
@@ -7,7 +7,7 @@ Both source tarballs are standalone-verified, pure 7-bit ASCII, include portable
 ## Paper 1: QEC (`quant-ph`) - Ready to Upload Immediately
 
 - **Upload URL:** https://arxiv.org/submit
-- **Source Tarball:** `/Users/dicoangelo/projects/apps/pinforge/papers/arxiv_qec_v13_source.tar.gz` (106 KB; `pinforge_qec_sota.tex` + 3 vector figures)
+- **Source Tarball:** `/Users/dicoangelo/projects/apps/pinforge/papers/arxiv_qec_v14_source.tar.gz` (109 KB; `pinforge_qec_sota.tex` + 3 vector figures)
 - **Reference PDF (do NOT upload with tarball; for preview only):** `/Users/dicoangelo/projects/apps/pinforge/papers/pinforge_qec_sota.pdf` (13 pages)
 - **Primary Category:** `quant-ph` (Quantum Physics)
 - **Secondary Cross-Lists:** `cs.IT` (Information Theory), `cs.PF` (Performance)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PinForge Studio v1.3.0</title>
+<title>PinForge Studio v1.4.0</title>
 <style>
   :root {
     --bg: #07060d;
@@ -883,8 +883,8 @@
         <line x1="24" y1="28.5" x2="24" y2="45" stroke="#22d3ee" stroke-width="1.4" stroke-opacity="0.8"/>
       </svg>
       <div>
-        <h1>PinForge Studio <span class="version" id="versionBadge">v1.3.0</span></h1>
-        <p>Autonomous Cross-Silo R&amp;D Compiler &middot; v1.3 QEC (-43.0% vs OSD-7/RB5) &amp; 101x Metal KV-Cache &middot; arXiv Preprints &middot; Verified Ledger</p>
+        <h1>PinForge Studio <span class="version" id="versionBadge">v1.4.0</span></h1>
+        <p>Autonomous Cross-Silo R&amp;D Compiler &middot; v1.4 QEC (-44.1% vs OSD-7/RB5, 35K shots) &amp; 7B Triton/101x Metal KV-Cache &middot; arXiv Preprints &middot; Verified Ledger</p>
       </div>
     </div>
     <div class="status-pills">
@@ -1479,7 +1479,7 @@
       const resp = await fetch("/api/health");
       const h = await resp.json();
       state.health = h;
-      el("versionBadge").textContent = "v" + (h.version || "1.3.0");
+      el("versionBadge").textContent = "v" + (h.version || "1.4.0");
       el("pillCompiler").className = "pill ok";
       el("pillCompiler").innerHTML = '<span class="dot"></span>Compiler Ready';
 
