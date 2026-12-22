@@ -1,6 +1,6 @@
 # PinForge v1.3.0
 
-**Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-43.0%` vs `BP+OSD-7`, `-42.5%` vs IBM `RB5`), `67,608`-Column Coupled `X+Z` Decoding (`0/1,500`), Drop-In Google `sinter` Plugin, `101x` MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 8 Cryptographically Sealed Ledgers.**
+**Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-43.0%` vs `BP+OSD-7`, `-42.5%` vs IBM `RB5`), `67,608`-Column Coupled `X+Z` Decoding (`0/1,500`), Drop-In Google `sinter` Plugin, Live NVIDIA Tesla T4 `Qwen2.5-7B-Instruct` Fused Triton CUDA (`6.70x`, `max|diff|=0`, `5/5` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 9 Cryptographically Sealed Ledgers.**
 
 PinForge runs a four-stage scientific evolution loop that mines disjoint-silo mechanisms from outside fields, rejects near-duplicate parameter tweaks, explores a curvature-repelled Pareto shell under strict feasibility gates, evaluates the validation winner **once** on unseen held-out data, and seals every receipt with pure-stdlib RFC 8032 **Ed25519** signatures and RFC 6962 **SHA-256 Merkle** roots.
 
@@ -34,7 +34,7 @@ pinforge verify-quant --ratio 16 --n-vectors 4000
 # 4. Live sub-10ms search over a locally built 16x/32x compressed .pfidx index
 pinforge search "quantum error correction belief propagation" --top-k 8 --index 16x
 
-# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 8 sealed benchmark receipts
+# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 9 sealed benchmark receipts
 pinforge verify-ledger benchmarks/stim_qec_results.json
 pinforge verify-ledger benchmarks/qec_v11_turbo_results.json
 pinforge verify-ledger benchmarks/qec_sota_v12_results.json
@@ -42,6 +42,7 @@ pinforge verify-ledger benchmarks/qec_v13_sota_results.json
 pinforge verify-ledger benchmarks/qwen_kvcache_results.json
 pinforge verify-ledger benchmarks/kv_sota_v12_results.json
 pinforge verify-ledger benchmarks/kv_v13_gpu_results.json
+pinforge verify-ledger benchmarks/kv_v13_7b_colab_results.json
 pinforge verify-ledger benchmarks/vector_quant_results.json
 
 # 6. Run the full 4-stage compiler and emit a sealed report
@@ -60,7 +61,8 @@ pinforge serve --host 127.0.0.1 --port 8767
 | **QEC Unconditional SOTA Dominance (`PFv13-HQ`)** | On `[[144,12,12]] R=12 Z` (`p=0.004`, `5,000` unseen shots): **`p_L = 0.0260`** vs Roffe `BP+OSD-7 0.0456` (**`-43.0%`, `p = 3.86e-14`, `4.47x` faster 1T**) and vs IBM `RB5 0.0452` (**`-42.5%`, `p = 1.28e-15`, `2.40x` faster 1T**) with **`100.0%` exact syndrome satisfaction** (unscaled min-sum `scale=1.00` + sparse variable queue + adaptive OSD-CS) | `benchmarks/qec_v13_sota_results.json` |
 | **Full Coupled `X+Z` `67,608`-Col Gross Code** | `1,728 x 67,608` (`369,360` nnz, `12` observables, `1,500` unseen shots across `p=0.001..0.003`): **`0 / 1,500` (`0.0000`) errors**, **`236x-687x` faster 1T than `BP+OSD-7` probe**, **`10.25x-12.66x` faster than `BP+LSD-0`**, **`2.30x-5.32x` faster than `RB1`**, **`100.0%` exact syndrome** | `benchmarks/qec_v13_sota_results.json` |
 | **Drop-In Google `sinter 1.16.0` Plugin** | `PinForgeSinterDecoder(preset="hq"|"fast")` runs live inside `sinter.collect` (`surface_code:rotated_memory_x d=5`: `pinforge_fast 63/5000`, `pinforge hq 78/5000` vs `pymatching 91/5000`; `bb_72_r6_joint_xz`: `8/500` where `pymatching` raises `ValueError`) | `pinforge/sinter_decoder.py` |
-| **`101x` MLX Metal Shader + Live 4K `PinForgeKVCache`** | `28L x 1,024 tok` quant+dequant: **`12.55 ms` 2-bit (`96.7x` live / `107.8x` vs `KVQuant-1%-Sparse` CPU)**, **`19.12 ms` 4-bit (`101.4x` live)**; live `model.generate(..., past_key_values=PinForgeKVCache)` at `4,096` tok uses **`15.85 MB` vs `113.72 MB` FP16 (`7.17x` real tensor bytes)** with **`5/5` 4-bit 4K Passkey NIAH** (honest `2/5` @2K and `3/5` @4K for 2-bit on 1.5B); Triton CUDA kernels included with exact parity | `benchmarks/kv_v13_gpu_results.json` |
+| **Live 7B NVIDIA Tesla T4 + Fused Triton CUDA (`6.70x`)** | On live `Qwen/Qwen2.5-7B-Instruct` (NF4 weights, native BF16/FP16 KV caches): K-tiled zero-reshape Triton CUDA hits **`max_abs_diff=0.0`** & **`packed_bytes_exact_match=True`** in **`41.09 ms`** 4-bit (**`6.70x`** vs PyTorch CUDA) and **`42.92 ms`** 2-bit (**`2.67x`**, **`8.35 ms` decode** across `8,192 tok x 28L`); live 4K `PinForgeKVCache` drops KV **`227.45 -> 31.71 MB` (`7.17x`)** at `97%` of FP16 speed (`1.59` vs `1.64 tok/s`) with **`5/5` (100%)** live `2,933`-tok Passkey NIAH at **both** 4-bit and 2-bit; on 7B 4K `WikiText-2` (FP16 PPL `4.4409`), **`PFv13` beats `KVQuant-1%-Sparse` on 2-bit PPL (`4.9347` vs `5.2676`, `15.4%` less RAM) and 4-bit KL (`0.00781` vs `0.00886`, `p=0.0323`, `8.5%` less RAM)** | `benchmarks/kv_v13_7b_colab_results.json` |
+| **`101x` MLX Metal Shader + Live 4K `PinForgeKVCache` (1.5B)** | `28L x 1,024 tok` quant+dequant: **`12.55 ms` 2-bit (`96.7x` live / `107.8x` vs `KVQuant-1%-Sparse` CPU)**, **`19.12 ms` 4-bit (`101.4x` live)**; live `model.generate(..., past_key_values=PinForgeKVCache)` at `4,096` tok uses **`15.85 MB` vs `113.72 MB` FP16 (`7.17x` real tensor bytes)** with **`5/5` 4-bit 4K Passkey NIAH** (honest `2/5` @2K and `3/5` @4K for 2-bit on 1.5B) | `benchmarks/kv_v13_gpu_results.json` |
 | **Exact `KVQuant-1%-Sparse` (NeurIPS 2024) Comparison** | At `8x (2-bit)`: **`PFv13` leads 4-Task RULER (`36/48 = 75.0%` vs `33/48 = 68.8%`)** at `2.141 bpd` (`KVQuant-1%-Sparse` spends `+19.4%` more RAM at `2.555 bpd` and `108x` slower CPU codec), while `KVQuant-1%-Sparse` edges 512-tok `WikiText-2` PPL (`9.29` vs `9.56`, `KL 0.1025` vs `0.1173`). At `4x (4-bit)`: tied RULER (`40/48`), lower `PFv13` KL (`0.00521` vs `0.00596`) at `-0.415 bpd` | `benchmarks/kv_v13_gpu_results.json` |
 | **Updated arXiv PDFs + Colab 7B/8B Notebook** | Both preprints in `papers/` rebuilt with v1.3 results (`GET /papers/<name>`), plus upgraded `notebooks/pinforge_kvcache_7b_sota_colab.ipynb` covering `PinForgeKVCache`, `KVQuant-1%-Sparse`, and optional Triton CUDA benchmarks | `papers/`, `notebooks/` |
 

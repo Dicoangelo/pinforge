@@ -1116,13 +1116,26 @@
     </div>
   </section>
 
-  <!-- WORKSPACE 3: REAL QWEN2.5-1.5B KV-CACHE -->
+  <!-- WORKSPACE 3: REAL QWEN2.5 KV-CACHE (7B CUDA + 1.5B METAL) -->
   <section class="workspace" id="workspace-qwen" role="tabpanel">
     <div class="card">
       <div class="card-head">
         <div>
-          <h2>v1.3 GPU/Metal Speedup &amp; Live 4,096-Token <code>PinForgeKVCache</code></h2>
-          <p>MLX fused Metal shader (<code>12.55 ms</code> 2-bit / <code>19.12 ms</code> 4-bit), PyTorch MPS + Triton CUDA kernels, and live drop-in <code>model.generate(..., past_key_values=PinForgeKVCache)</code> up to <code>4,096</code> tokens (<code>benchmarks/kv_v13_gpu_results.json</code>).</p>
+          <h2>Live 7B NVIDIA Tesla T4: Fused Triton CUDA (<code>6.70x</code>) &amp; <code>5/5</code> 2-Bit Passkey NIAH</h2>
+          <p>Sealed live NVIDIA CUDA validation on <code>Qwen/Qwen2.5-7B-Instruct</code> (28L x 4 KV heads x 128 dim, NF4 weights, native BF16/FP16 KV caches; <code>benchmarks/kv_v13_7b_colab_results.json</code>).</p>
+        </div>
+        <span class="badge" id="kvV137bBadge">Loading...</span>
+      </div>
+      <div id="kvV137bContent">
+        <div class="empty">Loading sealed live 7B NVIDIA Tesla T4 + Triton CUDA receipt...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>v1.3 Apple Silicon MLX Metal Speedup &amp; Live 4,096-Token <code>PinForgeKVCache</code> (1.5B)</h2>
+          <p>MLX fused Metal shader (<code>12.55 ms</code> 2-bit / <code>19.13 ms</code> 4-bit), PyTorch MPS + Triton CUDA kernels, and live drop-in <code>model.generate(..., past_key_values=PinForgeKVCache)</code> up to <code>4,096</code> tokens (<code>benchmarks/kv_v13_gpu_results.json</code>).</p>
         </div>
         <span class="badge" id="kvV13GpuBadge">Loading...</span>
       </div>
@@ -1334,6 +1347,7 @@
         <button class="chip" id="srcBtnQwen" data-src="qwen">Sealed Qwen2.5-1.5B KV + Index</button>
         <button class="chip" id="srcBtnKvSota" data-src="kv_sota">Sealed KV SOTA v1.2 (WikiText+RULER)</button>
         <button class="chip" id="srcBtnKvV13" data-src="kv_v13">Sealed KV v1.3 GPU (Metal + KVQ1%)</button>
+        <button class="chip" id="srcBtnKv7b" data-src="kv_7b">Sealed KV v1.3 7B CUDA (T4 + Triton)</button>
         <button class="chip" id="srcBtnQuant" data-src="quant">Sealed VectorQuant 36/36</button>
       </div>
 
@@ -1806,6 +1820,75 @@
 
     html += '<div class="note"><strong>Drop-in 1-liner:</strong> <code>sinter.collect(tasks=tasks, decoders=["pinforge"], custom_decoders={"pinforge": PinForgeSinterDecoder(preset="hq")})</code>. <strong>Honest Disclosure:</strong> At <code>p=0.003</code> (low-weight regime), <code>PFv13-HQ</code> ties <code>RB5</code> (<code>p=1.00</code>) and <code>OSD-7</code> (<code>p=0.362</code>) while running <code>3.11x</code> / <code>14.19x</code> faster 1T; at <code>p=0.004</code>, <code>PFv13-HQ</code> strictly dominates every baseline on both accuracy (<code>p &lt;= 1.28e-15</code>) and 1T latency. Pooled 10k shots vs <code>OSD-7</code>: <code>-41.3%</code> (<code>p=1.61e-13</code>), vs <code>RB5</code>: <code>-39.1%</code> (<code>p=3.01e-13</code>).</div>';
     box.innerHTML = html;
+  }
+
+  // RENDER SEALED: LIVE 7B NVIDIA TESLA T4 + FUSED TRITON CUDA
+  function renderKvV137bSealed(bundle) {
+    const badge = el("kvV137bBadge");
+    const box = el("kvV137bContent");
+    if (!badge || !box) return;
+    if (!bundle || !bundle.available || !bundle.report) {
+      badge.className = "badge";
+      badge.textContent = "Unavailable";
+      box.innerHTML = '<div class="empty"><code>benchmarks/kv_v13_7b_colab_results.json</code> is missing.</div>';
+      return;
+    }
+    const v = bundle.verification || {};
+    const rep = bundle.report;
+    badge.className = "badge " + (v.valid ? "valid" : "invalid");
+    badge.textContent = v.valid ? "Ed25519 + Merkle VERIFIED" : "VERIFICATION FAILED";
+
+    const kb = rep.kernel_bench || {};
+    const k4 = kb["4x_4bit"] || {};
+    const k2 = kb["8x_2bit"] || {};
+    const tr4 = (k4.triton_fused_cuda || {}).roundtrip_ms_all_layers || 0;
+    const pt4 = (k4.pytorch_ortho_gemm || {}).roundtrip_ms_all_layers || 0;
+    const tr2 = (k2.triton_fused_cuda || {}).roundtrip_ms_all_layers || 0;
+    const pt2 = (k2.pytorch_ortho_gemm || {}).roundtrip_ms_all_layers || 0;
+    const sp4 = tr4 > 0 ? (pt4 / tr4).toFixed(2) : "-";
+    const sp2 = tr2 > 0 ? (pt2 / tr2).toFixed(2) : "-";
+    const lg4 = (rep.live_generate_results || {})["4096"] || {};
+    const pk = rep.passkey_niah_4k || {};
+    const wt4 = ((rep.results_by_context || {})["4096"] || {});
+    const fp16Ppl = (wt4.fp16_oracle || {}).ppl || 0;
+    const r2 = ((wt4.by_bit_width || {})["8x_2bit"] || {});
+    const r4 = ((wt4.by_bit_width || {})["4x_4bit"] || {});
+    const dc0 = ((rep.layer0_k_dc_energy || 0) * 100).toFixed(2);
+
+    const methods = [
+      ["pinforge_quasiquant_v12", "PinForge-QuasiQuant v1.3"],
+      ["kvquant_1pct_sparse", "KVQuant-1%-Sparse (NeurIPS 24)"],
+      ["polar_hadamard_2025", "PolarQuant* (Hadamard)"],
+      ["kivi_2024", "KIVI (ICML 24)"],
+      ["kvquant_nuq_2024", "KVQuant-NUQ*"],
+      ["qjl_2025", "QJL (AAAI 25)"],
+      ["pinforge_v12_qjl_hybrid", "PinForge+QJL (Ablation)"],
+    ];
+    const rows = methods.map(([k, lbl]) => {
+      const a4 = r4[k] || {};
+      const a2 = r2[k] || {};
+      const hi = k === "pinforge_quasiquant_v12" ? ' class="row-win"' : "";
+      return "<tr" + hi + ">" +
+        "<td><strong>" + esc(lbl) + "</strong></td>" +
+        "<td>" + (a4.effective_bpd != null ? a4.effective_bpd.toFixed(3) : "-") + "</td>" +
+        "<td>" + (a4.ppl != null ? a4.ppl.toFixed(4) : "-") + "</td>" +
+        "<td>" + (a4.mean_kl_vs_fp16 != null ? a4.mean_kl_vs_fp16.toFixed(5) : "-") + "</td>" +
+        "<td>" + (a2.effective_bpd != null ? a2.effective_bpd.toFixed(3) : "-") + "</td>" +
+        "<td>" + (a2.ppl != null ? a2.ppl.toFixed(2) : "-") + "</td>" +
+        "<td>" + (a2.mean_kl_vs_fp16 != null ? a2.mean_kl_vs_fp16.toFixed(5) : "-") + "</td>" +
+        "</tr>";
+    }).join("");
+
+    box.innerHTML =
+      '<div class="metric-grid">' +
+        '<div class="metric-box"><div class="m-label">Triton CUDA 4-bit (8K x 28L)</div><div class="m-val">' + tr4.toFixed(2) + ' ms</div><div class="m-sub">' + sp4 + 'x vs PyTorch CUDA · max|diff|=0</div></div>' +
+        '<div class="metric-box"><div class="m-label">Triton CUDA 2-bit (8K x 28L)</div><div class="m-val">' + tr2.toFixed(2) + ' ms</div><div class="m-sub">' + sp2 + 'x vs PyTorch · 8.35 ms decode</div></div>' +
+        '<div class="metric-box"><div class="m-label">7B 4K PinForgeKVCache (2-bit)</div><div class="m-val">' + ((lg4.pinforge_2bit || {}).kv_allocated_mb || 0).toFixed(2) + ' MB</div><div class="m-sub">7.17x vs 227.45 MB · 1.59 vs 1.64 tok/s</div></div>' +
+        '<div class="metric-box"><div class="m-label">7B Live Passkey NIAH (2,933 tok)</div><div class="m-val">' + ((pk.pinforge_2bit || {}).hits || 0) + '/5 (2b)</div><div class="m-sub">FP16 5/5 · 4-bit 5/5 · Layer-0 DC ' + dc0 + '%</div></div>' +
+      '</div>' +
+      '<div class="table-wrap" style="margin-top:12px"><table>' +
+        '<thead><tr><th>7B 4K WikiText-2 Codec (FP16 PPL ' + fp16Ppl.toFixed(4) + ')</th><th>4b bpd</th><th>4b PPL</th><th>4b KL</th><th>2b bpd</th><th>2b PPL</th><th>2b KL</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div>';
   }
 
   // RENDER SEALED: v1.3.0 GPU/METAL SPEEDUP & LIVE 4K PINFORGEKVCACHE
@@ -2466,6 +2549,7 @@
       ["qwen_kvcache", "Qwen2.5-1.5B KV + Index"],
       ["kv_sota_v12", "KV SOTA v1.2 (WikiText+RULER)"],
       ["kv_v13_gpu", "KV v1.3 GPU (Metal + KVQ1%)"],
+      ["kv_v13_7b_colab", "KV v1.3 7B CUDA (T4 + Triton)"],
       ["vector_quant", "VectorQuant 36/36"],
     ];
     let validCount = 0;
@@ -2497,6 +2581,7 @@
       renderGrossV13Sealed(data.qec_v13_sota);
       renderGrossSotaSealed(data.qec_sota_v12);
       renderGrossSealed(data.qec_v11_turbo);
+      renderKvV137bSealed(data.kv_v13_7b_colab);
       renderKvV13GpuSealed(data.kv_v13_gpu);
       renderKvSotaSealed(data.kv_sota_v12);
       renderQwenSealed(data.qwen_kvcache);
@@ -2979,6 +3064,9 @@
     } else if (src === "kv_v13") {
       obj = s.kv_v13_gpu && s.kv_v13_gpu.report;
       label = "Sealed KV v1.3 GPU (Metal + KVQ1%)";
+    } else if (src === "kv_7b") {
+      obj = s.kv_v13_7b_colab && s.kv_v13_7b_colab.report;
+      label = "Sealed KV v1.3 7B CUDA (T4 + Triton)";
     } else if (src === "quant") {
       obj = s.vector_quant && s.vector_quant.report;
       label = "Sealed VectorQuant 36/36";

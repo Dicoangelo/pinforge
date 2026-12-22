@@ -443,6 +443,29 @@ def test_sealed_kv_v13_gpu_benchmark_verifies() -> None:
     assert r2["kvquant_1pct_sparse"]["overall_hits"] == 33
 
 
+def test_sealed_kv_v13_7b_colab_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "kv_v13_7b_colab_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+
+    tampered = copy.deepcopy(data)
+    tampered["gpu"] = "Tampered GPU"
+    assert verify_ledger(tampered) is False
+
+    assert data["triton_cuda_active"] is True
+    assert data["triton_parity"]["2bit"]["packed_bytes_exact_match"] is True
+    assert data["triton_parity"]["2bit"]["max_abs_diff"] == 0.0
+    assert data["triton_parity"]["4bit"]["packed_bytes_exact_match"] is True
+    assert data["triton_parity"]["4bit"]["max_abs_diff"] == 0.0
+    assert data["passkey_niah_4k"]["pinforge_4bit"]["hits"] == 5
+    assert data["passkey_niah_4k"]["pinforge_2bit"]["hits"] == 5
+    r2 = data["results_by_context"]["4096"]["by_bit_width"]["8x_2bit"]
+    assert r2["pinforge_quasiquant_v12"]["ppl"] < r2["kvquant_1pct_sparse"]["ppl"]
+    r4 = data["results_by_context"]["4096"]["by_bit_width"]["4x_4bit"]
+    assert r4["pinforge_quasiquant_v12"]["mean_kl_vs_fp16"] < r4["kvquant_1pct_sparse"]["mean_kl_vs_fp16"]
+
+
 def test_colab_7b_notebook_valid_json_and_python_ast() -> None:
     import ast
 

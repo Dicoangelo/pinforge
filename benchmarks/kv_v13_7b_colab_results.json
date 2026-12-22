@@ -1,0 +1,441 @@
+{
+  "mission": "pinforge_v13_kvcache_7b_8b_colab_sota",
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "dtype": "torch.bfloat16",
+  "weights_4bit_nf4": true,
+  "gpu": "Tesla T4",
+  "triton_cuda_active": true,
+  "seed": 20261222,
+  "wikitext2_text_sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a",
+  "layer0_k_dc_energy": 0.997841,
+  "median_k_dc_energy": 0.476647,
+  "gen_context_lengths": [
+    2048,
+    4096
+  ],
+  "wt2_context_lengths": [
+    4096
+  ],
+  "bit_widths": [
+    4,
+    2
+  ],
+  "n_windows": 2,
+  "cont_tokens": 128,
+  "gen_tokens": 64,
+  "kernel_bench": {
+    "tokens": 8192,
+    "layers": 28,
+    "kv_heads": 4,
+    "head_dim": 128,
+    "triton_active": true,
+    "4x_4bit": {
+      "pytorch_ortho_gemm": {
+        "encode_ms_all_layers": 238.43,
+        "decode_ms_all_layers": 36.88,
+        "roundtrip_ms_all_layers": 275.31
+      },
+      "triton_fused_cuda": {
+        "encode_ms_all_layers": 32.57,
+        "decode_ms_all_layers": 8.52,
+        "roundtrip_ms_all_layers": 41.09
+      }
+    },
+    "8x_2bit": {
+      "pytorch_ortho_gemm": {
+        "encode_ms_all_layers": 75.39,
+        "decode_ms_all_layers": 38.99,
+        "roundtrip_ms_all_layers": 114.39
+      },
+      "triton_fused_cuda": {
+        "encode_ms_all_layers": 34.57,
+        "decode_ms_all_layers": 8.35,
+        "roundtrip_ms_all_layers": 42.92
+      }
+    }
+  },
+  "triton_parity": {
+    "2bit": {
+      "triton_cuda_active": true,
+      "device": "cuda:0",
+      "bits": 2,
+      "shape": [
+        1,
+        4,
+        512,
+        128
+      ],
+      "packed_bytes_exact_match": true,
+      "max_abs_diff": 0.0,
+      "mean_abs_diff": 0.0,
+      "mean_cosine_similarity": 1.0,
+      "parity_ok": true
+    },
+    "4bit": {
+      "triton_cuda_active": true,
+      "device": "cuda:0",
+      "bits": 4,
+      "shape": [
+        1,
+        4,
+        512,
+        128
+      ],
+      "packed_bytes_exact_match": true,
+      "max_abs_diff": 0.0,
+      "mean_abs_diff": 0.0,
+      "mean_cosine_similarity": 1.0,
+      "parity_ok": true
+    }
+  },
+  "live_generate_results": {
+    "2048": {
+      "context_tokens": 2048,
+      "gen_tokens": 64,
+      "fp16_dynamic": {
+        "kv_allocated_mb": 115.4453,
+        "effective_bpd": 16.0,
+        "compression_ratio_vs_fp16": 1.0,
+        "total_gen_s": 20.677,
+        "end_to_end_tok_s": 3.1,
+        "peak_vram_mb": 6880.54
+      },
+      "pinforge_4bit": {
+        "kv_allocated_mb": 31.0488,
+        "effective_bpd": 4.3032,
+        "compression_ratio_vs_fp16": 3.7182,
+        "total_gen_s": 21.736,
+        "end_to_end_tok_s": 2.94,
+        "peak_vram_mb": 6808.89
+      },
+      "pinforge_2bit": {
+        "kv_allocated_mb": 16.8301,
+        "effective_bpd": 2.3325,
+        "compression_ratio_vs_fp16": 6.8595,
+        "total_gen_s": 22.717,
+        "end_to_end_tok_s": 2.82,
+        "peak_vram_mb": 6794.89
+      }
+    },
+    "4096": {
+      "context_tokens": 4096,
+      "gen_tokens": 64,
+      "fp16_dynamic": {
+        "kv_allocated_mb": 227.4453,
+        "effective_bpd": 16.0,
+        "compression_ratio_vs_fp16": 1.0,
+        "total_gen_s": 39.101,
+        "end_to_end_tok_s": 1.64,
+        "peak_vram_mb": 10250.12
+      },
+      "pinforge_4bit": {
+        "kv_allocated_mb": 59.9238,
+        "effective_bpd": 4.2154,
+        "compression_ratio_vs_fp16": 3.7956,
+        "total_gen_s": 39.581,
+        "end_to_end_tok_s": 1.62,
+        "peak_vram_mb": 10090.82
+      },
+      "pinforge_2bit": {
+        "kv_allocated_mb": 31.7051,
+        "effective_bpd": 2.2303,
+        "compression_ratio_vs_fp16": 7.1738,
+        "total_gen_s": 40.258,
+        "end_to_end_tok_s": 1.59,
+        "peak_vram_mb": 10062.82
+      }
+    }
+  },
+  "passkey_niah_4k": {
+    "fp16_dynamic": {
+      "hits": 5,
+      "total": 5,
+      "accuracy": 1.0,
+      "details": [
+        {
+          "depth": 0.1,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.3,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.5,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.7,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.9,
+          "tokens": 2933,
+          "hit": true
+        }
+      ]
+    },
+    "pinforge_4bit": {
+      "hits": 5,
+      "total": 5,
+      "accuracy": 1.0,
+      "details": [
+        {
+          "depth": 0.1,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.3,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.5,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.7,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.9,
+          "tokens": 2933,
+          "hit": true
+        }
+      ]
+    },
+    "pinforge_2bit": {
+      "hits": 5,
+      "total": 5,
+      "accuracy": 1.0,
+      "details": [
+        {
+          "depth": 0.1,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.3,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.5,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.7,
+          "tokens": 2933,
+          "hit": true
+        },
+        {
+          "depth": 0.9,
+          "tokens": 2933,
+          "hit": true
+        }
+      ]
+    }
+  },
+  "results_by_context": {
+    "4096": {
+      "fp16_oracle": {
+        "effective_bpd": 16.0,
+        "kv_mb_per_window": 224.0,
+        "ppl": 4.4409
+      },
+      "by_bit_width": {
+        "4x_4bit": {
+          "kivi_2024": {
+            "effective_bpd": 4.1289,
+            "ratio_vs_fp16": 3.8751,
+            "kv_mb_per_window": 57.8047,
+            "ppl": 4.5238,
+            "delta_ppl": 0.0829,
+            "mean_kl_vs_fp16": 0.01523,
+            "k_cosine_eff": 0.996159,
+            "v_cosine": 0.993258,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 1.676594890654893e-19
+          },
+          "kvquant_nuq_2024": {
+            "effective_bpd": 4.129,
+            "ratio_vs_fp16": 3.875,
+            "kv_mb_per_window": 57.8064,
+            "ppl": 10.0849,
+            "delta_ppl": 5.644,
+            "mean_kl_vs_fp16": 0.977064,
+            "k_cosine_eff": 0.996993,
+            "v_cosine": 0.985635,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 2.0488044371533106e-43
+          },
+          "kvquant_1pct_sparse": {
+            "effective_bpd": 4.5135,
+            "ratio_vs_fp16": 3.5449,
+            "kv_mb_per_window": 63.1889,
+            "ppl": 4.4255,
+            "delta_ppl": -0.0155,
+            "mean_kl_vs_fp16": 0.008861,
+            "k_cosine_eff": 0.998117,
+            "v_cosine": 0.995679,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 0.032261988184700455
+          },
+          "qjl_2025": {
+            "effective_bpd": 4.1914,
+            "ratio_vs_fp16": 3.8173,
+            "kv_mb_per_window": 58.6797,
+            "ppl": 5.0056,
+            "delta_ppl": 0.5646,
+            "mean_kl_vs_fp16": 0.110382,
+            "k_cosine_eff": 0.973624,
+            "v_cosine": 0.993258,
+            "uses_qjl_asym_hook": true,
+            "p_kl_tokens_vs_pinforge": 1.714716197786481e-41
+          },
+          "polar_hadamard_2025": {
+            "effective_bpd": 4.125,
+            "ratio_vs_fp16": 3.8788,
+            "kv_mb_per_window": 57.75,
+            "ppl": 5.8819,
+            "delta_ppl": 1.441,
+            "mean_kl_vs_fp16": 0.263029,
+            "k_cosine_eff": 0.995447,
+            "v_cosine": 0.995409,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 5.532890566438867e-40
+          },
+          "pinforge_quasiquant_v12": {
+            "effective_bpd": 4.127,
+            "ratio_vs_fp16": 3.877,
+            "kv_mb_per_window": 57.7773,
+            "ppl": 4.4811,
+            "delta_ppl": 0.0401,
+            "mean_kl_vs_fp16": 0.007807,
+            "k_cosine_eff": 0.997659,
+            "v_cosine": 0.995409,
+            "uses_qjl_asym_hook": false
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "effective_bpd": 4.1895,
+            "ratio_vs_fp16": 3.8191,
+            "kv_mb_per_window": 58.6523,
+            "ppl": 4.4661,
+            "delta_ppl": 0.0252,
+            "mean_kl_vs_fp16": 0.037145,
+            "k_cosine_eff": 0.987122,
+            "v_cosine": 0.995409,
+            "uses_qjl_asym_hook": true,
+            "p_kl_tokens_vs_pinforge": 6.993852903538951e-36
+          }
+        },
+        "8x_2bit": {
+          "kivi_2024": {
+            "effective_bpd": 2.1289,
+            "ratio_vs_fp16": 7.5156,
+            "kv_mb_per_window": 29.8047,
+            "ppl": 8.134,
+            "delta_ppl": 3.693,
+            "mean_kl_vs_fp16": 0.65612,
+            "k_cosine_eff": 0.916499,
+            "v_cosine": 0.868877,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 2.0126374252720983e-26
+          },
+          "kvquant_nuq_2024": {
+            "effective_bpd": 2.1289,
+            "ratio_vs_fp16": 7.5155,
+            "kv_mb_per_window": 29.8051,
+            "ppl": 8.9423,
+            "delta_ppl": 4.5014,
+            "mean_kl_vs_fp16": 0.830129,
+            "k_cosine_eff": 0.972714,
+            "v_cosine": 0.919467,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 4.611244357165545e-28
+          },
+          "kvquant_1pct_sparse": {
+            "effective_bpd": 2.5134,
+            "ratio_vs_fp16": 6.3659,
+            "kv_mb_per_window": 35.1877,
+            "ppl": 5.2676,
+            "delta_ppl": 0.8266,
+            "mean_kl_vs_fp16": 0.181374,
+            "k_cosine_eff": 0.977167,
+            "v_cosine": 0.948863,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 0.16211398021902435
+          },
+          "qjl_2025": {
+            "effective_bpd": 2.1914,
+            "ratio_vs_fp16": 7.3012,
+            "kv_mb_per_window": 30.6797,
+            "ppl": 16041.2313,
+            "delta_ppl": 16036.7904,
+            "mean_kl_vs_fp16": 8.377406,
+            "k_cosine_eff": 0.468417,
+            "v_cosine": 0.868877,
+            "uses_qjl_asym_hook": true,
+            "p_kl_tokens_vs_pinforge": 2.0488044371533106e-43
+          },
+          "polar_hadamard_2025": {
+            "effective_bpd": 2.125,
+            "ratio_vs_fp16": 7.5294,
+            "kv_mb_per_window": 29.75,
+            "ppl": 6.7239,
+            "delta_ppl": 2.283,
+            "mean_kl_vs_fp16": 0.432719,
+            "k_cosine_eff": 0.94121,
+            "v_cosine": 0.940576,
+            "uses_qjl_asym_hook": false,
+            "p_kl_tokens_vs_pinforge": 1.1122933141460484e-13
+          },
+          "pinforge_quasiquant_v12": {
+            "effective_bpd": 2.127,
+            "ratio_vs_fp16": 7.5225,
+            "kv_mb_per_window": 29.7773,
+            "ppl": 4.9347,
+            "delta_ppl": 0.4937,
+            "mean_kl_vs_fp16": 0.221264,
+            "k_cosine_eff": 0.970448,
+            "v_cosine": 0.940576,
+            "uses_qjl_asym_hook": false
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "effective_bpd": 2.1895,
+            "ratio_vs_fp16": 7.3078,
+            "kv_mb_per_window": 30.6523,
+            "ppl": 317.9724,
+            "delta_ppl": 313.5315,
+            "mean_kl_vs_fp16": 4.280876,
+            "k_cosine_eff": 0.88601,
+            "v_cosine": 0.940576,
+            "uses_qjl_asym_hook": true,
+            "p_kl_tokens_vs_pinforge": 2.2524641808495578e-43
+          }
+        }
+      }
+    }
+  },
+  "merkle_root": "53bbabe1fd9234509b10227efd643a532509781957f127c4d32dad2c7b124559",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-kv-sota-v13-colab",
+    "public_key_b64": "vGNvqlo17I/f97IKC8JC9Y81DZeDIMo2M0ao1dRghF0=",
+    "payload_sha256": "1647f7ce2cf6f195063884af18d9428fb992bb623c072908524addec05a45694",
+    "merkle_root": "53bbabe1fd9234509b10227efd643a532509781957f127c4d32dad2c7b124559",
+    "signature_b64": "wZeFWRSzz58zvmpVr9FrRUMc8Umirsax6TrgYgJ3YMEuNWBkalAGWKL3WLsp/xBQstU+9wp4QQ/KxXwqTkPKBQ==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}
