@@ -1331,7 +1331,7 @@
       <div class="card-head">
         <div>
           <h2>Cryptographic Evolution Ledger Verifier</h2>
-          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures across all 8 sealed benchmarks and live reports via <code>/api/verify-ledger</code>.</p>
+          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures across all 9 sealed benchmarks and live reports via <code>/api/verify-ledger</code>.</p>
         </div>
         <span class="badge" id="ledgerSourceBadge">No receipt loaded</span>
       </div>
@@ -1880,11 +1880,11 @@
     }).join("");
 
     box.innerHTML =
-      '<div class="metric-grid">' +
-        '<div class="metric-box"><div class="m-label">Triton CUDA 4-bit (8K x 28L)</div><div class="m-val">' + tr4.toFixed(2) + ' ms</div><div class="m-sub">' + sp4 + 'x vs PyTorch CUDA · max|diff|=0</div></div>' +
-        '<div class="metric-box"><div class="m-label">Triton CUDA 2-bit (8K x 28L)</div><div class="m-val">' + tr2.toFixed(2) + ' ms</div><div class="m-sub">' + sp2 + 'x vs PyTorch · 8.35 ms decode</div></div>' +
-        '<div class="metric-box"><div class="m-label">7B 4K PinForgeKVCache (2-bit)</div><div class="m-val">' + ((lg4.pinforge_2bit || {}).kv_allocated_mb || 0).toFixed(2) + ' MB</div><div class="m-sub">7.17x vs 227.45 MB · 1.59 vs 1.64 tok/s</div></div>' +
-        '<div class="metric-box"><div class="m-label">7B Live Passkey NIAH (2,933 tok)</div><div class="m-val">' + ((pk.pinforge_2bit || {}).hits || 0) + '/5 (2b)</div><div class="m-sub">FP16 5/5 · 4-bit 5/5 · Layer-0 DC ' + dc0 + '%</div></div>' +
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-label">Triton CUDA 4-bit (8K x 28L)</div><div class="kpi-value emerald">' + tr4.toFixed(2) + ' ms</div><div class="kpi-sub">' + sp4 + 'x vs PyTorch CUDA &middot; max|diff|=0</div></div>' +
+        '<div class="kpi"><div class="kpi-label">Triton CUDA 2-bit (8K x 28L)</div><div class="kpi-value cyan">' + tr2.toFixed(2) + ' ms</div><div class="kpi-sub">' + sp2 + 'x vs PyTorch &middot; 8.35 ms decode</div></div>' +
+        '<div class="kpi"><div class="kpi-label">7B 4K PinForgeKVCache (2-bit)</div><div class="kpi-value emerald">' + ((lg4.pinforge_2bit || {}).kv_allocated_mb || 0).toFixed(2) + ' MB</div><div class="kpi-sub">7.17x vs 227.45 MB &middot; 1.59 vs 1.64 tok/s</div></div>' +
+        '<div class="kpi"><div class="kpi-label">7B Live Passkey NIAH (2,933 tok)</div><div class="kpi-value accent">' + ((pk.pinforge_2bit || {}).hits || 0) + '/5 (2b)</div><div class="kpi-sub">FP16 5/5 &middot; 4-bit 5/5 &middot; Layer-0 DC ' + dc0 + '%</div></div>' +
       '</div>' +
       '<div class="table-wrap" style="margin-top:12px"><table>' +
         '<thead><tr><th>7B 4K WikiText-2 Codec (FP16 PPL ' + fp16Ppl.toFixed(4) + ')</th><th>4b bpd</th><th>4b PPL</th><th>4b KL</th><th>2b bpd</th><th>2b PPL</th><th>2b KL</th></tr></thead>' +
