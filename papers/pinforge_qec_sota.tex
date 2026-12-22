@@ -15,7 +15,7 @@
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.08}
 
-\title{\textbf{PinForge-CavityOSD v1.2: Native C++17 Disordered-Memory Relay-BP and Ensemble Cavity OSD-CS for Circuit-Level IBM Bivariate Bicycle qLDPC and Surface Codes}}
+\title{\textbf{PinForge-CavityOSD v1.3: Unscaled Disordered-Memory Relay-BP, Sparse Memory Queues, and Ensemble Cavity OSD-CS for Circuit-Level IBM Bivariate Bicycle qLDPC and Surface Codes}}
 
 \author{Dico Angelo\\
 Metaventions AI\\
@@ -27,7 +27,7 @@ Metaventions AI\\
 \maketitle
 
 \begin{abstract}
-Decoding quantum low-density parity-check (qLDPC) codes under full circuit-level depolarizing noise requires handling high-weight hook errors, short Tanner-graph cycles, and trapping sets where standard belief propagation (BP) frequently fails to converge. We present \textbf{PinForge-CavityOSD v1.2}, a zero-dependency native C++17 decoder combining a dirty-queue normalized min-sum schedule, per-iteration disordered-memory Relay-BP, and an ensemble-averaged cavity log-likelihood ratio (LLR) fallback implemented with bitpacked \texttt{uint64\_t} GF(2) ordered statistics decoding with combination sweep (OSD-CS, weight 1 to 4). We evaluate a single universal decoder configuration against the strongest published open-source baselines on identical syndromes and detector error models (DEMs): Roffe et al.\ \texttt{ldpc 2.4.1} (\texttt{BP+OSD-7} and \texttt{BP+LSD-0}), IBM \texttt{relay-bp 0.3.0} (\texttt{RB1} and \texttt{RB5}), and Google \texttt{PyMatching 2.4.0} (MWPM and CorrMWPM). On exact depth-7 CNOT syndrome-extraction circuits for the IBM \texttt{[[144,12,12]]} Gross code ($R=12$ rounds, Z-sector, $H \in \mathbb{F}_2^{936\times 8784}$, 12,000 shots) at $p=0.004$, PinForge-CavityOSD v1.2 attains \textbf{100.0\%} exact syndrome satisfaction (versus 97.1\% for \texttt{RB1}/\texttt{RB5}, where 86 of 3,000 shots trap with no OSD fallback) while running \textbf{10.7$\times$ faster} (1-thread) than \texttt{BP+OSD-7}, \textbf{4.74$\times$ faster} than \texttt{RB5}, \textbf{2.03$\times$ faster} than \texttt{RB1}, and \textbf{1.15$\times$ faster} than \texttt{BP+LSD-0} (8-thread wall-clock: $5{,}868\,\mu$s/shot, 40.7$\times$ faster than \texttt{BP+OSD-7}). On the IBM \texttt{[[72,12,6]]} code ($R=6$, 25,000 shots), PinForge-CavityOSD v1.2 reduces pooled logical block error rate (BLER) by 23.43\% vs \texttt{BP+LSD-0} ($p=3.06\times 10^{-64}$), 10.00\% vs \texttt{RB1} ($p=3.75\times 10^{-12}$), and 3.92\% vs \texttt{BP+OSD-7} ($p=1.17\times 10^{-2}$), tying \texttt{RB5} at $p=0.004$ ($p_L=0.1034$) at 3.99$\times$ lower 1-thread latency. On Google \texttt{Stim 1.16.0} rotated surface codes (1.2M unseen shots, $d=3,5,7$), PinForge achieves 12/12 wins vs MWPM ($-29.65\%$ pooled, $p<10^{-300}$) and CorrMWPM ($-11.46\%$, $p=6.71\times 10^{-119}$), reaching $\Lambda_{5\to 7}=7.00\times$ at $p=0.002$ (vs $6.00\times$ CorrMWPM and $3.88\times$ MWPM), while our v1.1 C++17 Turbo backend matches Numba bit-for-bit (0/7,000 diffs) up to 25.4$\times$ faster and extends scaling to $d=9$. We explicitly disclose non-significant accuracy ties, surface-code matching speed advantages, and Z-sector versus joint X+Z DEM scope. All six benchmark receipts in the repository are sealed with pure-stdlib RFC 8032 Ed25519 signatures and RFC 6962 SHA-256 Merkle roots.
+Decoding quantum low-density parity-check (qLDPC) codes under full circuit-level depolarizing noise requires handling high-weight hook errors, short Tanner-graph cycles, and trapping sets where standard belief propagation (BP) fails to converge. We present \textbf{PinForge-CavityOSD v1.3}, a zero-dependency native C++17 decoder (with a drop-in Google \texttt{sinter 1.16.0} plugin) fusing three algorithmic advances: unscaled min-sum updates ($\alpha = 1.00$, $\text{damping} = 0.0$) inside per-iteration disordered-memory Relay-BP, an exact epoch-stamped sparse dirty-variable memory queue (\texttt{MemQueueScratch}) mathematically equivalent to full-vector scans, and an ensemble-averaged cavity log-likelihood ratio (LLR) fallback implemented with bitpacked \texttt{uint64\_t} GF(2) ordered statistics decoding with combination sweep (OSD-CS, weight 1 to 4). Evaluated against unmodified Roffe et al.\ \texttt{ldpc 2.4.1} (\texttt{BP+OSD-7}, \texttt{BP+LSD-0}), IBM \texttt{relay-bp 0.3.0} (\texttt{RB1}, \texttt{RB5}), and Google \texttt{PyMatching 2.4.0} on identical \texttt{Stim 1.16.0} syndromes, \textbf{PFv13-HQ} strictly dominates both \texttt{BP+OSD-7} and IBM \texttt{RB5} in accuracy \emph{and} 1-thread speed on the IBM \texttt{[[144,12,12]]} Gross code ($R=12$ Z-sector, $H\in\mathbb{F}_2^{936\times 8784}$, 5,000 unseen shots/cell) at $p=0.004$: logical block error rate (BLER) drops to \textbf{0.0260} (\textbf{$-$43.0\%} vs \texttt{BP+OSD-7}, $p=3.86\times 10^{-14}$; \textbf{$-$42.5\%} vs \texttt{RB5}, $p=1.28\times 10^{-15}$; \textbf{$-$45.8\%} vs \texttt{RB1}, $p=6.39\times 10^{-19}$; \textbf{$-$74.0\%} vs \texttt{BP+LSD-0}, $p=5.07\times 10^{-94}$) with \textbf{100.0\%} exact syndrome satisfaction (vs 96.6\% for \texttt{RB1}/\texttt{RB5}) at \textbf{4.47$\times$} / \textbf{2.40$\times$} faster 1-thread latency (\textbf{15.8$\times$} / \textbf{8.47$\times$} 8-thread). \textbf{PFv13-Fast} achieves $p_L=\mathbf{0.0372}$ ($p\le 4.17\times 10^{-3}$ vs \texttt{OSD-7}, \texttt{RB5}, \texttt{RB1}) at \textbf{8.01$\times$} / \textbf{4.30$\times$} / \textbf{1.83$\times$} faster 1-thread (\textbf{36.6$\times$} / \textbf{19.7$\times$} 8-thread). On the full coupled X+Z Gross code ($1{,}728\times 67{,}608$, $369{,}360$ nnz, 12 observables, 1,500 shots across $p\in\{0.001,0.002,0.003\}$), \textbf{PFv13-Fast} records \textbf{0/1,500} logical errors (100.0\% exact syndrome) while running \textbf{236$\times$--687$\times$ faster} than 5-shot \texttt{BP+OSD-7} probes, \textbf{10.3$\times$--12.7$\times$} faster than \texttt{BP+LSD-0} (67/1,500 errors, $p=1.36\times 10^{-20}$), and \textbf{2.30$\times$--5.32$\times$} faster than \texttt{RB1} (2/1,500 errors, $p=0.500$, n.s.). We retain all v1.2 (\texttt{[[72,12,6]]}, ablation) and v1.0/v1.1 surface-code results (1.2M shots, 12/12 wins vs MWPM/CorrMWPM, $\Lambda_{5\to 7}=7.00\times$; 510k C++17 Turbo shots to $d=9$), verify live \texttt{sinter.collect} plugin execution, and disclose all non-significant ties, surface-code matching speed gaps, and probe limits honestly. All four QEC receipts (including v1.3 Merkle \texttt{d5a118f9...}) carry Ed25519 + RFC 6962 Merkle signatures.
 \end{abstract}
 
 \section{Introduction}
@@ -41,13 +41,13 @@ General-purpose qLDPC decoding has therefore converged around belief propagation
 \item \textbf{Relay-BP} \cite{muller2025} introduces per-variable disordered memory strengths $\gamma_v$ sampled across sequential relay legs to break symmetric trapping sets without matrix inversion. It achieves fast average convergence and competitive error rates, but when a bounded number of relay legs still traps (2.9\% of Gross $R=12$ shots at $p=0.004$), pure Relay-BP returns an unsatisfied syndrome with no exact fallback.
 \end{itemize}
 
-This paper introduces \textbf{PinForge-CavityOSD v1.2}, a native C++17 decoder designed to close the latency-accuracy-satisfaction gap on full circuit-level BB qLDPC DEMs while remaining general across rotated surface codes and non-decomposable color codes. Our contributions are:
+This paper introduces \textbf{PinForge-CavityOSD v1.3} (extending our v1.2 kernel), a native C++17 decoder designed to close the latency-accuracy-satisfaction gap on full circuit-level BB qLDPC DEMs (including the $67{,}608$-column coupled X+Z Gross code) while remaining drop-in compatible with Google \texttt{sinter 1.16.0}. Our contributions are:
 \begin{enumerate}
 \item \textbf{Verified Depth-7 BB Circuit Construction:} We implement and algebraically verify exact depth-7 CNOT syndrome-extraction circuits in \texttt{Stim 1.16.0} \cite{gidney2021} for both \texttt{[[72,12,6]]} ($R=6$) and \texttt{[[144,12,12]]} ($R=12$) with uniform depolarizing noise, zero qubit collisions, exact pairwise CSS commutation, and 0/1,000 noiseless flips across all $k=12$ logical observables.
-\item \textbf{Native C++17 In-Iteration Relay-BP + Ensemble Cavity OSD-CS:} We fuse an active dirty-check queue, per-iteration disordered-memory updates inside each BP leg, ensemble-averaged cavity LLR tracking across unconverged legs, and lazy prefix-sorted bitpacked \texttt{uint64\_t} GF(2) OSD-CS (order 1 to 4 with nonzero-word bounds).
-\item \textbf{Matched 2026 SOTA Benchmarks Across Five Suites (A--E):} Every baseline receives identical DEMs, priors, detection events, and observable flips. We report solo uncontended 1-thread latency and 8-thread wall-clock latency, Wilson 95\% confidence intervals, exact two-sided McNemar $p$-values, and all non-significant ties honestly.
-\item \textbf{Surface-Code and Phenomenological Context:} We document the 1.2M-shot \texttt{Stim} surface-code grid ($d=3,5,7$), the 510k-shot v1.1 C++17 Turbo sweep ($d=3,5,7,9$, exact 0/7,000 bit parity vs Numba), a non-decomposable color-code check, and 180,000 shots of code-capacity and 6-round phenomenological BB decoding.
-\item \textbf{Cryptographic Provenance:} Every result table in this paper is tied programmatically to Ed25519-signed, RFC 6962 Merkle-sealed JSON receipts published with the codebase.
+\item \textbf{v1.3 Unscaled Min-Sum, Sparse Memory Queue, and Ensemble Cavity OSD-CS:} We show that switching to unscaled min-sum ($\alpha=1.00$, $\text{damping}=0.0$) inside per-iteration disordered-memory Relay-BP, paired with an exact epoch-stamped sparse dirty-variable queue (\texttt{MemQueueScratch}) and lazy prefix-sorted bitpacked \texttt{uint64\_t} GF(2) OSD-CS (weight 1 to 4), yields a strict Pareto breakthrough over both \texttt{BP+OSD-7} and IBM \texttt{RB5}.
+\item \textbf{Full Coupled X+Z Gross Code and \texttt{sinter} Plugin:} We evaluate the full $1{,}728\times 67{,}608$ coupled X+Z \texttt{[[144,12,12]]} DEM ($369{,}360$ nnz, 12 observables) at 500 shots/cell and ship \texttt{PinForgeSinterDecoder}, verified live via \texttt{sinter.collect} on both rotated surface codes and non-decomposable coupled BB circuits.
+\item \textbf{Complete v1.0--v1.3 Benchmark Archive:} Alongside the new v1.3 Suites 1--3, we retain v1.2 Suites A--E, the 1.2M-shot \texttt{Stim} surface-code grid ($d=3,5,7$), the 510k-shot v1.1 C++17 Turbo sweep ($d=3,5,7,9$, 0/7,000 bit parity vs Numba), and 180,000 shots of code-capacity and phenomenological BB decoding.
+\item \textbf{Cryptographic Provenance:} Every table in this paper is tied to Ed25519-signed, RFC 6962 Merkle-sealed JSON receipts published with the codebase.
 \end{enumerate}
 
 \section{Methods}
@@ -87,6 +87,18 @@ updating $m_v$, $h_v$, $n_{\mathrm{unsat}}$, and \texttt{next\_dirty} whenever $
 
 \textbf{4. Ensemble-Averaged Cavity OSD-CS Fallback.} When all 24 relay legs fail to satisfy $H e = s \pmod 2$, the solver ranks columns using the ensemble-averaged posterior LLR $\hat{m}_v = S_v / N_{\mathrm{ens}}$ rather than the final oscillating BP iteration alone. Gaussian elimination over $\mathbb{F}_2$ runs in bitpacked \texttt{uint64\_t} column vectors (\texttt{solve\_osd\_cs\_v12}) using lazy prefix sorting and per-pivot nonzero-word bounds (\texttt{piv\_w\_hi}) to skip trailing zero words. After solving the OSD-0 base vector, a combination-sweep search checks flipping free-variable subsets up to weight 4 within the top \texttt{osd\_cs\_order=24} non-pivot columns, selecting the minimum-energy candidate that satisfies the syndrome exactly. Every output observable mask is stored as a 64-bit bitmask supporting up to 64 logical observables in one pass.
 
+\subsection{PinForge-CavityOSD v1.3 Kernel Refinements and \texttt{sinter} Plugin}
+
+Building directly on \texttt{relay\_bp\_ensemble\_osd\_batch} (v1.2), \texttt{pinforge/native/cavity\_core.cpp} exposes \texttt{relay\_bp\_ensemble\_osd\_v13\_batch} (same ABI version 110, zero warnings under Apple Clang 17.0.0 \texttt{-O3 -std=c++17}) with four targeted improvements:
+\begin{enumerate}
+\item \textbf{Unscaled Min-Sum (\texttt{scale=1.00}, \texttt{damping=0.0}):} Whereas v1.2 attenuated check-to-variable messages by $\alpha=0.90$, v1.3 disables scaling ($\alpha=1.00$, taking a branchless \texttt{unit\_scale} fast path) inside per-iteration disordered-memory Relay-BP. In our matched Gross $R=12$ evaluations, removing the uniform $\alpha=0.90$ shrinkage lets the disordered per-variable memory $\gamma_v \in [-0.24, 0.66]$ control belief damping directly, sharply lifting BP convergence at $p=0.004$ (94.7\% in v1.2 to 95.82\% in \texttt{PFv13-Fast} and 98.44\% in \texttt{PFv13-HQ}) and slashing logical error rates.
+\item \textbf{Exact Sparse Dirty-Variable Memory Queue (\texttt{MemQueueScratch}):} Scanning all $n_{\mathrm{err}}=67{,}608$ variables after every BP iteration becomes a bottleneck on the coupled X+Z Gross DEM. v1.3 maintains dual epoch-stamped worklists (\texttt{q\_cur}, \texttt{q\_next}) so only variables whose posterior changed (by a dirty check or prior memory step exceeding $\epsilon_{\mathrm{dirty}}=0.05$) execute Eq.~(3). This is mathematically identical to scanning all $n_{\mathrm{err}}$ variables every iteration.
+\item \textbf{8-Byte Word-Skipping Solution Readout:} \texttt{finish\_solution()} inspects \texttt{hard[]} in 8-byte \texttt{uint64\_t} chunks, skipping zero words when accumulating negative log-likelihood energy and 64-bit observable masks.
+\item \textbf{Adaptive Dual Presets (\texttt{PFv13-Fast} and \texttt{PFv13-HQ}):} \texttt{PFv13-Fast} uses \texttt{n\_legs=24}, \texttt{leg0\_iters=30}, \texttt{leg\_iters=24}, \texttt{max\_solutions=3}, \texttt{osd\_cs\_order=24}, \texttt{low\_wt\_thresh=0}, and \texttt{conv0\_extra\_legs=6}. \texttt{PFv13-HQ} scales to \texttt{n\_legs=60}, \texttt{leg0\_iters=40}, \texttt{leg\_iters=32}, \texttt{max\_solutions=5}, \texttt{osd\_cs\_order=40}, \texttt{osd\_cs\_max\_weight=4}, and \texttt{low\_wt\_thresh=60} (matching IBM \texttt{relay-bp}'s 60-set budget while retaining exact OSD-CS fallback). Both share $\alpha=1.00$, $\text{damping}=0.0$, $\gamma_0=0.10$, $[\gamma_{\mathrm{low}},\gamma_{\mathrm{high}}]=[-0.24,0.66]$, and \texttt{dirty\_eps=0.05} across all tested codes with zero per-cell tuning.
+\end{enumerate}
+
+\textbf{Drop-In Google \texttt{sinter 1.16.0} Integration.} {\small\nolinkurl{pinforge/sinter_decoder.py}} implements \texttt{PinForgeSinterDecoder} (subclassing \texttt{sinter.Decoder}) and \texttt{compile\_dem\_to\_graph()}, converting any \texttt{stim.DetectorErrorModel} directly to CSR/CSC and bitpacked \texttt{H\_cols\_bp} arrays for multi-worker \texttt{sinter.collect()} execution. Its default \texttt{fast} preset matches \texttt{PFv13-Fast}; its \texttt{hq} preset uses \texttt{low\_wt\_thresh=24} (vs 60 in Suite 1's \texttt{PFv13-HQ} table).
+
 \subsection{Universal Configuration and Matched Baselines}
 
 A \emph{single} universal \texttt{PinForge-CavityOSD v1.2} configuration is used across Suites A--D without per-cell retuning: \texttt{n\_legs=24}, \texttt{leg0\_iters=30}, \texttt{leg\_iters=24}, \texttt{max\_solutions=3}, \texttt{scale=0.90}, \texttt{damping=0.0}, \texttt{gamma0=0.10}, \texttt{gamma\_low=-0.24}, \texttt{gamma\_high=0.66}, \texttt{in\_iter\_mem=True}, \texttt{dirty\_eps=0.05}, \texttt{osd\_cs\_order=24}, \texttt{osd\_cs\_max\_weight=4}, \texttt{osd\_rank\_mode=1}.
@@ -109,12 +121,99 @@ For fast rotated surface-code decoding (prior to the v1.2 OSD-CS upgrade), \text
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{figures/fig1_qec_gross_pareto.pdf}
-\caption{Full circuit-level logical block error rate $p_L$ versus decoding latency ($\mu$s/shot, log-log) on exact depth-7 Bravyi et al.\ syndrome-extraction circuits (Z-sector DEMs). Solid stars show solo uncontended 1-thread latency for PinForge-CavityOSD v1.2; hollow stars linked by dotted lines show 8-thread wall-clock latency. Error bars denote Wilson 95\% confidence intervals. \textbf{(a)} IBM Gross code \texttt{[[144,12,12]]}, $R=12$ rounds ($p=0.003, 0.004$; $p=0.001, 0.002$ yielded 0/3,000 errors for all five decoders). \textbf{(b)} IBM \texttt{[[72,12,6]]} code, $R=6$ rounds ($p=0.001$ to $0.005$, 5,000 shots/cell).}
+\includegraphics[width=0.99\textwidth]{figures/fig1_qec_gross_pareto.pdf}
+\caption{PinForge-CavityOSD v1.3 on exact depth-7 Bravyi et al.\ circuit-level IBM \texttt{[[144,12,12]]} Gross code DEMs ($R=12$ rounds). \textbf{(a)} Z-sector DEM ($936\times 8{,}784$, 5,000 unseen shots/cell): logical block error rate $p_L$ versus decoding latency ($\mu$s/shot, log-log). Solid markers show solo uncontended 1-thread latency; hollow markers linked by dotted lines show 8-thread wall-clock latency; error bars denote Wilson 95\% CIs. \texttt{PFv13-HQ} strictly dominates both \texttt{BP+OSD-7} and IBM \texttt{RB5} on both accuracy ($p\le 1.28\times 10^{-15}$) and 1T speed at $p=0.004$ with 100.0\% exact syndrome satisfaction. \textbf{(b)} Full coupled X+Z Gross DEM ($1{,}728\times 67{,}608$, $369{,}360$ nnz, 500 shots/cell): latency (ms/shot, log-y) with exact error counts (\texttt{err/shots}) labeled above each bar. \texttt{PFv13-Fast} achieves 0/1,500 errors at 236$\times$--687$\times$ lower 1T latency than 5-shot \texttt{BP+OSD-7} probes.}
 \label{fig:gross_pareto}
 \end{figure*}
 
-\subsection{Suite A: IBM \texttt{[[72,12,6]]} $R=6$ Circuit-Level Z-Sector}
+\subsection{v1.3 Suite 1: Gross Code \texttt{[[144,12,12]]} $R=12$ Z-Sector (5,000 Shots/Cell)}
+
+Table~\ref{tab:v13_s1} and Fig.~\ref{fig:gross_pareto}(a) present 10,000 unseen shots (5,000 each at $p=0.003$ and $p=0.004$) on the exact 12-round Gross code Z-sector DEM ($H\in\mathbb{F}_2^{936\times 8784}$, $\mathrm{nnz}=28{,}944$), executed against identical unmodified baselines. At $p=0.004$ (mean detector weight 135.3), standard min-sum BP converges on only 16.7\% of shots (\texttt{BP+OSD-7} 1T: $241{,}442\,\mu$s), while \texttt{RB1}/\texttt{RB5} stall at 96.56\% exact syndrome satisfaction (172/5,000 shots unsatisfied with no OSD fallback). Both v1.3 presets achieve \textbf{100.00\%} exact syndrome satisfaction (209/209 OSD-CS fallbacks solved for \texttt{PFv13-Fast}; 78/78 for \texttt{PFv13-HQ}) and \emph{simultaneously} beat \texttt{BP+OSD-7}, \texttt{RB5}, and \texttt{RB1} in both accuracy and 1-thread latency:
+\begin{itemize}
+\item \textbf{\texttt{PFv13-HQ} ($p_L=\mathbf{0.0260}$, 130/5,000, CI $[0.0219,0.0308]$):} Cuts BLER by \textbf{$-$42.98\%} vs \texttt{OSD7} ($n_{10}=136, n_{01}=38, p=3.86\times 10^{-14}$; \textbf{4.47$\times$ faster 1T}, \textbf{15.8$\times$ 8T}), \textbf{$-$42.48\%} vs \texttt{RB5} ($n_{10}=124, n_{01}=28, p=1.28\times 10^{-15}$; \textbf{2.40$\times$ faster 1T}, \textbf{8.47$\times$ 8T}), \textbf{$-$45.83\%} vs \texttt{RB1} ($n_{10}=137, n_{01}=27, p=6.39\times 10^{-19}$; \textbf{1.02$\times$ faster 1T}, \textbf{3.61$\times$ 8T}), and \textbf{$-$74.00\%} vs \texttt{LSD0} ($n_{10}=385, n_{01}=15, p=5.07\times 10^{-94}$; \texttt{LSD0} is 2.18$\times$ faster 1T at $p=0.004$).
+\item \textbf{\texttt{PFv13-Fast} ($p_L=\mathbf{0.0372}$, 186/5,000, CI $[0.0323,0.0428]$):} Cuts BLER by \textbf{$-$18.42\%} vs \texttt{OSD7} ($p=4.17\times 10^{-3}$; \textbf{8.01$\times$ faster 1T}, \textbf{36.6$\times$ 8T}), \textbf{$-$17.70\%} vs \texttt{RB5} ($p=3.00\times 10^{-3}$; \textbf{4.30$\times$ faster 1T}, \textbf{19.7$\times$ 8T}), \textbf{$-$22.50\%} vs \texttt{RB1} ($p=9.17\times 10^{-5}$; \textbf{1.83$\times$ faster 1T}, \textbf{8.39$\times$ 8T}), and \textbf{$-$62.80\%} vs \texttt{LSD0} ($p=7.61\times 10^{-65}$; \texttt{LSD0} is 1.22$\times$ faster 1T at $p=0.004$).
+\end{itemize}
+At $p=0.003$, \texttt{PFv13-HQ} (18/5,000, $p_L=0.0036$) beats \texttt{LSD0} ($p=3.39\times 10^{-6}$) and runs 14.2$\times$ faster 1T than \texttt{OSD7} and 3.11$\times$ faster than \texttt{RB5}, while per-cell accuracy differences vs \texttt{OSD7} ($p=0.362$), \texttt{RB1} ($p=1.00$), and \texttt{RB5} ($p=1.00$) are non-significant at that lower error count. \texttt{PFv13-Fast} runs 30.9$\times$ faster 1T than \texttt{OSD7}, 6.75$\times$ vs \texttt{RB5}, 1.74$\times$ vs \texttt{RB1}, and 2.20$\times$ vs \texttt{LSD0}. Pooled across all 10,000 shots ($p=0.003, 0.004$), \texttt{PFv13-HQ} reduces BLER by \textbf{$-$41.27\%} vs \texttt{OSD7} ($p=1.61\times 10^{-13}$), \textbf{$-$39.09\%} vs \texttt{RB5} ($p=3.01\times 10^{-13}$), \textbf{$-$42.86\%} vs \texttt{RB1} ($p=1.50\times 10^{-16}$), \textbf{$-$73.19\%} vs \texttt{LSD0} ($p=4.01\times 10^{-96}$), and \textbf{$-$29.86\%} vs \texttt{PFv13-Fast} ($p=4.17\times 10^{-9}$); pooled \texttt{PFv13-Fast} also beats all four baselines significantly ($p\le 2.81\times 10^{-2}$).
+
+\begin{table*}[t]
+\centering
+\caption{v1.3 Suite 1: IBM \texttt{[[144,12,12]]} Gross code $R=12$ Z-sector ($H=(936,8784)$, $\mathrm{nnz}=28{,}944$, 5,000 unseen shots/cell). Latencies in $\mu$s/shot (1T solo uncontended; 8T full-batch for v1.3 presets). Rightmost columns give exact two-sided McNemar $p$-values for \texttt{PFv13-HQ} vs each baseline (100.0\% exact syndrome for both v1.3 presets).}
+\label{tab:v13_s1}
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rccccccccc}
+\toprule
+$p$ & Decoder & Errors / 5,000 & $p_L$ (Wilson 95\% CI) & $p_{\mathrm{rnd}}$ & BP conv & exact syn & 1T / 8T $\mu$s & Legs (OSD\%) & HQ McNemar $p$ \\
+\midrule
+0.003 & \texttt{ldpc\_bp\_osd7} & 24 & 0.0048 ([0.0032, 0.0071]) & 0.00040 & 0.4240 & 0.4240 & 165,017 / -- & -- & 0.362 \\
+0.003 & \texttt{ldpc\_bp\_lsd0} & 52 & 0.0104 ([0.0079, 0.0136]) & 0.00087 & 0.4240 & 0.4240 & 11,770 / -- & -- & $3.39\times 10^{-6}$ \\
+0.003 & \texttt{ibm\_relay\_bp\_s1} & 19 & 0.0038 ([0.0024, 0.0059]) & 0.00032 & 0.9980 & 0.9980 & 9,324 / -- & -- & 1.00 \\
+0.003 & \texttt{ibm\_relay\_bp\_s5} & 17 & 0.0034 ([0.0021, 0.0054]) & 0.00028 & 0.9980 & 0.9980 & 36,109 / -- & -- & 1.00 \\
+0.003 & \textbf{\texttt{PFv13-Fast}} & 25 & 0.0050 ([0.0034, 0.0074]) & 0.00042 & 0.9942 & \textbf{1.0000} & \textbf{5,348 / 1,461} & 1.78 (0.58\%) & 0.092 \\
+0.003 & \textbf{\texttt{PFv13-HQ}} & \textbf{18} & \textbf{0.0036} ([0.0023, 0.0057]) & 0.00030 & 0.9974 & \textbf{1.0000} & 11,625 / 2,674 & 2.37 (0.26\%) & -- \\
+\midrule
+0.004 & \texttt{ldpc\_bp\_osd7} & 228 & 0.0456 ([0.0402, 0.0517]) & 0.00388 & 0.1670 & 0.1670 & 241,442 / -- & -- & $3.86\times 10^{-14}$ \\
+0.004 & \texttt{ldpc\_bp\_lsd0} & 500 & 0.1000 ([0.0920, 0.1086]) & 0.00874 & 0.1670 & 0.1670 & 24,786 / -- & -- & $5.07\times 10^{-94}$ \\
+0.004 & \texttt{ibm\_relay\_bp\_s1} & 240 & 0.0480 ([0.0424, 0.0543]) & 0.00409 & 0.9656 & 0.9656 & 55,298 / -- & -- & $6.39\times 10^{-19}$ \\
+0.004 & \texttt{ibm\_relay\_bp\_s5} & 226 & 0.0452 ([0.0398, 0.0513]) & 0.00385 & 0.9656 & 0.9656 & 129,637 / -- & -- & $1.28\times 10^{-15}$ \\
+0.004 & \textbf{\texttt{PFv13-Fast}} & 186 & 0.0372 ([0.0323, 0.0428]) & 0.00315 & 0.9582 & \textbf{1.0000} & \textbf{30,145 / 6,595} & 4.58 (4.18\%) & $3.22\times 10^{-8}$ \\
+0.004 & \textbf{\texttt{PFv13-HQ}} & \textbf{130} & \textbf{0.0260} ([0.0219, 0.0308]) & 0.00219 & 0.9844 & \textbf{1.0000} & 53,957 / 15,314 & 7.73 (1.56\%) & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{v1.3 Suite 2: Full Coupled X+Z Gross Code ($1{,}728\times 67{,}608$ DEM)}
+
+Table~\ref{tab:v13_s2} and Fig.~\ref{fig:gross_pareto}(b) evaluate 1,500 unseen shots (500/cell at $p\in\{0.001, 0.002, 0.003\}$) on the full unsplit coupled X+Z 12-round \texttt{[[144,12,12]]} Gross code DEM ($1{,}728$ detectors, $67{,}608$ fault columns, $369{,}360$ nonzeros, $12$ logical observables, $14.6$ MB bitpacked parity matrix). Because global \texttt{BP+OSD-7} requires 9.31 to 20.43 seconds per shot, we include a 5-shot solo 1T timing probe only. Across all 1,500 shots, \textbf{\texttt{PFv13-Fast}} records \textbf{0/1,500 logical errors} (Wilson 95\% upper bound $0.0076$ per cell) and \textbf{100.0\%} exact syndrome satisfaction (only 2 OSD-CS calls across 1,500 shots, both at $p=0.003$, 2/2 solved), running \textbf{235.8$\times$--687.1$\times$ faster} than the \texttt{OSD7} probe, \textbf{10.25$\times$--12.66$\times$ faster} than \texttt{LSD0}, and \textbf{2.30$\times$--5.32$\times$ faster} than \texttt{RB1}. Pooled McNemar confirms a decisive win over \texttt{LSD0} (67/1,500 errors, $n_{10}=67, n_{01}=0, p=1.36\times 10^{-20}$) and a non-significant 2-shot edge over \texttt{RB1} (2/1,500 errors, $n_{10}=2, n_{01}=0, p=0.500$).
+
+\begin{table*}[t]
+\centering
+\caption{v1.3 Suite 2: Full coupled X+Z \texttt{[[144,12,12]]} Gross code $R=12$ DEM ($1{,}728\times 67{,}608$, $369{,}360$ nnz, 12 observables, 500 shots/cell). Global \texttt{OSD7} probe uses 5 solo shots per cell. Speedups compare \texttt{PFv13-Fast} 1T latency vs each baseline.}
+\label{tab:v13_s2}
+\scriptsize
+\setlength{\tabcolsep}{2.9pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rcccccccc}
+\toprule
+$p$ & \texttt{OSD7} 5-shot (s) & \texttt{LSD0} err (conv, 1T ms) & \texttt{RB1} err (conv, 1T ms) & \textbf{\texttt{PFv13-Fast}} err & conv / exact & 1T / 8T ms & Legs (OSD) & 1T speedup vs OSD7 / LSD0 / RB1 \\
+\midrule
+0.001 & 0/5 (9.31 s) & 0/500 (0.090, 171.5) & 0/500 (1.000, 72.1) & \textbf{0/500} & 1.000 / \textbf{1.000} & \textbf{13.6 / 2.79} & 1.03 (0) & \textbf{687.1$\times$} / 12.66$\times$ / 5.32$\times$ \\
+0.002 & 0/5 (16.97 s) & 7/500 (0.002, 453.0) & 0/500 (1.000, 101.6) & \textbf{0/500} & 1.000 / \textbf{1.000} & \textbf{44.2 / 9.15} & 1.42 (0) & \textbf{384.2$\times$} / 10.25$\times$ / 2.30$\times$ \\
+0.003 & 0/5 (20.43 s) & 60/500 (0.000, 998.9) & 2/500 (0.996, 216.1) & \textbf{0/500} & 0.996 / \textbf{1.000} & \textbf{86.6 / 29.02} & 2.53 (2) & \textbf{235.8$\times$} / 11.53$\times$ / 2.49$\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{v1.3 Suite 3: Live Google \texttt{sinter 1.16.0} Plugin Verification}
+
+Table~\ref{tab:v13_s3} reports live multi-worker \texttt{sinter.collect} runs (4 workers) via \texttt{PinForgeSinterDecoder}. On \texttt{surface\_code:rotated\_memory\_x} ($d=5, p=0.005$, 5,000 shots), both \texttt{pinforge} (\texttt{hq}, 78/5,000) and \texttt{pinforge\_fast} (63/5,000, $-30.8\%$ vs \texttt{pymatching} 91/5,000) run cleanly with zero discards, while \texttt{pymatching} remains vastly faster on 2D graph-like circuits ($0.015$ s vs $2.32$--$3.21$ CPU-s across 4 workers; wall time $3.28$ s). On the full coupled X+Z \texttt{[[72,12,6]]} $R=6$ circuit ($p=0.003$, 500 shots), \texttt{pymatching} raises \texttt{ValueError} (non-decomposable hyperedge \texttt{D0, D1, D23}), while both \texttt{pinforge} and \texttt{pinforge\_fast} finish with 8/500 errors (0.0160, 0 discards, wall time $9.22$ s).
+
+\begin{table}[t]
+\centering
+\caption{v1.3 Suite 3: live \texttt{sinter 1.16.0} collection (4 workers, 0 discards). Seconds denote aggregate worker CPU-seconds reported by \texttt{sinter}.}
+\label{tab:v13_s3}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Circuit & Decoder & err / shots & $p_L$ & CPU-s \\
+\midrule
+Surface $d=5, p=0.005$ & \texttt{pymatching} & 91 / 5,000 & 0.0182 & 0.015 \\
+Surface $d=5, p=0.005$ & \texttt{pinforge} (hq) & 78 / 5,000 & 0.0156 & 2.318 \\
+Surface $d=5, p=0.005$ & \texttt{pinforge\_fast} & \textbf{63 / 5,000} & \textbf{0.0126} & 3.207 \\
+\midrule
+BB-72 $R=6$ X+Z, $p=0.003$ & \texttt{pymatching} & \multicolumn{3}{c}{\textit{ValueError: non-graphlike (D0,D1,D23)}} \\
+BB-72 $R=6$ X+Z, $p=0.003$ & \texttt{pinforge} (hq) & 8 / 500 & 0.0160 & 13.967 \\
+BB-72 $R=6$ X+Z, $p=0.003$ & \texttt{pinforge\_fast} & 8 / 500 & 0.0160 & 10.674 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{v1.2 Suite A: IBM \texttt{[[72,12,6]]} $R=6$ Circuit-Level Z-Sector}
 
 Table~\ref{tab:suite_a} reports all 25,000 shots (5,000 per error rate) on the \texttt{[[72,12,6]]} circuit-level Z-sector DEM ($H \in \mathbb{F}_2^{252\times 2232}$). Across the pooled 25,000 shots, PinForge-CavityOSD v1.2 reduces BLER by \textbf{+3.92\%} vs \texttt{OSD7} ($n_{10}=518, n_{01}=439$, $p=1.17\times 10^{-2}$), \textbf{+23.43\%} vs \texttt{LSD0} ($n_{10}=930, n_{01}=338$, $p=3.06\times 10^{-64}$), and \textbf{+10.00\%} vs \texttt{RB1} ($n_{10}=586, n_{01}=371$, $p=3.75\times 10^{-12}$), while showing a non-significant \textbf{$-$2.16\%} difference vs \texttt{RB5} ($n_{10}=425, n_{01}=466$, $p=0.180$). At $p=0.004$, PinForge-CavityOSD v1.2 exactly ties \texttt{RB5} ($p_L=0.1034$, $n_{10}=n_{01}=128$, $p=1.00$) while executing \textbf{3.99$\times$ faster 1T} ($1{,}168$ vs $4{,}659\,\mu$s; \textbf{16.0$\times$ faster 8T} at $291\,\mu$s), and beats \texttt{OSD7} ($p=2.85\times 10^{-2}$) at \textbf{6.63$\times$ lower 1T latency}. Exact syndrome satisfaction is \textbf{100.00\%} across all 25,000 shots (43 total OSD calls across all 25,000 shots, 43/43 solved).
 
@@ -139,9 +238,9 @@ $p$ & \texttt{OSD7} $p_L$ (1T) & \texttt{LSD0} $p_L$ (1T) & \texttt{RB1} $p_L$ (
 }
 \end{table*}
 
-\subsection{Suite B: IBM \texttt{[[144,12,12]]} Gross Code $R=12$ Z-Sector}
+\subsection{v1.2 Suite B: IBM \texttt{[[144,12,12]]} Gross Code $R=12$ Z-Sector ($\alpha=0.90$)}
 
-Table~\ref{tab:suite_b} and Fig.~\ref{fig:gross_pareto}(a) present 12,000 shots (3,000 per error rate) on the full 12-round Gross code Z-sector DEM ($H \in \mathbb{F}_2^{936\times 8784}$, $\mathrm{nnz}=28{,}944$). At $p=0.001$ and $p=0.002$, all five decoders record 0/3,000 logical errors; PinForge-CavityOSD v1.2 is the fastest 1T decoder at $p=0.001$ ($520\,\mu$s vs $975\,\mu$s \texttt{RB1}, $1{,}711\,\mu$s \texttt{LSD0}, $5{,}281\,\mu$s \texttt{RB5}, and $15{,}696\,\mu$s \texttt{OSD7}, a \textbf{30.2$\times$} speedup over \texttt{OSD7}).
+For longitudinal comparison against our v1.3 unscaled min-sum upgrade, Table~\ref{tab:suite_b} retains the sealed v1.2 baseline run (12,000 shots, 3,000 per error rate, $\alpha=0.90$) on the same 12-round Gross code Z-sector DEM ($H \in \mathbb{F}_2^{936\times 8784}$, $\mathrm{nnz}=28{,}944$). At $p=0.001$ and $p=0.002$, all five decoders record 0/3,000 logical errors; PinForge-CavityOSD v1.2 is the fastest 1T decoder at $p=0.001$ ($520\,\mu$s vs $975\,\mu$s \texttt{RB1}, $1{,}711\,\mu$s \texttt{LSD0}, $5{,}281\,\mu$s \texttt{RB5}, and $15{,}696\,\mu$s \texttt{OSD7}, a \textbf{30.2$\times$} speedup over \texttt{OSD7}).
 
 At $p=0.004$, standard min-sum BP converges on only 16.7\% of shots, pushing \texttt{BP+OSD-7} to $238{,}874\,\mu$s/shot (0.24 s/shot). \texttt{RB1} and \texttt{RB5} reach 97.1\% convergence, leaving 86 of 3,000 shots with unsatisfied syndromes because \texttt{relay-bp} has no exact OSD fallback. PinForge-CavityOSD v1.2 achieves 94.7\% pure BP convergence and invokes ensemble cavity OSD-CS on the remaining 159 shots (159/159 solved), attaining \textbf{100.00\%} exact syndrome satisfaction across all 12,000 Gross shots while running:
 \begin{itemize}
@@ -299,19 +398,19 @@ Code & Model & $p$ & Raw Block & Naive BP C++17 (8T) & \textbf{PinForge C++17} (
 
 \begin{itemize}
 \item \textbf{Surface-code speed gap:} On 2D graph-like surface codes, specialized single-thread C++ \texttt{PyMatching} Sparse Blossom ($0.09$ to $14.92\,\mu$s MWPM; $0.25$ to $42.36\,\mu$s CorrMWPM) remains roughly 100--600$\times$ faster than PFv12 and every general qLDPC decoder tested. General Relay-BP+OSD decoders target non-matchable qLDPC and color codes where matching fails or loses hyperedge correlations.
-\item \textbf{Z-sector vs full joint DEM scaling:} Suites A and B decode the CSS Z-check circuit DEM sector, which preserves all hook, reset, measurement, and idle X-faults and follows standard Z-memory practice \cite{bravyi2024}. Suite D verifies coupled X+Z decoding on \texttt{[[72,12,6]]} ($432\times 16{,}308$), while full joint X+Z decoding of \texttt{[[144,12,12]]} ($1{,}728\times 67{,}608$) with high-shot statistics remains future work requiring SIMD/GPU parallelization.
-\item \textbf{Non-significant ties:} On Gross \texttt{[[144,12,12]]} pooled across 12,000 shots, PFv12 does not show a statistically significant accuracy gain over \texttt{OSD7} ($p=0.098$), \texttt{RB5} ($p=0.155$), or \texttt{RB1} ($p=1.00$); its primary advantage there is Pareto speed and 100.0\% exact syndrome satisfaction. On Suite A, \texttt{RB5} achieves slightly lower pooled BLER ($-2.16\%$, $p=0.180$, n.s.). At $d=7$ low error rates ($p=0.002, 0.003$) and all $d=9$ cells vs CorrMWPM, differences are not statistically significant.
-\item \textbf{Zero-error statistical floor:} At Gross $R=12$ with $p=0.001$ and $p=0.002$, all five decoders record 0/3,000 errors (Wilson 95\% upper bound $0.00128$), preventing accuracy discrimination below $p=0.003$ without $10^6$-shot runs.
+\item \textbf{Z-sector vs coupled X+Z DEM statistics:} v1.3 Suite 2 now demonstrates full coupled X+Z decoding on Gross \texttt{[[144,12,12]]} ($1{,}728\times 67{,}608$, 500 shots/cell at $p=0.001$--$0.003$). Because \texttt{PFv13-Fast} achieves 0/1,500 errors (Wilson 95\% upper bound $0.0076$/cell), discriminating error rates against \texttt{RB1} (2/1,500, $p=0.500$) or extending coupled X+Z runs to $p=0.004$ with $10^4$+ shots requires further SIMD/GPU acceleration. The global \texttt{BP+OSD-7} baseline in Suite 2 is a 5-shot solo 1T timing probe only (9.3--20.4 s/shot).
+\item \textbf{Non-significant ties and fast-path tradeoffs:} On v1.3 Suite 1 at $p=0.003$, \texttt{PFv13-HQ} (18/5,000) shows non-significant per-cell differences vs \texttt{OSD7} ($p=0.362$), \texttt{RB1} ($p=1.00$), and \texttt{RB5} ($p=1.00$). At $p=0.004$, \texttt{BP+LSD-0} remains faster 1T than \texttt{PFv13-HQ} (24.8 vs 54.0 ms) and \texttt{PFv13-Fast} (24.8 vs 30.1 ms), though at 2.69$\times$--3.85$\times$ higher BLER. On v1.2 Suite B (pooled 12,000 shots), v1.2 ($\alpha=0.90$) did not significantly beat \texttt{OSD7} ($p=0.098$), \texttt{RB5} ($p=0.155$), or \texttt{RB1} ($p=1.00$), and on v1.2 Suite A \texttt{RB5} edged v1.2 by $-$2.16\% ($p=0.180$, n.s.). On \texttt{sinter} Suite 3, task order and asynchronous batching yield independent shot streams (no paired McNemar computed), and \texttt{pinforge\_fast} scored 63/5,000 vs \texttt{pinforge} (\texttt{hq}) 78/5,000 on surface $d=5, p=0.005$.
+\item \textbf{Zero-error statistical floor:} At Gross $R=12$ with $p=0.001, 0.002$ (Z-sector v1.2, 0/3,000) and $p=0.001$--$0.003$ (joint X+Z v1.3, 0/500), Wilson 95\% upper bounds ($0.00128$ and $0.00762$) prevent sub-$10^{-3}$ accuracy discrimination without larger shot budgets.
 \item \textbf{Hardware target:} All timings were collected on an 8-core CPU host with Apple Clang 17.0.0. Real-time superconducting decoding ($<1\,\mu$s/round) requires FPGA/ASIC or fused GPU implementations of the same algorithm.
 \end{itemize}
 
 \section{Cryptographic Provenance and Reproducibility}
 
-All source code, exact circuit builders, native C++17 kernels, and benchmark runners are publicly available at \url{https://github.com/Dicoangelo/pinforge} (MIT license). Verification runs in one command via \texttt{pinforge verify-ledger <receipt.json>}. Each receipt carries a pure-stdlib RFC 8032 Ed25519 signature and RFC 6962 SHA-256 Merkle root (self-signed attestation level; post-quantum schema slots \texttt{pqc\_reserved\_alg: "ML-DSA-65"} are reserved as null placeholders only, with no ML-DSA math claimed). Software versions: \texttt{stim 1.16.0}, \texttt{pymatching 2.4.0}, \texttt{ldpc 2.4.1}, \texttt{relay-bp 0.3.0}, \texttt{numpy 2.3.5}, Apple Clang 17.0.0. Table~\ref{tab:qec_provenance} records the exact cryptographic digests.
+All source code, exact circuit builders, native C++17 kernels, the \texttt{sinter} plugin, and benchmark runners are publicly available at \url{https://github.com/Dicoangelo/pinforge} (MIT license). Verification runs in one command via \texttt{pinforge verify-ledger <receipt.json>}. Each receipt carries a pure-stdlib RFC 8032 Ed25519 signature and RFC 6962 SHA-256 Merkle root (self-signed attestation level; post-quantum schema slots \texttt{pqc\_reserved\_alg: "ML-DSA-65"} are reserved as null placeholders only, with no ML-DSA math claimed). Software versions: \texttt{stim 1.16.0}, \texttt{sinter 1.16.0}, \texttt{pymatching 2.4.0}, \texttt{ldpc 2.4.1}, \texttt{relay-bp 0.3.0}, \texttt{numpy 2.3.5}, Apple Clang 17.0.0. Table~\ref{tab:qec_provenance} records the exact cryptographic digests.
 
 \begin{table*}[!t]
 \centering
-\caption{Ed25519 + RFC 6962 Merkle provenance digests for the three sealed QEC benchmark receipts.}
+\caption{Ed25519 + RFC 6962 Merkle provenance digests for the four sealed QEC benchmark receipts.}
 \label{tab:qec_provenance}
 \scriptsize
 \begin{tabular}{lll}
@@ -324,6 +423,8 @@ Receipt File (\texttt{benchmarks/}) & Key ID / Runtime & RFC 6962 \texttt{merkle
  & & \texttt{f4306fcb5d4973fcd157c8c8c560eef3711188ef260ce9278a3a93188c1a8d49} \\
 \texttt{qec\_sota\_v12\_results.json} & \texttt{pinforge-qec-sota-v12} (1,402.0 s) & \texttt{3ef807c9e133ed63c565a4cde8936f3e4467f837f2388f596c7e0ec804fcc5bf} \\
  & & \texttt{7c2322c2c31ba5db4ad189b4d2bb18d77ad93bf1e884666d941e6d20840bc7cd} \\
+\texttt{qec\_v13\_sota\_results.json} & \texttt{pinforge-qec-v13-sota} (1,723.1 s) & \texttt{d5a118f9716da1235630868e6dfa82b7d69e5d11effc32ec895f263668f3a28f} \\
+ & & \texttt{7d1f0b934c24f329d619cbe95c35490e117c13d877f862bcfa2303d3a9b550fc} \\
 \bottomrule
 \end{tabular}
 \end{table*}

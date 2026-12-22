@@ -121,6 +121,19 @@ def _configure_signatures(lib: ctypes.CDLL) -> None:
     ]
     lib.relay_bp_ensemble_osd_batch.restype = c_i32
 
+    lib.relay_bp_ensemble_osd_v13_batch.argtypes = [
+        c_i32, p_u8, p_u64, c_i32, c_i32,
+        p_f32, p_u64, p_i32, p_i32, p_i32, p_i32, p_i32,
+        p_u64, c_i32, c_i32,
+        c_i32, c_i32, c_i32, c_i32,
+        c_f32, c_f32, c_f32, c_f32, c_f32, c_i32,
+        c_f32, c_f32, c_f32,
+        c_i32, c_i32, c_i32, c_i32, c_i32, c_i32, c_i32,
+        p_i32, c_u64, c_i32,
+        p_u64, p_u8, p_i64,
+    ]
+    lib.relay_bp_ensemble_osd_v13_batch.restype = c_i32
+
 
 def build_native(force: bool = False) -> Path | None:
     """Compile cavity_core.cpp into a cached shared library and return its path."""
@@ -623,6 +636,121 @@ def relay_bp_ensemble_osd_batch(
     return out_mask, out_status, stats
 
 
+def relay_bp_ensemble_osd_v13_batch(
+    dets_u8: np.ndarray,
+    n_det: int,
+    n_err: int,
+    prior_llr: np.ndarray,
+    obs_mask: np.ndarray,
+    c_ptr: np.ndarray,
+    c_idx: np.ndarray,
+    edge_v: np.ndarray,
+    v_cptr: np.ndarray,
+    v_checks: np.ndarray,
+    *,
+    fallback_mask: np.ndarray | None = None,
+    H_cols_bp: np.ndarray | None = None,
+    max_rank: int | None = None,
+    n_legs: int = 60,
+    leg0_iters: int = 40,
+    leg_iters: int = 32,
+    max_solutions: int = 5,
+    scale: float = 1.0,
+    damping: float = 0.0,
+    gamma0: float = 0.10,
+    gamma_low: float = -0.24,
+    gamma_high: float = 0.66,
+    in_iter_mem: bool = True,
+    energy_gate: float = 999.0,
+    dirty_eps: float = 0.05,
+    llr_clip: float = 30.0,
+    use_osd_fallback: bool = True,
+    osd_cs_order: int = 40,
+    osd_cs_max_weight: int = 4,
+    osd_rank_mode: int = 1,
+    use_sparse_leg0: bool = False,
+    low_wt_thresh: int = 0,
+    conv0_extra_legs: int = 6,
+    base_order: np.ndarray | None = None,
+    seed: int = 2026,
+    n_threads: int = 1,
+) -> tuple[np.ndarray, np.ndarray, dict[str, int]]:
+    """Run PinForge-CavityOSD v1.3 (adaptive HQ, sparse mem queue, branchless min-sum)."""
+    lib = _get_lib()
+    dets_c = np.ascontiguousarray(dets_u8, dtype=np.uint8)
+    n_shots = int(dets_c.shape[0])
+    prior_c = np.ascontiguousarray(prior_llr, dtype=np.float32)
+    obs_c = np.ascontiguousarray(obs_mask, dtype=np.uint64)
+    c_ptr_c = np.ascontiguousarray(c_ptr, dtype=np.int32)
+    c_idx_c = np.ascontiguousarray(c_idx, dtype=np.int32)
+    edge_v_c = np.ascontiguousarray(edge_v, dtype=np.int32)
+    v_cptr_c = np.ascontiguousarray(v_cptr, dtype=np.int32)
+    v_checks_c = np.ascontiguousarray(v_checks, dtype=np.int32)
+    fb_c = None if fallback_mask is None else np.ascontiguousarray(fallback_mask, dtype=np.uint64)
+    H_c = None if H_cols_bp is None else np.ascontiguousarray(H_cols_bp, dtype=np.uint64)
+    n_words = int(H_c.shape[1]) if H_c is not None else max(1, (int(n_det) + 63) // 64)
+    bo_c = None if base_order is None else np.ascontiguousarray(base_order, dtype=np.int32)
+
+    out_mask = np.zeros(n_shots, dtype=np.uint64)
+    out_status = np.zeros(n_shots, dtype=np.uint8)
+    out_stats = np.zeros(7, dtype=np.int64)
+    rc = lib.relay_bp_ensemble_osd_v13_batch(
+        n_shots,
+        _ptr_u8(dets_c),
+        None if fb_c is None else _ptr_u64(fb_c),
+        int(n_det),
+        int(n_err),
+        _ptr_f32(prior_c),
+        _ptr_u64(obs_c),
+        _ptr_i32(c_ptr_c),
+        _ptr_i32(c_idx_c),
+        _ptr_i32(edge_v_c),
+        _ptr_i32(v_cptr_c),
+        _ptr_i32(v_checks_c),
+        None if H_c is None else _ptr_u64(H_c),
+        n_words,
+        int(n_det if max_rank is None else max_rank),
+        int(n_legs),
+        int(leg0_iters),
+        int(leg_iters),
+        int(max_solutions),
+        float(scale),
+        float(damping),
+        float(gamma0),
+        float(gamma_low),
+        float(gamma_high),
+        1 if in_iter_mem else 0,
+        float(energy_gate),
+        float(dirty_eps),
+        float(llr_clip),
+        1 if use_osd_fallback else 0,
+        int(osd_cs_order),
+        int(osd_cs_max_weight),
+        int(osd_rank_mode),
+        1 if use_sparse_leg0 else 0,
+        int(low_wt_thresh),
+        int(conv0_extra_legs),
+        None if bo_c is None else _ptr_i32(bo_c),
+        int(seed) & 0xFFFFFFFFFFFFFFFF,
+        int(n_threads),
+        _ptr_u64(out_mask),
+        _ptr_u8(out_status),
+        out_stats.ctypes.data_as(ctypes.POINTER(ctypes.c_int64)),
+    )
+    if rc != 0:
+        raise RuntimeError(f"native relay_bp_ensemble_osd_v13_batch failed with code {rc}")
+    stats = {
+        "n_trivial": int(out_stats[0]),
+        "n_leg0_conv": int(out_stats[1]),
+        "n_relay_conv": int(out_stats[2]),
+        "n_osd_called": int(out_stats[3]),
+        "n_osd_solved": int(out_stats[4]),
+        "total_legs_run": int(out_stats[5]),
+        "n_fast_exits": int(out_stats[6]),
+    }
+    return out_mask, out_status, stats
+
+
 __all__ = [
     "build_native",
     "cpp_available",
@@ -632,4 +760,5 @@ __all__ = [
     "osd0_batch",
     "relay_bp_batch",
     "relay_bp_ensemble_osd_batch",
+    "relay_bp_ensemble_osd_v13_batch",
 ]

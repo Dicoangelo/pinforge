@@ -9,6 +9,10 @@
 //   - relay_bp_ensemble_osd_batch (v1.2: per-iter disordered memory Relay-BP +
 //                                  ensemble-averaged cavity marginal ranking +
 //                                  bitpacked uint64_t GF(2) OSD-CS order 1..4)
+//   - relay_bp_ensemble_osd_v13_batch (v1.3: exact sparse memory queue,
+//                                      branchless min-sum, adaptive low-weight
+//                                      fast-exit, configurable conv0_extra_legs,
+//                                      and widened uint64_t OSD-CS sweep)
 
 #include <algorithm>
 #include <atomic>
@@ -34,7 +38,7 @@ inline int32_t ctz64(uint64_t x) {
 #endif
 }
 
-inline int32_t popcount64(uint64_t x) {
+[[maybe_unused]] inline int32_t popcount64(uint64_t x) {
 #if defined(__GNUC__) || defined(__clang__)
     return __builtin_popcountll(x);
 #else
@@ -1463,7 +1467,10 @@ bool solve_osd_cs_v12(
     int32_t rank_mode,
     OsdV12Scratch& sc,
     uint64_t& out_obs,
-    float& out_energy
+    float& out_energy,
+    int32_t n2_cap = 20,
+    int32_t n3_cap = 10,
+    int32_t n4_cap = 8
 ) {
     const int32_t rank_cap = std::max(1, std::min(max_rank, n_det));
     const int32_t u_words = std::max(1, (rank_cap + 63) / 64);
@@ -1712,9 +1719,9 @@ bool solve_osd_cs_v12(
             eval_candidate(tmp_u, base_free_en + delta_e, base_free_ob ^ sc.free_o[static_cast<size_t>(fi)], best_e, best_o);
         }
 
-        // Weight-2 sweep over top min(n_free, 20)
+        // Weight-2 sweep over top min(n_free, n2_cap)
         if (cs_max_weight >= 2) {
-            int32_t n2 = std::min(n_free, 20);
+            int32_t n2 = std::min(n_free, n2_cap);
             for (int32_t f1 = 0; f1 < n2; ++f1) {
                 if (!sc.free_ok[static_cast<size_t>(f1)]) continue;
                 const uint64_t* fu1 = sc.free_u.data() + static_cast<size_t>(f1) * static_cast<size_t>(u_words);
@@ -1735,9 +1742,9 @@ bool solve_osd_cs_v12(
             }
         }
 
-        // Weight-3 sweep over top min(n_free, 10) -> at most 120 triples
+        // Weight-3 sweep over top min(n_free, n3_cap)
         if (cs_max_weight >= 3) {
-            int32_t n3 = std::min(n_free, 10);
+            int32_t n3 = std::min(n_free, n3_cap);
             for (int32_t f1 = 0; f1 < n3; ++f1) {
                 if (!sc.free_ok[static_cast<size_t>(f1)]) continue;
                 const uint64_t* fu1 = sc.free_u.data() + static_cast<size_t>(f1) * static_cast<size_t>(u_words);
@@ -1764,9 +1771,9 @@ bool solve_osd_cs_v12(
             }
         }
 
-        // Weight-4 sweep over top min(n_free, 8) -> at most 70 quads
+        // Weight-4 sweep over top min(n_free, n4_cap)
         if (cs_max_weight >= 4) {
-            int32_t n4 = std::min(n_free, 8);
+            int32_t n4 = std::min(n_free, n4_cap);
             for (int32_t f1 = 0; f1 < n4; ++f1) {
                 if (!sc.free_ok[static_cast<size_t>(f1)]) continue;
                 const uint64_t* fu1 = sc.free_u.data() + static_cast<size_t>(f1) * static_cast<size_t>(u_words);
@@ -1805,6 +1812,330 @@ bool solve_osd_cs_v12(
     out_obs = best_o;
     out_energy = best_e;
     return true;
+}
+
+// v1.3 scratch buffers for exact sparse memory-BP variable queue.
+struct MemQueueScratch {
+    std::vector<int32_t> q_cur;
+    std::vector<int32_t> q_next;
+    std::vector<uint32_t> v_epoch;
+    std::vector<uint32_t> v_next_epoch;
+    uint32_t cur_ep = 1U;
+    uint32_t next_ep = 1U;
+
+    void init(int32_t n_err) {
+        q_cur.reserve(static_cast<size_t>(n_err));
+        q_next.reserve(static_cast<size_t>(n_err));
+        v_epoch.assign(static_cast<size_t>(n_err), 0U);
+        v_next_epoch.assign(static_cast<size_t>(n_err), 0U);
+        cur_ep = 1U;
+        next_ep = 1U;
+    }
+
+    inline uint32_t bump_cur() {
+        uint32_t ep = ++cur_ep;
+        if (ep == 0U) {
+            std::fill(v_epoch.begin(), v_epoch.end(), 0U);
+            ep = ++cur_ep;
+        }
+        return ep;
+    }
+
+    inline uint32_t bump_next() {
+        uint32_t ep = ++next_ep;
+        if (ep == 0U) {
+            std::fill(v_next_epoch.begin(), v_next_epoch.end(), 0U);
+            ep = ++next_ep;
+        }
+        return ep;
+    }
+
+    inline void push_cur(int32_t v, uint32_t ep) {
+        if (v_epoch[static_cast<size_t>(v)] != ep) {
+            v_epoch[static_cast<size_t>(v)] = ep;
+            q_cur.push_back(v);
+        }
+    }
+
+    inline void push_next(int32_t v, uint32_t ep) {
+        if (v_next_epoch[static_cast<size_t>(v)] != ep) {
+            v_next_epoch[static_cast<size_t>(v)] = ep;
+            q_next.push_back(v);
+        }
+    }
+};
+
+// Exact v1.3 dirty-bit per-iteration disordered memory Relay-BP leg:
+//   - branchless integer parity accumulation & std::fabs min-1/min-2 sweep
+//   - 8-byte word-skipping finish_solution()
+//   - exact sparse dirty-variable queue for in-iteration memory update
+//     (mathematically identical to scanning all n_err variables every iter)
+inline bool dirty_memory_relay_leg_v13(
+    const uint8_t* syn,
+    const ReorderedGraph& g,
+    const float* init_eff_prior,
+    const float* gamma_vec,
+    bool use_in_iter_mem,
+    int32_t max_iters,
+    float scale,
+    float damping,
+    float llr_clip,
+    float dirty_eps,
+    const int32_t* check_order,
+    RelayScratch& sc,
+    MemQueueScratch& mq,
+    uint64_t& out_ob,
+    float& out_en
+) {
+    const int32_t n_det = g.n_det;
+    const int32_t n_err = g.n_err;
+    const int32_t K = g.K;
+    const int32_t* c_ptr = g.c_ptr;
+    const int32_t* ce_v = g.ce_v.data();
+    const int32_t* v_cptr = g.v_cptr;
+    const int32_t* v_checks = g.v_checks;
+    const float* prior_llr = g.prior_llr;
+    const uint64_t* obs_mask = g.obs_mask;
+
+    float* c2v = sc.c2v.data();
+    float* tot_llr = sc.tot_llr.data();
+    float* eff_prior = sc.eff_prior.data();
+    uint8_t* hard = sc.hard.data();
+    uint8_t* syn_res = sc.syn_res.data();
+    uint8_t* dirty = sc.dirty.data();
+    uint8_t* next_dirty = sc.next_dirty.data();
+
+    std::memset(c2v, 0, static_cast<size_t>(K) * sizeof(float));
+
+    int32_t n_unsat = 0;
+    for (int32_t c = 0; c < n_det; ++c) {
+        uint8_t sv = syn[c];
+        syn_res[c] = sv;
+        n_unsat += sv;
+        dirty[c] = 1;
+        next_dirty[c] = 0;
+    }
+
+    uint32_t mem_ep = 0U;
+    if (use_in_iter_mem && gamma_vec != nullptr) {
+        mq.q_cur.clear();
+        mem_ep = mq.bump_cur();
+    }
+
+    for (int32_t v = 0; v < n_err; ++v) {
+        float ep = init_eff_prior[v];
+        eff_prior[v] = ep;
+        tot_llr[v] = ep;
+        if (mem_ep != 0U) {
+            float diff = ep - prior_llr[v];
+            if (diff > 1e-6f || diff < -1e-6f) {
+                mq.push_cur(v, mem_ep);
+            }
+        }
+        if (ep < 0.0f) {
+            hard[v] = 1;
+            int32_t vs = v_cptr[v];
+            int32_t ve = v_cptr[v + 1];
+            for (int32_t q = vs; q < ve; ++q) {
+                int32_t cc = v_checks[q];
+                uint8_t prev = syn_res[cc];
+                syn_res[cc] = prev ^ 1U;
+                n_unsat += prev ? -1 : 1;
+            }
+        } else {
+            hard[v] = 0;
+        }
+    }
+
+    auto finish_solution = [&]() {
+        float en = 0.0f;
+        uint64_t ob = 0ULL;
+        int32_t v = 0;
+        while (v + 8 <= n_err) {
+            uint64_t w;
+            std::memcpy(&w, hard + v, 8);
+            if (w != 0ULL) {
+                for (int32_t k = 0; k < 8; ++k) {
+                    if (hard[v + k]) {
+                        en += prior_llr[v + k];
+                        ob ^= obs_mask[v + k];
+                    }
+                }
+            }
+            v += 8;
+        }
+        for (; v < n_err; ++v) {
+            if (hard[v]) {
+                en += prior_llr[v];
+                ob ^= obs_mask[v];
+            }
+        }
+        out_ob = ob;
+        out_en = en;
+    };
+
+    if (n_unsat == 0) {
+        finish_solution();
+        return true;
+    }
+
+    const float od_f = 1.0f - damping;
+    const bool use_damp = (damping > 0.0f);
+    const bool do_mem = (use_in_iter_mem && gamma_vec != nullptr);
+    const bool unit_scale = (scale == 1.0f);
+    float v2c_stack[256];
+
+    for (int32_t it = 0; it < max_iters; ++it) {
+        bool any_dirty = false;
+        const bool damp_now = use_damp && (it > 0);
+        uint32_t next_mem_ep = 0U;
+        if (do_mem) {
+            mq.q_next.clear();
+            next_mem_ep = mq.bump_next();
+        }
+
+        for (int32_t oi = 0; oi < n_det; ++oi) {
+            int32_t c = check_order[oi];
+            if (!dirty[c]) continue;
+            int32_t s = c_ptr[c];
+            int32_t deg = c_ptr[c + 1] - s;
+            if (deg == 0) continue;
+
+            float* v2c = v2c_stack;
+            if (deg > 256) {
+                if (static_cast<int32_t>(sc.v2c_heap.size()) < deg) {
+                    sc.v2c_heap.resize(static_cast<size_t>(deg));
+                }
+                v2c = sc.v2c_heap.data();
+            }
+
+            const int32_t* ce_s = ce_v + s;
+            float* c2v_s = c2v + s;
+
+            uint32_t par = syn[c] ? 1U : 0U;
+            float min1 = 1e30f;
+            float min2 = 1e30f;
+            int32_t idx1 = 0;
+            for (int32_t j = 0; j < deg; ++j) {
+                float val = tot_llr[ce_s[j]] - c2v_s[j];
+                v2c[j] = val;
+                par ^= (val < 0.0f) ? 1U : 0U;
+                float av = std::fabs(val);
+                if (av < min1) {
+                    min2 = min1;
+                    min1 = av;
+                    idx1 = j;
+                } else if (av < min2) {
+                    min2 = av;
+                }
+            }
+
+            const float s_min1 = unit_scale ? min1 : (scale * min1);
+            const float s_min2 = unit_scale ? min2 : (scale * min2);
+            const float c_min1 = (s_min1 > llr_clip) ? llr_clip : s_min1;
+            const float c_min2 = (s_min2 > llr_clip) ? llr_clip : s_min2;
+
+            for (int32_t j = 0; j < deg; ++j) {
+                float val = v2c[j];
+                uint32_t edge_neg = par ^ ((val < 0.0f) ? 1U : 0U);
+                float mag = (j == idx1) ? c_min2 : c_min1;
+                float nm = edge_neg ? -mag : mag;
+                float old_c = c2v_s[j];
+                if (damp_now) {
+                    nm = damping * old_c + od_f * nm;
+                }
+                float delta = nm - old_c;
+                if (delta > dirty_eps || delta < -dirty_eps) {
+                    int32_t v = ce_s[j];
+                    c2v_s[j] = nm;
+                    float new_t = tot_llr[v] + delta;
+                    tot_llr[v] = new_t;
+                    if (do_mem) {
+                        mq.push_cur(v, mem_ep);
+                    }
+                    uint8_t new_h = (new_t < 0.0f) ? 1U : 0U;
+                    int32_t vs = v_cptr[v];
+                    int32_t ve = v_cptr[v + 1];
+                    if (new_h != hard[v]) {
+                        hard[v] = new_h;
+                        for (int32_t q = vs; q < ve; ++q) {
+                            int32_t cc = v_checks[q];
+                            uint8_t prev = syn_res[cc];
+                            syn_res[cc] = prev ^ 1U;
+                            n_unsat += prev ? -1 : 1;
+                            next_dirty[cc] = 1;
+                        }
+                    } else {
+                        for (int32_t q = vs; q < ve; ++q) {
+                            next_dirty[v_checks[q]] = 1;
+                        }
+                    }
+                    any_dirty = true;
+                }
+            }
+            if (n_unsat == 0) {
+                finish_solution();
+                return true;
+            }
+        }
+
+        // Exact sparse per-iteration disordered memory-BP update (arXiv:2506.01779).
+        if (do_mem) {
+            const size_t qn = mq.q_cur.size();
+            for (size_t qi = 0; qi < qn; ++qi) {
+                int32_t v = mq.q_cur[qi];
+                float gv = gamma_vec[v];
+                if (gv == 0.0f) continue;
+                float m_prev = tot_llr[v];
+                if (m_prev > llr_clip) m_prev = llr_clip;
+                else if (m_prev < -llr_clip) m_prev = -llr_clip;
+                float new_ep = (1.0f - gv) * prior_llr[v] + gv * m_prev;
+                if (new_ep > llr_clip) new_ep = llr_clip;
+                else if (new_ep < -llr_clip) new_ep = -llr_clip;
+                float dep = new_ep - eff_prior[v];
+                if (dep > dirty_eps || dep < -dirty_eps) {
+                    eff_prior[v] = new_ep;
+                    float new_t = tot_llr[v] + dep;
+                    tot_llr[v] = new_t;
+                    mq.push_next(v, next_mem_ep);
+                    uint8_t new_h = (new_t < 0.0f) ? 1U : 0U;
+                    int32_t vs = v_cptr[v];
+                    int32_t ve = v_cptr[v + 1];
+                    if (new_h != hard[v]) {
+                        hard[v] = new_h;
+                        for (int32_t q = vs; q < ve; ++q) {
+                            int32_t cc = v_checks[q];
+                            uint8_t prev = syn_res[cc];
+                            syn_res[cc] = prev ^ 1U;
+                            n_unsat += prev ? -1 : 1;
+                            next_dirty[cc] = 1;
+                        }
+                    } else {
+                        for (int32_t q = vs; q < ve; ++q) {
+                            next_dirty[v_checks[q]] = 1;
+                        }
+                    }
+                    any_dirty = true;
+                }
+            }
+            if (n_unsat == 0) {
+                finish_solution();
+                return true;
+            }
+            mq.q_cur.swap(mq.q_next);
+            std::swap(mq.v_epoch, mq.v_next_epoch);
+            std::swap(mq.cur_ep, mq.next_ep);
+            mem_ep = next_mem_ep;
+        }
+
+        if (!any_dirty) break;
+        std::swap(dirty, next_dirty);
+        std::memset(next_dirty, 0, static_cast<size_t>(n_det));
+    }
+
+    out_ob = 0ULL;
+    out_en = 1e30f;
+    return false;
 }
 
 }  // namespace
@@ -2345,6 +2676,285 @@ int32_t relay_bp_ensemble_osd_batch(
         out_stats[3] = st_osd_called.load(std::memory_order_relaxed);
         out_stats[4] = st_osd_solved.load(std::memory_order_relaxed);
         out_stats[5] = st_legs_total.load(std::memory_order_relaxed);
+    }
+    return 0;
+}
+
+int32_t relay_bp_ensemble_osd_v13_batch(
+    int32_t n_shots,
+    const uint8_t* dets,
+    const uint64_t* fallback_mask,
+    int32_t n_det,
+    int32_t n_err,
+    const float* prior_llr,
+    const uint64_t* obs_mask,
+    const int32_t* c_ptr,
+    const int32_t* c_idx,
+    const int32_t* edge_v,
+    const int32_t* v_cptr,
+    const int32_t* v_checks,
+    const uint64_t* H_cols_bp,
+    int32_t n_words,
+    int32_t max_rank,
+    int32_t n_legs,
+    int32_t leg0_iters,
+    int32_t leg_iters,
+    int32_t max_solutions,
+    float scale,
+    float damping,
+    float gamma0,
+    float gamma_low,
+    float gamma_high,
+    int32_t in_iter_mem,
+    float energy_gate,
+    float dirty_eps,
+    float llr_clip,
+    int32_t use_osd_fallback,
+    int32_t osd_cs_order,
+    int32_t osd_cs_max_weight,
+    int32_t osd_rank_mode,
+    int32_t use_sparse_leg0,
+    int32_t low_wt_thresh,
+    int32_t conv0_extra_legs,
+    const int32_t* base_order,
+    uint64_t seed,
+    int32_t n_threads,
+    uint64_t* out_preds_mask,
+    uint8_t* out_status,
+    int64_t* out_stats
+) {
+    if (n_shots <= 0 || n_det <= 0 || n_err <= 0 || dets == nullptr) return -1;
+    if (use_osd_fallback && H_cols_bp == nullptr) return -2;
+
+    ReorderedGraph g = build_reordered_graph(
+        n_det, n_err, c_ptr, c_idx, edge_v, v_cptr, v_checks,
+        prior_llr, obs_mask, base_order, scale, llr_clip, false
+    );
+    const float g_span = gamma_high - gamma_low;
+    const int32_t rank_lim = (max_rank > 0 && max_rank <= n_det) ? max_rank : n_det;
+    const int32_t nw = (n_words > 0) ? n_words : std::max(1, (n_det + 63) / 64);
+    const int32_t n2_cap = (osd_cs_order >= 32) ? 32 : 20;
+    const int32_t n3_cap = (osd_cs_order >= 32) ? 12 : 10;
+    const int32_t n4_cap = (osd_cs_order >= 32) ? 9 : 8;
+    const int32_t extra_lim = (conv0_extra_legs < 0) ? n_legs : conv0_extra_legs;
+
+    std::atomic<int64_t> st_trivial{0};
+    std::atomic<int64_t> st_leg0{0};
+    std::atomic<int64_t> st_relay{0};
+    std::atomic<int64_t> st_osd_called{0};
+    std::atomic<int64_t> st_osd_solved{0};
+    std::atomic<int64_t> st_legs_total{0};
+    std::atomic<int64_t> st_fast_exits{0};
+
+    parallel_for_dynamic(n_shots, n_threads, [&](int32_t start, int32_t end) {
+        RelayScratch sc;
+        init_relay_scratch(sc, n_det, n_err, g.K);
+        MemQueueScratch mq;
+        mq.init(n_err);
+        std::vector<float> gamma_vec(static_cast<size_t>(n_err), 0.0f);
+        std::vector<float> init_ep(static_cast<size_t>(n_err), 0.0f);
+        std::vector<float> ens_sum(static_cast<size_t>(n_err), 0.0f);
+        std::vector<float> ens_avg(static_cast<size_t>(n_err), 0.0f);
+        OsdV12Scratch osd_sc;
+
+        int64_t loc_trivial = 0;
+        int64_t loc_leg0 = 0;
+        int64_t loc_relay = 0;
+        int64_t loc_osd_called = 0;
+        int64_t loc_osd_solved = 0;
+        int64_t loc_legs_total = 0;
+        int64_t loc_fast_exits = 0;
+
+        for (int32_t i = start; i < end; ++i) {
+            const uint8_t* syn = dets + static_cast<size_t>(i) * static_cast<size_t>(n_det);
+            if (is_trivial_syndrome(syn, n_det)) {
+                out_preds_mask[i] = 0ULL;
+                out_status[i] = 1;
+                ++loc_trivial;
+                continue;
+            }
+
+            const int32_t syn_wt = (low_wt_thresh > 0) ? count_syndrome_weight(syn, n_det) : (low_wt_thresh + 1);
+            const bool is_low_wt = (low_wt_thresh > 0 && syn_wt <= low_wt_thresh);
+            const int32_t eff_max_sols = is_low_wt ? 1 : max_solutions;
+
+            uint64_t best_ob = 0ULL;
+            float best_en = 1e30f;
+            int32_t n_sols = 0;
+            bool conv0 = false;
+            uint64_t ob0 = 0ULL;
+            float en0 = 1e30f;
+            uint32_t leg0_te = 0U;
+            ++loc_legs_total;
+
+            const bool leg0_sparse = (use_sparse_leg0 != 0 && (gamma0 == 0.0f || is_low_wt));
+            if (leg0_sparse) {
+                conv0 = dirty_relay_leg_sparse(
+                    syn, g, leg0_iters, scale, damping, llr_clip, dirty_eps, sc, ob0, en0, leg0_te
+                );
+                if (conv0) {
+                    if (eff_max_sols <= 1 || en0 <= energy_gate) {
+                        out_preds_mask[i] = ob0;
+                        out_status[i] = 1;
+                        ++loc_leg0;
+                        if (is_low_wt) ++loc_fast_exits;
+                        continue;
+                    }
+                    best_en = en0;
+                    best_ob = ob0;
+                    n_sols = 1;
+                }
+            } else {
+                std::memcpy(sc.order.data(), g.base_order.data(), static_cast<size_t>(n_det) * sizeof(int32_t));
+                const bool use_g0 = (gamma0 != 0.0f && in_iter_mem != 0);
+                if (use_g0) {
+                    std::fill(gamma_vec.begin(), gamma_vec.end(), gamma0);
+                }
+                conv0 = dirty_memory_relay_leg_v13(
+                    syn, g, prior_llr,
+                    use_g0 ? gamma_vec.data() : nullptr,
+                    use_g0,
+                    leg0_iters, scale, damping, llr_clip, dirty_eps,
+                    sc.order.data(), sc, mq, ob0, en0
+                );
+                if (conv0) {
+                    if (eff_max_sols <= 1 || en0 <= energy_gate) {
+                        out_preds_mask[i] = ob0;
+                        out_status[i] = 1;
+                        ++loc_leg0;
+                        if (is_low_wt) ++loc_fast_exits;
+                        continue;
+                    }
+                    best_en = en0;
+                    best_ob = ob0;
+                    n_sols = 1;
+                }
+            }
+
+            // Initialize relay memory and ensemble LLR accumulator from Leg-0 posterior.
+            std::memcpy(sc.order.data(), g.base_order.data(), static_cast<size_t>(n_det) * sizeof(int32_t));
+            int32_t ens_count = 1;
+            if (leg0_sparse) {
+                std::memcpy(sc.prev_margin.data(), prior_llr, static_cast<size_t>(n_err) * sizeof(float));
+                std::memcpy(ens_sum.data(), prior_llr, static_cast<size_t>(n_err) * sizeof(float));
+                for (int32_t v : sc.touched_v) {
+                    float m = sc.tot_llr[static_cast<size_t>(v)];
+                    if (m > llr_clip) m = llr_clip;
+                    else if (m < -llr_clip) m = -llr_clip;
+                    sc.prev_margin[static_cast<size_t>(v)] = m;
+                    ens_sum[static_cast<size_t>(v)] = m;
+                }
+                (void)leg0_te;
+            } else {
+                for (int32_t v = 0; v < n_err; ++v) {
+                    float m = sc.tot_llr[static_cast<size_t>(v)];
+                    if (m > llr_clip) m = llr_clip;
+                    else if (m < -llr_clip) m = -llr_clip;
+                    sc.prev_margin[static_cast<size_t>(v)] = m;
+                    ens_sum[static_cast<size_t>(v)] = m;
+                }
+            }
+
+            // Multi-leg disordered-memory Relay-BP ensemble.
+            uint64_t rng_state = seed ^ (static_cast<uint64_t>(i + 1) * 0x9E3779B97F4A7C15ULL);
+            for (int32_t leg = 1; leg < n_legs; ++leg) {
+                for (int32_t v = 0; v < n_err; ++v) {
+                    rng_state += 0x9E3779B97F4A7C15ULL;
+                    float gm = gamma_low + g_span * hash_rand_f32(rng_state);
+                    gamma_vec[static_cast<size_t>(v)] = gm;
+                    float ep = (1.0f - gm) * prior_llr[v] + gm * sc.prev_margin[static_cast<size_t>(v)];
+                    if (ep > llr_clip) ep = llr_clip;
+                    else if (ep < -llr_clip) ep = -llr_clip;
+                    init_ep[static_cast<size_t>(v)] = ep;
+                }
+                for (int32_t idx = n_det - 1; idx > 0; --idx) {
+                    rng_state += 0x9E3779B97F4A7C15ULL;
+                    int32_t j = static_cast<int32_t>(hash_rand_f32(rng_state) * static_cast<float>(idx + 1));
+                    if (j > idx) j = idx;
+                    std::swap(sc.order[static_cast<size_t>(idx)], sc.order[static_cast<size_t>(j)]);
+                }
+
+                uint64_t ob_l = 0ULL;
+                float en_l = 1e30f;
+                ++loc_legs_total;
+                bool conv_l = dirty_memory_relay_leg_v13(
+                    syn, g, init_ep.data(),
+                    in_iter_mem ? gamma_vec.data() : nullptr,
+                    (in_iter_mem != 0),
+                    leg_iters, scale, damping, llr_clip, dirty_eps,
+                    sc.order.data(), sc, mq, ob_l, en_l
+                );
+                if (conv_l) {
+                    ++n_sols;
+                    if (en_l < best_en) {
+                        best_en = en_l;
+                        best_ob = ob_l;
+                    }
+                    if (n_sols >= eff_max_sols) break;
+                } else {
+                    for (int32_t v = 0; v < n_err; ++v) {
+                        float m = sc.tot_llr[static_cast<size_t>(v)];
+                        if (m > llr_clip) m = llr_clip;
+                        else if (m < -llr_clip) m = -llr_clip;
+                        sc.prev_margin[static_cast<size_t>(v)] =
+                            0.5f * sc.prev_margin[static_cast<size_t>(v)] + 0.5f * m;
+                        ens_sum[static_cast<size_t>(v)] += m;
+                    }
+                    ++ens_count;
+                }
+                if (conv0 && leg >= extra_lim) break;
+            }
+
+            if (n_sols > 0) {
+                out_preds_mask[i] = best_ob;
+                out_status[i] = 1;
+                if (conv0) ++loc_leg0;
+                else ++loc_relay;
+            } else if (use_osd_fallback) {
+                ++loc_osd_called;
+                const float inv_c = 1.0f / static_cast<float>(std::max(1, ens_count));
+                for (int32_t v = 0; v < n_err; ++v) {
+                    ens_avg[static_cast<size_t>(v)] = ens_sum[static_cast<size_t>(v)] * inv_c;
+                }
+                uint64_t ob_osd = 0ULL;
+                float en_osd = 1e30f;
+                bool ok = solve_osd_cs_v12(
+                    syn, n_det, n_err, nw, rank_lim, ens_avg.data(),
+                    prior_llr, obs_mask, H_cols_bp,
+                    osd_cs_order, osd_cs_max_weight, osd_rank_mode,
+                    osd_sc, ob_osd, en_osd, n2_cap, n3_cap, n4_cap
+                );
+                if (ok) {
+                    out_preds_mask[i] = ob_osd;
+                    out_status[i] = 2;
+                    ++loc_osd_solved;
+                } else {
+                    out_preds_mask[i] = (fallback_mask != nullptr) ? fallback_mask[i] : 0ULL;
+                    out_status[i] = 0;
+                }
+            } else {
+                out_preds_mask[i] = (fallback_mask != nullptr) ? fallback_mask[i] : 0ULL;
+                out_status[i] = 0;
+            }
+        }
+
+        st_trivial.fetch_add(loc_trivial, std::memory_order_relaxed);
+        st_leg0.fetch_add(loc_leg0, std::memory_order_relaxed);
+        st_relay.fetch_add(loc_relay, std::memory_order_relaxed);
+        st_osd_called.fetch_add(loc_osd_called, std::memory_order_relaxed);
+        st_osd_solved.fetch_add(loc_osd_solved, std::memory_order_relaxed);
+        st_legs_total.fetch_add(loc_legs_total, std::memory_order_relaxed);
+        st_fast_exits.fetch_add(loc_fast_exits, std::memory_order_relaxed);
+    });
+
+    if (out_stats != nullptr) {
+        out_stats[0] = st_trivial.load(std::memory_order_relaxed);
+        out_stats[1] = st_leg0.load(std::memory_order_relaxed);
+        out_stats[2] = st_relay.load(std::memory_order_relaxed);
+        out_stats[3] = st_osd_called.load(std::memory_order_relaxed);
+        out_stats[4] = st_osd_solved.load(std::memory_order_relaxed);
+        out_stats[5] = st_legs_total.load(std::memory_order_relaxed);
+        out_stats[6] = st_fast_exits.load(std::memory_order_relaxed);
     }
     return 0;
 }

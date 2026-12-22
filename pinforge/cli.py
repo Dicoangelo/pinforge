@@ -1,4 +1,4 @@
-"""Unified command-line interface for PinForge v1.2.0."""
+"""Unified command-line interface for PinForge v1.3.0."""
 
 from __future__ import annotations
 
@@ -78,6 +78,7 @@ def _probe_live_index(ratio: int = 16) -> tuple[bool, int | None]:
 def _probe_environment() -> dict[str, Any]:
     stim_ver = _package_version("stim")
     pm_ver = _package_version("pymatching")
+    sinter_ver = _package_version("sinter")
     numba_ver = _package_version("numba")
     qec_ready = bool(stim_ver and pm_ver)
     try:
@@ -93,6 +94,9 @@ def _probe_environment() -> dict[str, Any]:
     qwen_ready = (_BENCHMARKS_DIR / "qwen_kvcache_results.json").is_file()
     qec_sota_ready = (_BENCHMARKS_DIR / "qec_sota_v12_results.json").is_file()
     kv_sota_ready = (_BENCHMARKS_DIR / "kv_sota_v12_results.json").is_file()
+    qec_v13_ready = (_BENCHMARKS_DIR / "qec_v13_sota_results.json").is_file()
+    kv_gpu_results_ready = (_BENCHMARKS_DIR / "kv_v13_gpu_results.json").is_file()
+    sinter_plugin_ready = bool(sinter_ver and stim_ver and cpp_ready)
     papers_ready = all((_PAPERS_DIR / name).is_file() for name in _PAPER_FILES)
     live_idx_ready, live_idx_n_vec = _probe_live_index(16)
 
@@ -100,13 +104,17 @@ def _probe_environment() -> dict[str, Any]:
         "version": __version__,
         "stim_version": stim_ver,
         "pymatching_version": pm_ver,
+        "sinter_version": sinter_ver,
         "numba_version": numba_ver,
         "qec_ready": qec_ready,
         "cpp_native_ready": cpp_ready,
         "gross_code_ready": cpp_ready,
+        "sinter_plugin_ready": sinter_plugin_ready,
         "qwen_results_ready": qwen_ready,
         "qec_sota_ready": qec_sota_ready,
         "kv_sota_ready": kv_sota_ready,
+        "qec_v13_ready": qec_v13_ready,
+        "kv_gpu_results_ready": kv_gpu_results_ready,
         "papers_ready": papers_ready,
         "live_index_ready": live_idx_ready,
         "live_index_n_vectors": live_idx_n_vec,

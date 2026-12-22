@@ -1,4 +1,4 @@
-"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.2.0."""
+"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.3.0."""
 
 from __future__ import annotations
 
@@ -70,9 +70,13 @@ def _health_payload() -> dict[str, Any]:
     env = _probe_environment()
     qec_sota_ok = (_BENCHMARKS_DIR / "qec_sota_v12_results.json").is_file()
     kv_sota_ok = (_BENCHMARKS_DIR / "kv_sota_v12_results.json").is_file()
+    qec_v13_ok = (_BENCHMARKS_DIR / "qec_v13_sota_results.json").is_file()
+    kv_v13_ok = (_BENCHMARKS_DIR / "kv_v13_gpu_results.json").is_file()
     papers_ok = all((_PAPERS_DIR / name).is_file() for name in _ALLOWED_PAPERS)
     env["qec_sota_ready"] = qec_sota_ok
     env["kv_sota_ready"] = kv_sota_ok
+    env["qec_v13_ready"] = qec_v13_ok
+    env["kv_gpu_results_ready"] = kv_v13_ok
     env["papers_ready"] = papers_ok
     env["sealed_benchmarks_available"] = {
         "stim_qec": (_BENCHMARKS_DIR / "stim_qec_results.json").is_file(),
@@ -81,6 +85,8 @@ def _health_payload() -> dict[str, Any]:
         "qwen_kvcache": (_BENCHMARKS_DIR / "qwen_kvcache_results.json").is_file(),
         "qec_sota_v12": qec_sota_ok,
         "kv_sota_v12": kv_sota_ok,
+        "qec_v13_sota": qec_v13_ok,
+        "kv_v13_gpu": kv_v13_ok,
     }
     return env
 
@@ -92,6 +98,8 @@ def _sealed_results_payload() -> dict[str, Any]:
     qwen_kv = _load_sealed_benchmark("qwen_kvcache_results.json")
     qec_sota = _load_sealed_benchmark("qec_sota_v12_results.json")
     kv_sota = _load_sealed_benchmark("kv_sota_v12_results.json")
+    qec_v13 = _load_sealed_benchmark("qec_v13_sota_results.json")
+    kv_v13 = _load_sealed_benchmark("kv_v13_gpu_results.json")
     return {
         "version": __version__,
         "stim_qec": qec if qec is not None else {"available": False},
@@ -100,6 +108,8 @@ def _sealed_results_payload() -> dict[str, Any]:
         "qwen_kvcache": qwen_kv if qwen_kv is not None else {"available": False},
         "qec_sota_v12": qec_sota if qec_sota is not None else {"available": False},
         "kv_sota_v12": kv_sota if kv_sota is not None else {"available": False},
+        "qec_v13_sota": qec_v13 if qec_v13 is not None else {"available": False},
+        "kv_v13_gpu": kv_v13 if kv_v13 is not None else {"available": False},
     }
 
 

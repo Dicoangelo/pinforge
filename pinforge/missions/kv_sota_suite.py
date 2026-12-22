@@ -82,6 +82,7 @@ _QJL_ATTN_NAME = "pinforge_qjl_asym"
 SOTA_METHODS_ORDERED: tuple[str, ...] = (
     "kivi_2024",
     "kvquant_nuq_2024",
+    "kvquant_1pct_sparse",
     "qjl_2025",
     "polar_hadamard_2025",
     "pinforge_quasiquant_v12",
@@ -280,6 +281,103 @@ def _pack_kvquant_nuq(
     return x_hat, total_bytes, quant_ms, dequant_ms
 
 
+def _pack_kvquant_1pct_sparse(
+    arr: np.ndarray,
+    bits: int,
+    axis: int,
+    *,
+    sparse_frac: float = 0.01,
+) -> tuple[np.ndarray, int, float, float]:
+    """NeurIPS 2024 KVQuant Dense-and-Sparse NUQ with exact 1% FP16 outlier reserve.
+
+    Along `axis` (axis=1 per-channel for K, axis=-1 per-token for V):
+    1. Normalizes robustly via per-slice (median, MAD) and isolates the exact top
+       `sparse_frac` (1.00% of elements) outliers by |x - med| / MAD across the layer,
+       storing them uncompressed in FP16 CSR format.
+    2. Fits slice (mu, std) and the layer-shared 1D empirical Lloyd-Max codebook strictly
+       on the remaining ~99% inlier values so outliers never distort quantization bins.
+    3. Counts EVERY byte honestly:
+       - dense uint8 packed codes: ceil(H * T * D * bits / 8)
+       - dense FP16 (mu, std): 4 * H * M bytes
+       - layer-shared FP16 centroid codebook: 2 * 2^b bytes
+       - sparse FP16 outlier values: 2 * nnz bytes
+       - sparse column indices: 2 * nnz bytes (uint16 for len < 65,536, else uint32)
+       - sparse CSR row pointers: (H * M + 1) * (2 B if nnz < 65,535 else 4 B)
+    """
+    tq0 = time.perf_counter()
+    h, t, d = arr.shape
+    x = np.ascontiguousarray(np.swapaxes(arr, axis, -1), dtype=np.float32)  # (H, M, L)
+    _, m_rows, l_len = x.shape
+
+    med = np.median(x, axis=-1, keepdims=True)
+    dev_abs = np.abs(x - med)
+    mad = np.maximum(np.median(dev_abs, axis=-1, keepdims=True) * np.float32(1.4826), np.float32(1e-6))
+    score_flat = (dev_abs / mad).ravel()
+    nnz_target = max(1, int(round(sparse_frac * x.size)))
+    idx_top = np.argpartition(score_flat, score_flat.size - nnz_target)[score_flat.size - nnz_target :]
+    outlier_mask = np.zeros(score_flat.size, dtype=bool)
+    outlier_mask[idx_top] = True
+    outlier_mask = outlier_mask.reshape(x.shape)
+    inlier_mask = ~outlier_mask
+
+    inlier_counts = np.maximum(inlier_mask.sum(axis=-1, keepdims=True).astype(np.float32), 1.0)
+    mu_in = np.where(inlier_mask, x, 0.0).sum(axis=-1, keepdims=True) / inlier_counts
+    var_in = np.where(inlier_mask, (x - mu_in) ** 2, 0.0).sum(axis=-1, keepdims=True) / inlier_counts
+    mu_fp16 = mu_in.astype(np.float16)
+    std_fp16 = np.sqrt(np.maximum(var_in, 1e-12)).astype(np.float16)
+    mu_f = mu_fp16.astype(np.float32)
+    std_f = np.maximum(std_fp16.astype(np.float32), 1e-6)
+
+    norm_inliers_full = np.where(inlier_mask, (x - mu_f) / std_f, 0.0)
+    inlier_vals = norm_inliers_full[inlier_mask]
+    codebook_fp16 = _fit_empirical_lloyd_max_1d(inlier_vals, bits=bits)
+    cb_f = codebook_fp16.astype(np.float32)
+    thresholds = 0.5 * (cb_f[:-1] + cb_f[1:])
+
+    codes = _quantize_thresholds(norm_inliers_full.reshape(-1, l_len), thresholds, bits).astype(np.uint8)
+    codes = codes.reshape(h, m_rows * l_len)
+    payload_bytes = (m_rows * l_len * bits + 7) // 8
+    packed = _bytes_from_bit_parts([_pack_nbits(codes, bits)], h, payload_bytes)
+    assert packed.dtype == np.uint8 and packed.shape == (h, payload_bytes)
+
+    # Pack exact CSR sparse outlier reserve: FP16 value + uint16/uint32 col index + row_ptr.
+    out_2d = outlier_mask.reshape(h * m_rows, l_len)
+    row_idx, col_idx = np.nonzero(out_2d)
+    nnz = int(row_idx.size)
+    sparse_vals = x.reshape(h * m_rows, l_len)[row_idx, col_idx].astype(np.float16)
+    col_dtype = np.uint16 if l_len < 65536 else np.uint32
+    rptr_dtype = np.uint16 if nnz < 65535 else np.uint32
+    sparse_cols = col_idx.astype(col_dtype)
+    row_counts = np.bincount(row_idx, minlength=h * m_rows).astype(rptr_dtype)
+    row_ptr = np.zeros(h * m_rows + 1, dtype=rptr_dtype)
+    np.cumsum(row_counts, out=row_ptr[1:])
+
+    dense_header_bytes = int(mu_fp16.nbytes + std_fp16.nbytes + codebook_fp16.nbytes)
+    sparse_bytes = int(sparse_vals.nbytes + sparse_cols.nbytes + row_ptr.nbytes)
+    total_bytes = int(packed.nbytes + dense_header_bytes + sparse_bytes)
+    quant_ms = (time.perf_counter() - tq0) * 1000.0
+
+    td0 = time.perf_counter()
+    bits_mat = _bits_from_packed_payload(packed)
+    codes_d = _unpack_nbits(bits_mat, 0, m_rows * l_len, bits).reshape(h, m_rows, l_len)
+    cb_d = codebook_fp16.astype(np.float32)
+    mu_d = mu_fp16.astype(np.float32)
+    std_d = np.maximum(std_fp16.astype(np.float32), 1e-6)
+    x_hat = mu_d + cb_d[codes_d] * std_d
+
+    # Scatter exact FP16 sparse outliers back from CSR arrays.
+    if nnz > 0:
+        x_hat_2d = x_hat.reshape(h * m_rows, l_len)
+        r_counts_d = np.diff(row_ptr.astype(np.int32))
+        r_ids_d = np.repeat(np.arange(h * m_rows, dtype=np.int32), r_counts_d)
+        x_hat_2d[r_ids_d, sparse_cols.astype(np.int32)] = sparse_vals.astype(np.float32)
+
+    x_out = np.ascontiguousarray(np.swapaxes(x_hat, axis, -1), dtype=np.float32)
+    assert x_out.shape == (h, t, d)
+    dequant_ms = (time.perf_counter() - td0) * 1000.0
+    return x_out, total_bytes, quant_ms, dequant_ms
+
+
 def _pack_fwht_lloyd_max_fast(
     arr: np.ndarray,
     bits: int,
@@ -437,6 +535,9 @@ def compress_kv_layer_sota(
     elif method == "kvquant_nuq_2024":
         kh, bk, qk, dk = _pack_kvquant_nuq(k_f, bits=bits, axis=1)
         vh, bv, qv, dv = _pack_kvquant_nuq(v_f, bits=bits, axis=-1)
+    elif method == "kvquant_1pct_sparse":
+        kh, bk, qk, dk = _pack_kvquant_1pct_sparse(k_f, bits=bits, axis=1, sparse_frac=0.01)
+        vh, bv, qv, dv = _pack_kvquant_1pct_sparse(v_f, bits=bits, axis=-1, sparse_frac=0.01)
     elif method == "qjl_2025":
         s_mat = _get_qjl_matrix(d, d, seed + layer_idx * 97 + 5003)
         if bits == 1:

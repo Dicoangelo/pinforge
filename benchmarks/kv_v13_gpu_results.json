@@ -1,0 +1,1989 @@
+{
+  "mission": "pinforge_v13_gpu_kvcache_sota",
+  "codec_name": "PinForge-QuasiQuant-v1.3-GPU",
+  "seed": 20261222,
+  "model": {
+    "model_id": "Qwen/Qwen2.5-1.5B",
+    "architecture": "Qwen2ForCausalLM",
+    "num_hidden_layers": 28,
+    "num_attention_heads": 12,
+    "num_key_value_heads": 2,
+    "head_dim": 128,
+    "device": "mps",
+    "dtype": "float16",
+    "torch_version": "2.9.1",
+    "local_files_only": true
+  },
+  "kernel_parity_and_speed": {
+    "context_tokens": 1024,
+    "num_layers": 28,
+    "fp16_kv_ram_mb": 28.0,
+    "parity_vs_v12_ref": {
+      "4x_4bit": {
+        "fwht": {
+          "max_abs_diff_k": 0.0,
+          "max_abs_diff_v": 0.030865,
+          "cosine_k_vs_v12": 1.0,
+          "cosine_v_vs_v12": 0.99999982,
+          "exact_bytes_match": true,
+          "total_bytes_layer0": 270848
+        },
+        "ortho_gemm": {
+          "max_abs_diff_k": 0.003906,
+          "max_abs_diff_v": 0.030865,
+          "cosine_k_vs_v12": 1.0,
+          "cosine_v_vs_v12": 0.99999982,
+          "exact_bytes_match": true,
+          "total_bytes_layer0": 270848
+        }
+      },
+      "8x_2bit": {
+        "fwht": {
+          "max_abs_diff_k": 0.0,
+          "max_abs_diff_v": 0.0,
+          "cosine_k_vs_v12": 1.0,
+          "cosine_v_vs_v12": 1.0,
+          "exact_bytes_match": true,
+          "total_bytes_layer0": 139776
+        },
+        "ortho_gemm": {
+          "max_abs_diff_k": 0.003906,
+          "max_abs_diff_v": 0.000244,
+          "cosine_k_vs_v12": 1.0,
+          "cosine_v_vs_v12": 1.0,
+          "exact_bytes_match": true,
+          "total_bytes_layer0": 139776
+        }
+      }
+    },
+    "speed_28l_1024tok": {
+      "4x_4bit": {
+        "v12_numpy_cpu": {
+          "quant_ms": 1315.27,
+          "dequant_ms": 623.4,
+          "total_ms": 1938.67,
+          "speedup_vs_v12_cpu": 1.0
+        },
+        "kvquant_1pct_sparse_numpy_cpu": {
+          "quant_ms": 2209.52,
+          "dequant_ms": 178.09,
+          "total_ms": 2387.61,
+          "speedup_vs_v12_cpu": 0.812
+        },
+        "pytorch_mps_fwht": {
+          "quant_ms": 187.8,
+          "dequant_ms": 157.59,
+          "total_ms": 353.38,
+          "speedup_vs_v12_cpu": 5.49,
+          "kv_ram_mb": 7.2324,
+          "effective_bpd": 4.1328
+        },
+        "pytorch_mps_ortho_gemm": {
+          "quant_ms": 90.83,
+          "dequant_ms": 34.55,
+          "total_ms": 127.35,
+          "speedup_vs_v12_cpu": 15.22,
+          "kv_ram_mb": 7.2324,
+          "effective_bpd": 4.1328
+        },
+        "mlx_fused_metal_shader": {
+          "available": true,
+          "mlx_device": "Device(gpu, 0)",
+          "quant_ms": 11.794,
+          "dequant_ms": 7.305,
+          "total_ms": 19.125,
+          "max_abs_diff_k_vs_v12": 0.0,
+          "max_abs_diff_v_vs_v12": 0.030869,
+          "speedup_vs_v12_cpu": 101.37
+        }
+      },
+      "8x_2bit": {
+        "v12_numpy_cpu": {
+          "quant_ms": 661.15,
+          "dequant_ms": 552.09,
+          "total_ms": 1213.23,
+          "speedup_vs_v12_cpu": 1.0
+        },
+        "kvquant_1pct_sparse_numpy_cpu": {
+          "quant_ms": 1254.72,
+          "dequant_ms": 98.32,
+          "total_ms": 1353.05,
+          "speedup_vs_v12_cpu": 0.897
+        },
+        "pytorch_mps_fwht": {
+          "quant_ms": 193.65,
+          "dequant_ms": 148.72,
+          "total_ms": 343.05,
+          "speedup_vs_v12_cpu": 3.54,
+          "kv_ram_mb": 3.7324,
+          "effective_bpd": 2.1328
+        },
+        "pytorch_mps_ortho_gemm": {
+          "quant_ms": 104.05,
+          "dequant_ms": 29.85,
+          "total_ms": 133.8,
+          "speedup_vs_v12_cpu": 9.07,
+          "kv_ram_mb": 3.7324,
+          "effective_bpd": 2.1328
+        },
+        "mlx_fused_metal_shader": {
+          "available": true,
+          "mlx_device": "Device(gpu, 0)",
+          "quant_ms": 7.413,
+          "dequant_ms": 4.972,
+          "total_ms": 12.552,
+          "max_abs_diff_k_vs_v12": 0.0,
+          "max_abs_diff_v_vs_v12": 0.001953,
+          "speedup_vs_v12_cpu": 96.66
+        }
+      }
+    },
+    "triton_cuda": {
+      "triton_cuda_available": false,
+      "2bit": {
+        "triton_cuda_active": false,
+        "device": "mps",
+        "bits": 2,
+        "shape": [
+          1,
+          2,
+          256,
+          128
+        ],
+        "packed_bytes_exact_match": true,
+        "max_abs_diff": 0.0,
+        "mean_abs_diff": 0.0,
+        "mean_cosine_similarity": 1.0,
+        "parity_ok": true
+      },
+      "4bit": {
+        "triton_cuda_active": false,
+        "device": "mps",
+        "bits": 4,
+        "shape": [
+          1,
+          2,
+          256,
+          128
+        ],
+        "packed_bytes_exact_match": true,
+        "max_abs_diff": 0.0,
+        "mean_abs_diff": 0.0,
+        "mean_cosine_similarity": 1.0,
+        "parity_ok": true
+      }
+    }
+  },
+  "live_model_generate": {
+    "residual_window": 32,
+    "transform": "ortho_gemm",
+    "context_scaling": {
+      "512": {
+        "prefill_tokens": 512,
+        "gen_tokens": 64,
+        "fp16_dynamic": {
+          "kv_allocated_mb": 15.7227,
+          "fp16_equiv_mb": 15.7227,
+          "packed_prefix_mb": 0.0,
+          "live_tail_fp16_mb": 15.7227,
+          "effective_bpd": 16.0,
+          "compression_ratio_vs_fp16": 1.0,
+          "prefill_s": 0.9397,
+          "total_gen_s": 7.7288,
+          "decode_s_est": 6.7891,
+          "decode_tok_s": 9.43,
+          "end_to_end_gen_tok_s": 8.28
+        },
+        "pinforge_4bit": {
+          "kv_allocated_mb": 4.6963,
+          "fp16_equiv_mb": 15.7227,
+          "packed_prefix_mb": 3.8486,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 4.7791,
+          "compression_ratio_vs_fp16": 3.3479,
+          "prefill_s": 0.9324,
+          "total_gen_s": 10.152,
+          "decode_s_est": 9.2196,
+          "decode_tok_s": 6.94,
+          "end_to_end_gen_tok_s": 6.3
+        },
+        "pinforge_2bit": {
+          "kv_allocated_mb": 2.8369,
+          "fp16_equiv_mb": 15.7227,
+          "packed_prefix_mb": 1.9893,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 2.887,
+          "compression_ratio_vs_fp16": 5.5422,
+          "prefill_s": 0.9604,
+          "total_gen_s": 7.0354,
+          "decode_s_est": 6.075,
+          "decode_tok_s": 10.53,
+          "end_to_end_gen_tok_s": 9.1
+        }
+      },
+      "1024": {
+        "prefill_tokens": 1024,
+        "gen_tokens": 64,
+        "fp16_dynamic": {
+          "kv_allocated_mb": 29.7227,
+          "fp16_equiv_mb": 29.7227,
+          "packed_prefix_mb": 0.0,
+          "live_tail_fp16_mb": 29.7227,
+          "effective_bpd": 16.0,
+          "compression_ratio_vs_fp16": 1.0,
+          "prefill_s": 1.5113,
+          "total_gen_s": 6.6515,
+          "decode_s_est": 5.1402,
+          "decode_tok_s": 12.45,
+          "end_to_end_gen_tok_s": 9.62
+        },
+        "pinforge_4bit": {
+          "kv_allocated_mb": 8.3057,
+          "fp16_equiv_mb": 29.7227,
+          "packed_prefix_mb": 7.458,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 4.471,
+          "compression_ratio_vs_fp16": 3.5786,
+          "prefill_s": 1.5587,
+          "total_gen_s": 7.2871,
+          "decode_s_est": 5.7283,
+          "decode_tok_s": 11.17,
+          "end_to_end_gen_tok_s": 8.78
+        },
+        "pinforge_2bit": {
+          "kv_allocated_mb": 4.6963,
+          "fp16_equiv_mb": 29.7227,
+          "packed_prefix_mb": 3.8486,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 2.5281,
+          "compression_ratio_vs_fp16": 6.329,
+          "prefill_s": 1.6683,
+          "total_gen_s": 8.4927,
+          "decode_s_est": 6.8244,
+          "decode_tok_s": 9.38,
+          "end_to_end_gen_tok_s": 7.54
+        }
+      },
+      "2048": {
+        "prefill_tokens": 2048,
+        "gen_tokens": 64,
+        "fp16_dynamic": {
+          "kv_allocated_mb": 57.7227,
+          "fp16_equiv_mb": 57.7227,
+          "packed_prefix_mb": 0.0,
+          "live_tail_fp16_mb": 57.7227,
+          "effective_bpd": 16.0,
+          "compression_ratio_vs_fp16": 1.0,
+          "prefill_s": 3.4345,
+          "total_gen_s": 11.212,
+          "decode_s_est": 7.7775,
+          "decode_tok_s": 8.23,
+          "end_to_end_gen_tok_s": 5.71
+        },
+        "pinforge_4bit": {
+          "kv_allocated_mb": 15.5244,
+          "fp16_equiv_mb": 57.7227,
+          "packed_prefix_mb": 14.6768,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 4.3032,
+          "compression_ratio_vs_fp16": 3.7182,
+          "prefill_s": 3.8622,
+          "total_gen_s": 13.5393,
+          "decode_s_est": 9.6771,
+          "decode_tok_s": 6.61,
+          "end_to_end_gen_tok_s": 4.73
+        },
+        "pinforge_2bit": {
+          "kv_allocated_mb": 8.415,
+          "fp16_equiv_mb": 57.7227,
+          "packed_prefix_mb": 7.5674,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 2.3325,
+          "compression_ratio_vs_fp16": 6.8595,
+          "prefill_s": 4.0096,
+          "total_gen_s": 12.9233,
+          "decode_s_est": 8.9137,
+          "decode_tok_s": 7.18,
+          "end_to_end_gen_tok_s": 4.95
+        }
+      },
+      "4096": {
+        "prefill_tokens": 4096,
+        "gen_tokens": 64,
+        "fp16_dynamic": {
+          "kv_allocated_mb": 113.7227,
+          "fp16_equiv_mb": 113.7227,
+          "packed_prefix_mb": 0.0,
+          "live_tail_fp16_mb": 113.7227,
+          "effective_bpd": 16.0,
+          "compression_ratio_vs_fp16": 1.0,
+          "prefill_s": 8.9205,
+          "total_gen_s": 19.6433,
+          "decode_s_est": 10.7228,
+          "decode_tok_s": 5.97,
+          "end_to_end_gen_tok_s": 3.26
+        },
+        "pinforge_4bit": {
+          "kv_allocated_mb": 29.9619,
+          "fp16_equiv_mb": 113.7227,
+          "packed_prefix_mb": 29.1143,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 4.2154,
+          "compression_ratio_vs_fp16": 3.7956,
+          "prefill_s": 9.9524,
+          "total_gen_s": 24.3842,
+          "decode_s_est": 14.4317,
+          "decode_tok_s": 4.43,
+          "end_to_end_gen_tok_s": 2.62
+        },
+        "pinforge_2bit": {
+          "kv_allocated_mb": 15.8525,
+          "fp16_equiv_mb": 113.7227,
+          "packed_prefix_mb": 15.0049,
+          "live_tail_fp16_mb": 0.8477,
+          "effective_bpd": 2.2303,
+          "compression_ratio_vs_fp16": 7.1738,
+          "prefill_s": 9.0803,
+          "total_gen_s": 25.0337,
+          "decode_s_est": 15.9534,
+          "decode_tok_s": 4.01,
+          "end_to_end_gen_tok_s": 2.56
+        }
+      }
+    },
+    "passkey_niah_live_generate": {
+      "2048": {
+        "target_tokens": 2048,
+        "min_prompt_tokens": 2007,
+        "max_prompt_tokens": 2168,
+        "mean_prompt_tokens": 2083.2,
+        "fp16_dynamic": {
+          "hits": 5,
+          "n": 5,
+          "accuracy": 1.0,
+          "details": [
+            {
+              "id": "pk_2048_0",
+              "depth": 0.1,
+              "n_tokens": 2095,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_2048_1",
+              "depth": 0.3,
+              "n_tokens": 2168,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_2048_2",
+              "depth": 0.5,
+              "n_tokens": 2021,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_2048_3",
+              "depth": 0.7,
+              "n_tokens": 2007,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_2048_4",
+              "depth": 0.9,
+              "n_tokens": 2125,
+              "hit": true,
+              "effective_bpd": 16.0
+            }
+          ]
+        },
+        "pinforge_4bit": {
+          "hits": 5,
+          "n": 5,
+          "accuracy": 1.0,
+          "details": [
+            {
+              "id": "pk_2048_0",
+              "depth": 0.1,
+              "n_tokens": 2095,
+              "hit": true,
+              "effective_bpd": 4.1796
+            },
+            {
+              "id": "pk_2048_1",
+              "depth": 0.3,
+              "n_tokens": 2168,
+              "hit": true,
+              "effective_bpd": 4.1778
+            },
+            {
+              "id": "pk_2048_2",
+              "depth": 0.5,
+              "n_tokens": 2021,
+              "hit": true,
+              "effective_bpd": 4.1932
+            },
+            {
+              "id": "pk_2048_3",
+              "depth": 0.7,
+              "n_tokens": 2007,
+              "hit": true,
+              "effective_bpd": 4.182
+            },
+            {
+              "id": "pk_2048_4",
+              "depth": 0.9,
+              "n_tokens": 2125,
+              "hit": true,
+              "effective_bpd": 4.1788
+            }
+          ]
+        },
+        "pinforge_2bit": {
+          "hits": 2,
+          "n": 5,
+          "accuracy": 0.4,
+          "details": [
+            {
+              "id": "pk_2048_0",
+              "depth": 0.1,
+              "n_tokens": 2095,
+              "hit": false,
+              "effective_bpd": 2.1816
+            },
+            {
+              "id": "pk_2048_1",
+              "depth": 0.3,
+              "n_tokens": 2168,
+              "hit": false,
+              "effective_bpd": 2.1797
+            },
+            {
+              "id": "pk_2048_2",
+              "depth": 0.5,
+              "n_tokens": 2021,
+              "hit": false,
+              "effective_bpd": 2.1836
+            },
+            {
+              "id": "pk_2048_3",
+              "depth": 0.7,
+              "n_tokens": 2007,
+              "hit": true,
+              "effective_bpd": 2.2046
+            },
+            {
+              "id": "pk_2048_4",
+              "depth": 0.9,
+              "n_tokens": 2125,
+              "hit": true,
+              "effective_bpd": 2.1873
+            }
+          ]
+        }
+      },
+      "4096": {
+        "target_tokens": 4096,
+        "min_prompt_tokens": 4042,
+        "max_prompt_tokens": 4265,
+        "mean_prompt_tokens": 4109.6,
+        "fp16_dynamic": {
+          "hits": 5,
+          "n": 5,
+          "accuracy": 1.0,
+          "details": [
+            {
+              "id": "pk_4096_0",
+              "depth": 0.1,
+              "n_tokens": 4042,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_4096_1",
+              "depth": 0.3,
+              "n_tokens": 4103,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_4096_2",
+              "depth": 0.5,
+              "n_tokens": 4265,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_4096_3",
+              "depth": 0.7,
+              "n_tokens": 4043,
+              "hit": true,
+              "effective_bpd": 16.0
+            },
+            {
+              "id": "pk_4096_4",
+              "depth": 0.9,
+              "n_tokens": 4095,
+              "hit": true,
+              "effective_bpd": 16.0
+            }
+          ]
+        },
+        "pinforge_4bit": {
+          "hits": 5,
+          "n": 5,
+          "accuracy": 1.0,
+          "details": [
+            {
+              "id": "pk_4096_0",
+              "depth": 0.1,
+              "n_tokens": 4042,
+              "hit": true,
+              "effective_bpd": 4.1534
+            },
+            {
+              "id": "pk_4096_1",
+              "depth": 0.3,
+              "n_tokens": 4103,
+              "hit": true,
+              "effective_bpd": 4.1529
+            },
+            {
+              "id": "pk_4096_2",
+              "depth": 0.5,
+              "n_tokens": 4265,
+              "hit": true,
+              "effective_bpd": 4.1574
+            },
+            {
+              "id": "pk_4096_3",
+              "depth": 0.7,
+              "n_tokens": 4043,
+              "hit": true,
+              "effective_bpd": 4.1592
+            },
+            {
+              "id": "pk_4096_4",
+              "depth": 0.9,
+              "n_tokens": 4095,
+              "hit": true,
+              "effective_bpd": 4.1588
+            }
+          ]
+        },
+        "pinforge_2bit": {
+          "hits": 3,
+          "n": 5,
+          "accuracy": 0.6,
+          "details": [
+            {
+              "id": "pk_4096_0",
+              "depth": 0.1,
+              "n_tokens": 4042,
+              "hit": false,
+              "effective_bpd": 2.1646
+            },
+            {
+              "id": "pk_4096_1",
+              "depth": 0.3,
+              "n_tokens": 4103,
+              "hit": true,
+              "effective_bpd": 2.1607
+            },
+            {
+              "id": "pk_4096_2",
+              "depth": 0.5,
+              "n_tokens": 4265,
+              "hit": false,
+              "effective_bpd": 2.1626
+            },
+            {
+              "id": "pk_4096_3",
+              "depth": 0.7,
+              "n_tokens": 4043,
+              "hit": true,
+              "effective_bpd": 2.1578
+            },
+            {
+              "id": "pk_4096_4",
+              "depth": 0.9,
+              "n_tokens": 4095,
+              "hit": true,
+              "effective_bpd": 2.1641
+            }
+          ]
+        }
+      }
+    }
+  },
+  "kvquant_1pct_sparse_head_to_head": {
+    "suite_a_wikitext2": {
+      "source": {
+        "dataset": "Salesforce/wikitext",
+        "config": "wikitext-2-raw-v1",
+        "split": "test",
+        "source_url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/refs%2Fconvert%2Fparquet/wikitext-2-raw-v1/test/0000.parquet",
+        "parquet_bytes": 732610,
+        "parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+        "text_chars": 1285622,
+        "text_words": 241211,
+        "reader": "duckdb_exported_txt_cache"
+      },
+      "windowing": {
+        "total_wikitext2_test_tokens": 298938,
+        "n_windows": 16,
+        "block_stride_tokens": 1024,
+        "total_pool_tokens": 16384,
+        "prefill_tokens_per_window": 512,
+        "cont_tokens_per_window": 128,
+        "total_cont_tokens": 2048,
+        "non_overlapping": true,
+        "token_pool_sha256": "19aea291a8f4e94c29f353301301552d710b7b91f907236c2e8e3b636ff77636"
+      },
+      "fp16_oracle_ppl": 8.6536,
+      "results_by_bit_width": {
+        "4x_4bit": {
+          "fp16_oracle": {
+            "effective_bits_per_dim": 16.0,
+            "compression_ratio_vs_fp16": 1.0,
+            "ppl": 8.6536,
+            "delta_ppl_vs_fp16": 0.0,
+            "mean_kl_vs_fp16": 0.0,
+            "mean_k_cosine": 1.0,
+            "mean_v_cosine": 1.0
+          },
+          "kivi_2024": {
+            "effective_bits_per_dim": 4.1562,
+            "k_effective_bpd": 4.0625,
+            "v_effective_bpd": 4.25,
+            "compression_ratio_vs_fp16": 3.8496,
+            "total_kv_mb": 58.1875,
+            "ppl": 8.72,
+            "delta_ppl_vs_fp16": 0.0663,
+            "mean_kl_vs_fp16": 0.007946,
+            "mean_k_cosine": 0.996986,
+            "mean_v_cosine": 0.992046,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 0.49542236328125,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.8129928663905963,
+              "p_kl_tokens": 2.1129488542909952e-74
+            }
+          },
+          "kvquant_nuq_2024": {
+            "effective_bits_per_dim": 4.1582,
+            "k_effective_bpd": 4.0645,
+            "v_effective_bpd": 4.252,
+            "compression_ratio_vs_fp16": 3.8478,
+            "total_kv_mb": 58.2148,
+            "ppl": 36.3116,
+            "delta_ppl_vs_fp16": 27.6579,
+            "mean_kl_vs_fp16": 1.462368,
+            "mean_k_cosine": 0.995861,
+            "mean_v_cosine": 0.983818,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 8.791424092254669e-180,
+              "p_kl_tokens": 0.0
+            }
+          },
+          "kvquant_1pct_sparse": {
+            "effective_bits_per_dim": 4.5565,
+            "k_effective_bpd": 4.4159,
+            "v_effective_bpd": 4.6971,
+            "compression_ratio_vs_fp16": 3.5115,
+            "total_kv_mb": 63.7913,
+            "ppl": 8.6601,
+            "delta_ppl_vs_fp16": 0.0065,
+            "mean_kl_vs_fp16": 0.005958,
+            "mean_k_cosine": 0.998043,
+            "mean_v_cosine": 0.995474,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 0.433197021484375,
+              "p_kl_windows": 0.820892333984375,
+              "p_nll_tokens": 0.3347717995420013,
+              "p_kl_tokens": 0.8767923682589551
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "effective_bits_per_dim": 4.1406,
+            "k_effective_bpd": 4.1562,
+            "v_effective_bpd": 4.125,
+            "compression_ratio_vs_fp16": 3.8642,
+            "total_kv_mb": 57.9688,
+            "ppl": 8.6921,
+            "delta_ppl_vs_fp16": 0.0384,
+            "mean_kl_vs_fp16": 0.005202,
+            "mean_k_cosine": 0.997523,
+            "mean_v_cosine": 0.995401,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 0.49542236328125,
+              "p_kl_windows": 0.375457763671875,
+              "p_nll_tokens": 0.6023297001666833,
+              "p_kl_tokens": 0.952746030417772
+            }
+          },
+          "pinforge_quasiquant_v13_gpu": {
+            "effective_bits_per_dim": 4.1406,
+            "k_effective_bpd": 4.1562,
+            "v_effective_bpd": 4.125,
+            "compression_ratio_vs_fp16": 3.8642,
+            "total_kv_mb": 57.9688,
+            "ppl": 8.6932,
+            "delta_ppl_vs_fp16": 0.0395,
+            "mean_kl_vs_fp16": 0.005213,
+            "mean_k_cosine": 0.997523,
+            "mean_v_cosine": 0.995401
+          }
+        },
+        "8x_2bit": {
+          "fp16_oracle": {
+            "effective_bits_per_dim": 16.0,
+            "compression_ratio_vs_fp16": 1.0,
+            "ppl": 8.6536,
+            "delta_ppl_vs_fp16": 0.0,
+            "mean_kl_vs_fp16": 0.0,
+            "mean_k_cosine": 1.0,
+            "mean_v_cosine": 1.0
+          },
+          "kivi_2024": {
+            "effective_bits_per_dim": 2.1562,
+            "k_effective_bpd": 2.0625,
+            "v_effective_bpd": 2.25,
+            "compression_ratio_vs_fp16": 7.4203,
+            "total_kv_mb": 30.1875,
+            "ppl": 12.8112,
+            "delta_ppl_vs_fp16": 4.1576,
+            "mean_kl_vs_fp16": 0.438738,
+            "mean_k_cosine": 0.939096,
+            "mean_v_cosine": 0.851936,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 6.103515625e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.4665747717357558e-33,
+              "p_kl_tokens": 2.1939223605493628e-262
+            }
+          },
+          "kvquant_nuq_2024": {
+            "effective_bits_per_dim": 2.1567,
+            "k_effective_bpd": 2.063,
+            "v_effective_bpd": 2.2505,
+            "compression_ratio_vs_fp16": 7.4186,
+            "total_kv_mb": 30.1943,
+            "ppl": 54.1085,
+            "delta_ppl_vs_fp16": 45.4549,
+            "mean_kl_vs_fp16": 1.861242,
+            "mean_k_cosine": 0.973455,
+            "mean_v_cosine": 0.908421,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 3.85181201965379e-216,
+              "p_kl_tokens": 0.0
+            }
+          },
+          "kvquant_1pct_sparse": {
+            "effective_bits_per_dim": 2.5551,
+            "k_effective_bpd": 2.4144,
+            "v_effective_bpd": 2.6957,
+            "compression_ratio_vs_fp16": 6.2621,
+            "total_kv_mb": 35.7708,
+            "ppl": 9.2914,
+            "delta_ppl_vs_fp16": 0.6378,
+            "mean_kl_vs_fp16": 0.102502,
+            "mean_k_cosine": 0.978248,
+            "mean_v_cosine": 0.948002,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 0.065399169921875,
+              "p_kl_windows": 0.07391357421875,
+              "p_nll_tokens": 0.0009366776077053775,
+              "p_kl_tokens": 6.416586717880782e-22
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "effective_bits_per_dim": 2.1406,
+            "k_effective_bpd": 2.1562,
+            "v_effective_bpd": 2.125,
+            "compression_ratio_vs_fp16": 7.4745,
+            "total_kv_mb": 29.9688,
+            "ppl": 9.557,
+            "delta_ppl_vs_fp16": 0.9034,
+            "mean_kl_vs_fp16": 0.117317,
+            "mean_k_cosine": 0.97255,
+            "mean_v_cosine": 0.940619,
+            "vs_pfv13_wilcoxon": {
+              "p_nll_windows": 0.322509765625,
+              "p_kl_windows": 0.40374755859375,
+              "p_nll_tokens": 0.1700639713314499,
+              "p_kl_tokens": 0.14187064064877558
+            }
+          },
+          "pinforge_quasiquant_v13_gpu": {
+            "effective_bits_per_dim": 2.1406,
+            "k_effective_bpd": 2.1562,
+            "v_effective_bpd": 2.125,
+            "compression_ratio_vs_fp16": 7.4745,
+            "total_kv_mb": 29.9688,
+            "ppl": 9.5558,
+            "delta_ppl_vs_fp16": 0.9021,
+            "mean_kl_vs_fp16": 0.117296,
+            "mean_k_cosine": 0.97255,
+            "mean_v_cosine": 0.940619
+          }
+        }
+      }
+    },
+    "suite_b_ruler": {
+      "tasks": [
+        "ruler_s_niah",
+        "ruler_mk_niah",
+        "ruler_vt",
+        "ruler_fwe"
+      ],
+      "n_prompts_per_task": 12,
+      "total_prompts": 48,
+      "min_prompt_tokens": 1225,
+      "max_prompt_tokens": 1598,
+      "mean_prompt_tokens": 1380.38,
+      "results_by_bit_width": {
+        "4x_4bit": {
+          "fp16_oracle": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333
+          },
+          "kivi_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 7,
+                "n": 12,
+                "accuracy": 0.5833,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 41,
+            "overall_n": 48,
+            "overall_accuracy": 0.8542,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 1,
+                "n01": 2,
+                "p": 1.0
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "kvquant_nuq_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 5,
+                "n": 12,
+                "accuracy": 0.4167,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 28,
+            "overall_n": 48,
+            "overall_accuracy": 0.5833,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 13,
+                "n01": 1,
+                "p": 0.0018310546875
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_vt": {
+                  "n10": 5,
+                  "n01": 0,
+                  "p": 0.0625
+                },
+                "ruler_fwe": {
+                  "n10": 6,
+                  "n01": 1,
+                  "p": 0.125
+                }
+              }
+            }
+          },
+          "kvquant_1pct_sparse": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 5,
+                "n": 12,
+                "accuracy": 0.4167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 1,
+                "n01": 1,
+                "p": 1.0
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 0,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 0,
+                "n01": 0,
+                "p": 1.0
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "pinforge_quasiquant_v13_gpu": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333
+          }
+        },
+        "8x_2bit": {
+          "fp16_oracle": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333
+          },
+          "kivi_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 17,
+            "overall_n": 48,
+            "overall_accuracy": 0.3542,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 20,
+                "n01": 1,
+                "p": 2.09808349609375e-05
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 6,
+                  "n01": 0,
+                  "p": 0.03125
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "kvquant_nuq_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 3,
+                "n": 12,
+                "accuracy": 0.25,
+                "hits_per_prompt": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 4,
+            "overall_n": 48,
+            "overall_accuracy": 0.0833,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 32,
+                "n01": 0,
+                "p": 4.656612873077393e-10
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 8,
+                  "n01": 0,
+                  "p": 0.0078125
+                }
+              }
+            }
+          },
+          "kvquant_1pct_sparse": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 9,
+                "n": 12,
+                "accuracy": 0.75,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 3,
+                "n": 12,
+                "accuracy": 0.25,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 33,
+            "overall_n": 48,
+            "overall_accuracy": 0.6875,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 7,
+                "n01": 4,
+                "p": 0.548828125
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 3,
+                  "n01": 1,
+                  "p": 0.625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 3,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 2,
+                "n": 12,
+                "accuracy": 0.1667,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 36,
+            "overall_n": 48,
+            "overall_accuracy": 0.75,
+            "vs_pfv13_mcnemar": {
+              "overall": {
+                "n10": 0,
+                "n01": 0,
+                "p": 1.0
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "pinforge_quasiquant_v13_gpu": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 2,
+                "n": 12,
+                "accuracy": 0.1667,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 36,
+            "overall_n": 48,
+            "overall_accuracy": 0.75
+          }
+        }
+      }
+    }
+  },
+  "total_elapsed_s": 1766.825,
+  "merkle_root": "54b4e9844feb31ad658197ea76b4a5f994c4a9f439655ed364535b5740d16fef",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-kv-v13-gpu",
+    "public_key_b64": "2hXfo1VTxR+B0nU4bxc8AjylRENJeHcTnFsg9Qbtubg=",
+    "payload_sha256": "7505fc34cd43bdf18b21c10a48115365d46723f7be4de4c6252ef34952ddb8fc",
+    "merkle_root": "54b4e9844feb31ad658197ea76b4a5f994c4a9f439655ed364535b5740d16fef",
+    "signature_b64": "kcX8rxrFBORWeomkLeOO1uIDlNMz3D7bj9Fi7L//KpIkTKxia/9+4pJe9G4/0Ci1pt04fWeHAEvcJb1lP7JPBg==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}

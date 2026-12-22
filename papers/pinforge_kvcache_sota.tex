@@ -15,7 +15,7 @@
 \setlength{\tabcolsep}{3.1pt}
 \renewcommand{\arraystretch}{1.08}
 
-\title{\textbf{PinForge-QuasiQuant v1.2: Zero-Training DC-Centered Hadamard Lloyd-Max KV-Cache and Vector Compression with Sub-Millisecond Search}}
+\title{\textbf{PinForge-QuasiQuant v1.3: GPU-Native DC-Centered Hadamard Lloyd-Max KV-Cache, Live 4K \texttt{transformers.Cache}, and 36/36-Win Vector Compression}}
 
 \author{Dico Angelo\\
 Metaventions AI\\
@@ -27,7 +27,7 @@ Metaventions AI\\
 \maketitle
 
 \begin{abstract}
-Key-value (KV) caches dominate memory bandwidth and capacity during long-context autoregressive decoding in large language models (LLMs). We identify an extreme static channel bias in Layer 0 keys of \texttt{Qwen/Qwen2.5-1.5B} (99.95\% of total key energy lies in the per-channel DC mean across real \texttt{WikiText-2} prose, vs 53.04\% median across all 28 layers) that degrades rotation-only quantizers unless explicitly removed. We introduce \textbf{PinForge-QuasiQuant v1.2}, a strictly byte-packed, zero-training KV-cache codec combining prompt-local per-channel FP16 mean subtraction ($\mu_K$, 2 B/head/ch, half of KIVI's 4 B min-max metadata), a two-round staggered randomized Fast Walsh-Hadamard Transform (FWHT), Panter-Dite Gaussian Lloyd-Max scalar quantization, and a per-token FP16 MMSE scale (2 B/head/tok). On the official \texttt{Salesforce/wikitext} (\texttt{wikitext-2-raw-v1}) test split (2,048 real continuation tokens, pinned SHA-256, FP16 oracle PPL 8.6536), PinForge-QuasiQuant v1.2 outperforms every matched-budget 2024--2025 baseline (\texttt{KIVI}, \texttt{KVQuant-NUQ*}, \texttt{QJL}, and \texttt{PolarQuant}-style Hadamard) at both 4$\times$ (4-bit: 4.141 bpd, PPL \textbf{8.6921}, KL \textbf{0.00520}) and 8$\times$ (2-bit: 2.141 bpd, PPL \textbf{9.5570}, KL \textbf{0.11732}, 3.74$\times$ lower KL than \texttt{KIVI}, $p=2.24\times 10^{-262}$). On a 4-task \texttt{RULER} suite (48 prompts, 1,225--1,598 tokens) at 8$\times$ (2-bit), PinForge achieves \textbf{36/48 (75.0\%)}, retaining 90\% of FP16 (40/48, 83.3\%) while outperforming \texttt{KIVI} (35.4\%, $p=2.10\times 10^{-5}$), \texttt{KVQuant-NUQ*} (8.3\%, $p=4.66\times 10^{-10}$), \texttt{PolarQuant}-style Hadamard (8.3\%, $p=4.07\times 10^{-9}$), and \texttt{QJL} (0.0\%, $p=2.91\times 10^{-11}$). We honestly report two negative findings: (i) at 16$\times$ (1-bit), uncentered \texttt{PolarQuant}-style Hadamard beats PinForge on \texttt{WikiText-2} (PPL 33.40 vs 44.54, KL 1.398 vs 1.701, $p=6.44\times 10^{-33}$), and (ii) trading 1 Lloyd-Max bit for a 1-bit QJL residual sketch (\texttt{PFv12+QJL}) degrades accuracy at every bit width compared to pure PinForge-QuasiQuant v1.2. Finally, the same FWHT + Lloyd-Max family achieves \textbf{36/36 wins} (Recall@10 and IP MSE) against \texttt{SQ}, \texttt{PCA+SQ8}, \texttt{PQ}, and \texttt{JL} across 9 byte-matched vector compression cells and powers a live \textbf{0.908 ms} 16$\times$ index over 28,187 real 384-d embeddings in 2.58 MB. All receipts are Ed25519 + RFC 6962 Merkle sealed.
+Key-value (KV) caches dominate memory bandwidth and capacity during long-context autoregressive decoding in large language models (LLMs). We identify an extreme static channel bias in Layer 0 keys of \texttt{Qwen/Qwen2.5-1.5B} (99.95\% of total energy lies in the per-channel DC mean across real \texttt{WikiText-2} prose, vs 53.04\% median across all 28 layers) that degrades rotation-only quantizers unless removed. We present \textbf{PinForge-QuasiQuant v1.3}, a strictly byte-packed, zero-training KV-cache codec combining prompt-local per-channel FP16 mean subtraction ($\mu_K$, 2 B/head/ch, half of KIVI's 4 B min-max metadata), a two-round staggered randomized Fast Walsh-Hadamard Transform (FWHT), Panter-Dite Gaussian Lloyd-Max quantization, and a per-token FP16 MMSE scale (2 B/head/tok), now accelerated by native GPU kernels (\texttt{pinforge/kernels/}: PyTorch MPS/CUDA FWHT and Ortho-GEMM, guarded single-launch Triton CUDA kernels, and a custom Apple MLX threadgroup-SRAM Metal shader) and integrated as a drop-in \textbf{PinForgeKVCache(\texttt{transformers.Cache})} class. On 28 layers $\times$ 1,024 tokens, our fused MLX Metal shader finishes quantize+dequantize in \textbf{19.12 ms} at 4-bit (\textbf{101.4$\times$} vs v1.2 NumPy CPU) and \textbf{12.55 ms} at 2-bit (\textbf{96.7$\times$} vs NumPy CPU; \textbf{107.8$\times$} faster than the \texttt{KVQuant-1\%-Sparse} NumPy CPU reference). In live \texttt{model.generate()} up to 4,096 prefill tokens (+64 generated), \texttt{PinForgeKVCache} shrinks live allocated KV VRAM from 113.72 MB (FP16) to \textbf{29.96 MB} at 4-bit (\textbf{3.80$\times$}, 4.215 bpd) and \textbf{15.85 MB} at 2-bit (\textbf{7.17$\times$}, 2.230 bpd), preserving \textbf{5/5} live Passkey NIAH hits at 4-bit (2K and 4K) while honestly showing early-context dilution at 2-bit (2/5 at 2K, 3/5 at 4K on 1.5B). Against full NeurIPS 2024 \textbf{\texttt{KVQuant-1\%-Sparse}} on identical official \texttt{WikiText-2} (2,048 continuation tokens, FP16 PPL 8.6536) and 4-task \texttt{RULER} (48 prompts), \texttt{PFv13} leads 2-bit \texttt{RULER} (\textbf{75.0\%} vs 68.8\%, $p=0.549$, n.s.) with 16.2\% less RAM (29.97 vs 35.77 MB; \texttt{KVQuant-1\%-Sparse} carries +0.414 bpd / +19.4\% CSR bytes), while \texttt{KVQuant-1\%-Sparse} edges 512-token \texttt{WikiText-2} PPL (\textbf{9.29} vs 9.56, KL 0.1025 vs 0.1173). Across all matched-budget baselines (\texttt{KIVI}, \texttt{KVQuant-NUQ*}, \texttt{QJL}, \texttt{PolarQuant*}), \texttt{PFv13} wins decisively at 4-bit (PPL 8.6932, KL 0.00521) and 2-bit (PPL 9.5558, KL 0.11730, 3.74$\times$ lower KL than \texttt{KIVI}, $p=2.19\times 10^{-262}$), while we retain our honest 1-bit \texttt{PolarQuant*} reversal and negative \texttt{QJL}-hybrid ablation. The same codec achieves \textbf{36/36 wins} on byte-matched vector quantization and powers a live \textbf{0.908 ms} 16$\times$ index over 28,187 real 384-d embeddings. All four KV/vector receipts (including v1.3 Merkle \texttt{54b4e984...}) are Ed25519 + RFC 6962 Merkle sealed.
 \end{abstract}
 
 \section{Introduction}
@@ -41,13 +41,13 @@ Serving long-context LLMs is frequently bounded not by FLOPs, but by KV-cache fo
 
 When we audited live prefill caches of \texttt{Qwen/Qwen2.5-1.5B} across all 28 GQA layers ($H_{\mathrm{kv}}=2, D=128$) on \texttt{WikiText-2}, we observed an extreme structural pathology: in Layer 0 keys, \textbf{99.95\%} of total energy concentrates in the static per-channel DC mean vector $\mu_K \in \mathbb{R}^{H\times D}$, whereas the median across all 28 layers is 53.04\% (and Layer 0 values carry only 25.14\% DC energy; Layer 1 keys reach 98.00\% and Layer 15 keys reach 96.06\%). Without removing $\mu_K$, applying a randomized Hadamard transform mixes massive DC spikes uniformly across all $D=128$ rotated coordinates, inflating the per-token quantization scale and crushing the dynamic range of the content-bearing signal.
 
-\textbf{PinForge-QuasiQuant v1.2} removes this bottleneck directly with strictly fewer metadata bytes than \texttt{KIVI} and zero external calibration data. Our contributions are:
+\textbf{PinForge-QuasiQuant v1.3} removes this bottleneck directly with strictly fewer metadata bytes than \texttt{KIVI}, zero external calibration data, and GPU-native execution. Our contributions are:
 \begin{enumerate}
-\item \textbf{DC-Centered FWHT + Gaussian Lloyd-Max Codec:} Prompt-local FP16 $\mu_K$ subtraction (2 B/head/ch) paired with 2-round staggered FWHT, Panter-Dite Gaussian Lloyd-Max codebooks, and a single per-token FP16 MMSE scale (2 B/head/tok), with every single metadata byte packed and counted.
-\item \textbf{Head-to-Head 2024--2025 SOTA Evaluation:} All 7 codecs run on identical frozen FP16 prefill caches on official \texttt{WikiText-2} (2,048 continuation tokens, SHA-256 pinned) and a 4-task \texttt{RULER} suite (48 prompts, 1,225--1,598 tokens), including an exact causal-masked asymmetric QJL attention hook.
-\item \textbf{Honest Negative Findings and Ablations:} We report the 1-bit \texttt{PolarQuant}-style WikiText-2 reversal, the negative \texttt{PFv12+QJL} hybrid ablation, the 4-bit \texttt{RULER} statistical tie with \texttt{KIVI}/\texttt{QJL}, and matched-budget pure NUQ caveats transparently.
-\item \textbf{Unified Vector Compression and Live Index:} We show 36/36 wins across byte-matched 8$\times$/16$\times$/32$\times$ vector quantization (1024-d and unpadded 384-d embeddings) plus a live 0.908 ms 16$\times$ compressed search index over 28,187 real vectors in 2.58 MB.
-\item \textbf{7B/8B Scaling Path and Cryptographic Sealing:} We ship a verified Colab notebook targeting \texttt{Qwen2.5-7B-Instruct} and \texttt{Llama-3.1-8B-Instruct} at 4K--16K contexts, and seal all three benchmark JSON receipts with Ed25519 + RFC 6962 Merkle roots.
+\item \textbf{DC-Centered FWHT + Gaussian Lloyd-Max Codec:} Prompt-local FP16 $\mu_K$ subtraction (2 B/head/ch) paired with 2-round staggered FWHT, Panter-Dite Gaussian Lloyd-Max codebooks, and a single per-token FP16 MMSE scale (2 B/head/tok), with every metadata byte packed and counted.
+\item \textbf{v1.3 GPU-Native Kernels and Drop-In \texttt{PinForgeKVCache}:} We deliver vectorized PyTorch MPS/CUDA butterfly and Ortho-GEMM kernels, guarded single-launch Triton CUDA kernels, a custom Apple MLX threadgroup-SRAM Metal shader (96.7$\times$--101.4$\times$ speedup over NumPy CPU), and a live \texttt{transformers.Cache} subclass verified up to 4,096 tokens inside \texttt{model.generate()}.
+\item \textbf{Full \texttt{KVQuant-1\%-Sparse} Head-to-Head:} Beyond matched-budget 2024--2025 baselines (\texttt{KIVI}, \texttt{KVQuant-NUQ*}, \texttt{QJL}, \texttt{PolarQuant*}), v1.3 adds the full NeurIPS 2024 \texttt{KVQuant-1\%-Sparse} CSR outlier protocol on identical \texttt{WikiText-2} and 4-task \texttt{RULER} suites, reporting exact byte overhead, speedups, and tradeoffs transparently.
+\item \textbf{Honest Negative Findings and Ablations:} We report the 1-bit \texttt{PolarQuant*} reversal, the negative \texttt{PFv12+QJL} hybrid ablation, 2-bit live 2K/4K Passkey NIAH early-context dilution, and \texttt{KVQuant-1\%-Sparse}'s extra-byte \texttt{WikiText-2} PPL edge.
+\item \textbf{Unified Vector Compression and Sealing:} We retain 36/36 wins across byte-matched 8$\times$/16$\times$/32$\times$ vector quantization, the live 0.908 ms 16$\times$ index over 28,187 real vectors, and Ed25519 + RFC 6962 Merkle provenance across all four receipts.
 \end{enumerate}
 
 \section{Methods}
@@ -71,13 +71,24 @@ Implemented in {\small\nolinkurl{pinforge/missions/kv_sota_suite.py}}, compressi
 
 \textbf{Strict Byte Accounting.} Every metadata byte (FP16 $\mu_K$, FP16 per-token scales, min-max bounds, means/stds, empirical codebooks, and residual norms) is counted in \texttt{total\_bytes}. At $T=512, D=128$, PinForge-QuasiQuant v1.2 uses $b + \frac{16}{128} + \frac{16}{512\cdot 2}$ (i.e., $b + 0.1406$ bpd total across K and V): \textbf{4.141 bpd} (3.86$\times$) at 4-bit, \textbf{2.141 bpd} (7.47$\times$) at 2-bit, and \textbf{1.141 bpd} (14.03$\times$) at 1-bit. This uses strictly fewer bytes per dimension than \texttt{KIVI} (4.156 / 2.156 / 1.156 bpd), \texttt{KVQuant-NUQ*} (4.158 / 2.157 / 1.157 bpd), and \texttt{QJL} (4.219 / 2.219 / 1.203 bpd).
 
-\subsection{Baselines and Exact Asymmetric QJL Hook}
+\subsection{v1.3 GPU-Native Kernels and \texttt{PinForgeKVCache}}
 
-All seven codecs compress identical frozen FP16 prefill caches:
+To eliminate all NumPy CPU round-trips during LLM inference, v1.3 adds three kernel backends and a live Hugging Face cache class:
+\begin{itemize}
+\item \textbf{PyTorch MPS/CUDA/CPU ({\small\nolinkurl{pinforge/kernels/quasiquant_torch.py}}):} Executes $\mu_K$ centering, both the exact $O(D\log D)$ butterfly FWHT and a fused orthogonal matrix GEMM ($x Q_1$, $Q_1 \in \mathbb{R}^{D\times D}$ for $D\le 256$), per-token norm/MMSE scaling, Lloyd-Max quantization, and \texttt{uint8} bit packing directly on-device with zero Python loops.
+\item \textbf{Triton CUDA ({\small\nolinkurl{pinforge/kernels/triton_quasiquant.py}}):} Defines single-launch fused encode and decode kernels (\texttt{\_quasiquant\_encode\_2bit\_kernel}, 4-bit analogue) using \texttt{tl.dot} Tensor Core tiles for A100/L4/T4/H100 GPUs, with a graceful import guard when Triton/CUDA is absent and exact parity checking on non-CUDA devices.
+\item \textbf{Apple MLX Fused Metal Shader ({\small\nolinkurl{benchmarks/run_kv_v13_gpu.py}}):} Compiles custom \texttt{mx.fast.metal\_kernel} encode/decode kernels with 128 threads per token row, staging both staggered FWHT rounds, per-token norm reduction, Lloyd-Max lookup, and \texttt{uint8} packing entirely in \texttt{threadgroup float sh[128]} SRAM.
+\item \textbf{\texttt{PinForgeKVCache(transformers.Cache)} ({\small\nolinkurl{pinforge/kv_cache.py}}):} Stores zero uncompressed prefix copies. Initial prefill tokens pack immediately into \texttt{uint8} codes + FP16 scales + FP16 anchor $\mu_K$; newly decoded tokens append to a bounded 32-token FP16 residual tail buffer and flush-pack into the compressed prefix reusing the anchor $\mu_K$ (zero extra DC header growth). Live memory reports exact \texttt{.numel() * .element\_size()} bytes across all layers.
+\end{itemize}
+
+\subsection{Baselines, \texttt{KVQuant-1\%-Sparse}, and QJL Hook}
+
+All eight codecs compress identical frozen FP16 prefill caches:
 \begin{itemize}
 \item \textbf{\texttt{fp16\_oracle}:} Uncompressed FP16 baseline (16.000 bpd).
 \item \textbf{\texttt{kivi\_2024} \cite{liu2024}:} Per-channel $K$ min-max uniform (4 B/head/ch) + per-token $V$ min-max uniform (4 B/head/tok).
-\item \textbf{\texttt{kvquant\_nuq\_2024}* \cite{hooper2024}:} Matched-budget pure non-uniform quantization (NUQ): per-channel normalized $K$ (4 B/head/ch $\mu,\sigma$) + per-token normalized $V$ (4 B/head/tok $\mu,\sigma$) with layer-local 1D empirical Lloyd-Max codebooks ($2\cdot 2^b$ B/layer counted). \emph{Important scope note:} this matched-budget variant omits KVQuant's optional 1\% FP16 sparse outlier reserve, which we audit explicitly in Section~\ref{sec:results}.
+\item \textbf{\texttt{kvquant\_nuq\_2024}* \cite{hooper2024}:} Matched-budget pure non-uniform quantization (NUQ): per-channel normalized $K$ (4 B/head/ch $\mu,\sigma$) + per-token normalized $V$ (4 B/head/tok $\mu,\sigma$) with layer-local 1D empirical Lloyd-Max codebooks ($2\cdot 2^b$ B/layer counted). \emph{Important scope note:} omits KVQuant's optional 1\% FP16 sparse outlier reserve.
+\item \textbf{\texttt{kvquant\_1pct\_sparse} \cite{hooper2024} (v1.3 full protocol):} Extends \texttt{kvquant\_nuq\_2024}* with NeurIPS 2024's sparse 1\% FP16 outlier reserve stored in compressed sparse row (CSR) format (FP16 values + column indices + row pointers counted explicitly inside \texttt{total\_bytes}), protecting extreme spikes at an added +0.415 bpd (+19.4\% RAM over \texttt{PFv13} at 2-bit; +0.416 bpd at 4-bit).
 \item \textbf{\texttt{qjl\_2025} \cite{zandieh2025qjl}:} $(b-1)$-bit per-channel $K$ uniform (at 1-bit: FP16 $\mu_K$ only) plus a 1-bit packed JL sign sketch $z = \mathrm{sign}(S r) \in \{-1, +1\}^m$ ($m=D=128$, deterministic $S_{ij}\sim \mathcal{N}(0,1)$ taking 0 cache bytes, packed bits + FP16 $\|r\|_2$ counted explicitly). Attention logits inject the exact unbiased asymmetric estimator:
 \begin{equation}
 \widehat{\langle q, k\rangle} = \langle q, k_{\mathrm{base}}\rangle + \frac{\sqrt{\pi/2}}{m}\,\|r\|_2\,\langle S q,\, \mathrm{sign}(S r)\rangle
@@ -102,22 +113,22 @@ via a custom causal-masked Hugging Face attention hook (\texttt{pinforge\_qjl\_a
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.99\textwidth]{figures/fig3_kv_wikitext_ruler.pdf}
-\caption{PinForge-QuasiQuant v1.2 on \texttt{Qwen/Qwen2.5-1.5B} (28 layers, matched byte budgets). \textbf{(a)} Official \texttt{WikiText-2} mean KL divergence vs FP16 (2,048 continuation tokens, log scale); note the honest 1-bit reversal where uncentered \texttt{PolarQuant*} achieves lower KL (1.40) than PinForge (1.70). \textbf{(b)} 4-task \texttt{RULER} exact-match accuracy at 8$\times$ (2-bit, 48 prompts): PinForge v1.2 reaches 75.0\% vs \texttt{KIVI} 35.4\%, \texttt{KVQuant-NUQ*} 8.3\%, \texttt{PolarQuant*} 8.3\%, and \texttt{QJL} 0.0\%. \textbf{(c)} 8$\times$ (2-bit) needle depth heatmap across 10/30/50/70/90\%: top 7 rows show \texttt{RULER S-NIAH} ($n=3,3,2,2,2$ per depth), bottom 4 rows show v1.1 \texttt{Passkey NIAH} ($n=4$ per depth).}
+\includegraphics[width=0.98\textwidth]{figures/fig3_kv_wikitext_ruler.pdf}
+\caption{PinForge-QuasiQuant v1.3 on \texttt{Qwen/Qwen2.5-1.5B} (28 layers). \textbf{(a)} Official \texttt{WikiText-2} mean KL divergence vs FP16 (2,048 continuation tokens, log scale), adding NeurIPS 2024 \texttt{KVQuant-1\%-Sparse} at 4-bit and 2-bit alongside the honest 1-bit \texttt{PolarQuant*} reversal. \textbf{(b)} 4-task \texttt{RULER} exact-match accuracy at 8$\times$ (2-bit, 48 prompts): \texttt{PFv13} achieves 75.0\% vs \texttt{KVQuant-1\%-Sparse} 68.8\% ($p=0.549$, n.s.) and \texttt{KIVI} 35.4\% ($p=2.10\times 10^{-5}$). \textbf{(c)} 28-layer $\times$ 1,024-token quantize+dequantize latency (ms, log-x): the custom MLX fused Metal shader runs in 12.55 ms (2-bit, 96.7$\times$ vs v1.2 NumPy CPU; 108$\times$ vs \texttt{KVQuant-1\%-Sparse} NumPy CPU reference*) and 19.12 ms (4-bit, 101.4$\times$). \textbf{(d)} Live \texttt{PinForgeKVCache(transformers.Cache)} tensor bytes inside \texttt{model.generate()} up to 4,096 prefill tokens (+64 generated), compressing 113.72 MB (FP16) to 29.96 MB (4-bit, 3.80$\times$) and 15.85 MB (2-bit, 7.17$\times$), with live Passkey NIAH counts inset.}
 \label{fig:kv_main}
 \end{figure*}
 
-\subsection{Suite A: Official \texttt{WikiText-2} Perplexity and KL}
+\subsection{Suite A: Official \texttt{WikiText-2} incl.\ \texttt{KVQuant-1\%-Sparse}}
 
-Table~\ref{tab:wikitext2} and Fig.~\ref{fig:kv_main}(a) present full \texttt{WikiText-2} results across all three compression regimes (FP16 oracle PPL = 8.6536).
+Table~\ref{tab:wikitext2} and Fig.~\ref{fig:kv_main}(a) present full \texttt{WikiText-2} results across both v1.2 and v1.3 GPU receipts (FP16 oracle PPL = 8.6536). \texttt{pinforge\_quasiquant\_v13\_gpu} matches the v1.2 NumPy reference closely across both bit widths (4-bit: PPL 8.6932 vs 8.6921, KL 0.00521 vs 0.00520, Wilcoxon $p_{\mathrm{KL,win}}=0.375$; 2-bit: PPL 9.5558 vs 9.5570, KL 0.11730 vs 0.11732, $p_{\mathrm{KL,win}}=0.404$, identical key/value cosines to 6 decimals).
 
 \begin{itemize}
-\item \textbf{4$\times$ (4-bit):} PinForge-QuasiQuant v1.2 achieves the best PPL (\textbf{8.6921}, $\Delta\mathrm{PPL}=+0.0384$) and lowest KL (\textbf{0.00520}) at 4.141 bpd (3.864$\times$), beating \texttt{KIVI} (KL 0.00795, token Wilcoxon $p=2.62\times 10^{-74}$, window $p=3.05\times 10^{-5}$; note NLL token difference is non-significant, $p=0.868$), \texttt{QJL} (KL 0.05108, $p=0.0$), \texttt{PolarQuant*} (KL 0.51625, $p=0.0$), and \texttt{KVQuant-NUQ*} (KL 1.46237, $p=0.0$). Subtracting $\mu_K$ alone reduces KL by \textbf{99.3$\times$} relative to uncentered \texttt{PolarQuant*} (0.51625 $\to$ 0.00520).
-\item \textbf{8$\times$ (2-bit):} PinForge-QuasiQuant v1.2 preserves PPL \textbf{9.5570} ($\Delta\mathrm{PPL}=+0.9034$) and KL \textbf{0.11732} at 2.141 bpd (7.474$\times$), achieving \textbf{3.74$\times$ lower KL} and \textbf{4.60$\times$ smaller $\Delta$PPL} than \texttt{KIVI} (PPL 12.8112, KL 0.43874, $p=2.24\times 10^{-262}$), \textbf{5.84$\times$ lower KL} than \texttt{PolarQuant*} (KL 0.68473, $p=3.42\times 10^{-223}$), and \textbf{15.9$\times$ lower KL} than \texttt{KVQuant-NUQ*} (KL 1.86124, $p=0.0$), while raw \texttt{QJL} collapses (PPL 18,978.73, KL 7.67348).
-\item \textbf{16$\times$ (1-bit, honest reversal):} At 1-bit, uncentered \texttt{PolarQuant*} outperforms PinForge-QuasiQuant v1.2 on \texttt{WikiText-2} (PPL \textbf{33.4014} vs 44.5393, KL \textbf{1.39768} vs 1.70082, $p=6.44\times 10^{-33}$ token / $1.01\times 10^{-3}$ window), even though PinForge retains higher key cosine (0.9135 vs 0.7996). Meanwhile, \texttt{KIVI} (PPL 85,457.21) and \texttt{QJL} (PPL 16,307.76) diverge under extreme 1-bit outlier clipping.
+\item \textbf{4$\times$ (4-bit):} \texttt{PFv13} achieves the lowest KL divergence (\textbf{0.00521}) at 4.141 bpd (57.97 MB, 3.86$\times$), beating \texttt{KIVI} (KL 0.00795, $p_{\mathrm{KL,tok}}=2.11\times 10^{-74}$; NLL tok $p=0.813$, n.s.), \texttt{QJL} (KL 0.05108, $p=0.0$), \texttt{PolarQuant*} (KL 0.51625, $p=0.0$), and \texttt{KVQuant-NUQ*} (KL 1.46237, $p=0.0$). Full \texttt{KVQuant-1\%-Sparse} uses +0.416 bpd extra CSR bytes (4.557 bpd, 63.79 MB) to reach PPL \textbf{8.6601} (vs 8.6932, $p_{\mathrm{NLL,win}}=0.433$, n.s.) with slightly higher mean KL (0.00596 vs 0.00521, $p_{\mathrm{KL,win}}=0.821$, n.s.).
+\item \textbf{8$\times$ (2-bit):} \texttt{PFv13} achieves PPL \textbf{9.5558} and KL \textbf{0.11730} at 2.141 bpd (29.97 MB, 7.47$\times$), \textbf{3.74$\times$ lower KL} than \texttt{KIVI} (KL 0.43874, $p_{\mathrm{KL,tok}}=2.19\times 10^{-262}$), \textbf{5.84$\times$ lower KL} than \texttt{PolarQuant*}, and \textbf{15.9$\times$ lower KL} than \texttt{KVQuant-NUQ*}, while raw \texttt{QJL} collapses (PPL 18,978.73). With +0.415 bpd extra CSR bytes (+19.4\% RAM: 35.77 vs 29.97 MB, i.e., \texttt{PFv13} uses 16.2\% less RAM), \texttt{KVQuant-1\%-Sparse} edges 512-token \texttt{WikiText-2} PPL (\textbf{9.2914} vs 9.5558, KL 0.10250 vs 0.11730; token Wilcoxon $p_{\mathrm{NLL}}=9.37\times 10^{-4}$, $p_{\mathrm{KL}}=6.42\times 10^{-22}$; window $p_{\mathrm{NLL}}=0.065$, $p_{\mathrm{KL}}=0.074$).
+\item \textbf{16$\times$ (1-bit, honest reversal, v1.2):} Uncentered \texttt{PolarQuant*} outperforms PinForge on \texttt{WikiText-2} (PPL \textbf{33.4014} vs 44.5393, KL \textbf{1.39768} vs 1.70082, $p=6.44\times 10^{-33}$ token / $1.01\times 10^{-3}$ window), even though PinForge retains higher key cosine (0.9135 vs 0.7996). Meanwhile, \texttt{KIVI} (PPL 85,457.21) and \texttt{QJL} (PPL 16,307.76) diverge under extreme 1-bit clipping.
 \end{itemize}
 
-\textbf{Audit of Pure \texttt{KVQuant-NUQ*}.} Independent verification confirms our empirical Lloyd-Max NUQ implementation beats uniform quantization on clean Gaussian inputs (cosine 0.99966 vs 0.99959), yet clamps extreme spikes (e.g., $100.0 \to 11.52$). Because \texttt{Qwen2.5} exhibits large Layer-0 key spikes and our matched-budget test excludes KVQuant's optional 1\% FP16 sparse outlier reserve, \texttt{KVQuant-NUQ*} degrades sharply (PPL 36.31 at 4-bit, 54.11 at 2-bit).
+\textbf{Audit of Pure \texttt{KVQuant-NUQ*} vs \texttt{KVQuant-1\%-Sparse}.} Pure empirical Lloyd-Max NUQ beats uniform quantization on clean Gaussian inputs (cosine 0.99966 vs 0.99959) yet clamps Layer-0 key spikes (e.g., $100.0\to 11.52$), explaining its PPL collapse (36.31 / 54.11). Adding the 1\% FP16 CSR outlier reserve fully repairs \texttt{KVQuant} (PPL 8.66 / 9.29), confirming that outlier preservation, rather than codebook shape alone, drives accuracy, at the cost of +0.415 bpd of irregular CSR storage.
 
 \begin{table*}[t]
 \centering
@@ -133,16 +144,20 @@ Regime & Method & Eff.\ bpd & Ratio & PPL & $\Delta$PPL & KL vs FP16 & $K_{\math
 4$\times$ (4-bit) & \texttt{fp16\_oracle} & 16.000 & 1.00$\times$ & 8.6536 & +0.0000 & 0.00000 & 1.0000 / 1.0000 & 1.0000 & - \\
 4$\times$ (4-bit) & \texttt{kivi\_2024} & 4.156 & 3.85$\times$ & 8.7200 & +0.0663 & 0.00795 & 0.9970 / 0.9970 & 0.9920 & $2.62\times 10^{-74}$ / $3.05\times 10^{-5}$ \\
 4$\times$ (4-bit) & \texttt{kvquant\_nuq\_2024}* & 4.158 & 3.85$\times$ & 36.3116 & +27.6579 & 1.46237 & 0.9959 / 0.9959 & 0.9838 & $0.00$ / $3.05\times 10^{-5}$ \\
+4$\times$ (4-bit) & \texttt{kvquant\_1pct\_sparse} (v1.3) & 4.557 & 3.51$\times$ & \textbf{8.6601} & \textbf{+0.0065} & 0.00596 & 0.9980 / 0.9980 & 0.9955 & $0.877$ / $0.821$ \\
 4$\times$ (4-bit) & \texttt{qjl\_2025} & 4.219 & 3.79$\times$ & 8.9328 & +0.2792 & 0.05108 & 0.9874 / 0.9808 & 0.9920 & $0.00$ / $3.05\times 10^{-5}$ \\
 4$\times$ (4-bit) & \texttt{polar\_hadamard\_2025} & 4.125 & 3.88$\times$ & 13.9681 & +5.3144 & 0.51625 & 0.9954 / 0.9954 & 0.9954 & $0.00$ / $3.05\times 10^{-5}$ \\
-4$\times$ (4-bit) & \textbf{\texttt{pinforge\_quasiquant\_v12}} & \textbf{4.141} & \textbf{3.86$\times$} & \textbf{8.6921} & \textbf{+0.0384} & \textbf{0.00520} & \textbf{0.9975 / 0.9975} & \textbf{0.9954} & - \\
+4$\times$ (4-bit) & \textbf{\texttt{pinforge\_quasiquant\_v13\_gpu}} & \textbf{4.141} & \textbf{3.86$\times$} & 8.6932 & +0.0395 & \textbf{0.00521} & \textbf{0.9975 / 0.9975} & \textbf{0.9954} & - \\
+4$\times$ (4-bit) & \texttt{pinforge\_quasiquant\_v12} & 4.141 & 3.86$\times$ & 8.6921 & +0.0384 & 0.00520 & 0.9975 / 0.9975 & 0.9954 & $0.953$ / $0.375$ \\
 4$\times$ (4-bit) & \texttt{pinforge\_v12\_qjl\_hybrid} & 4.203 & 3.81$\times$ & 8.7919 & +0.1383 & 0.02568 & 0.9917 / 0.9877 & 0.9954 & $1.79\times 10^{-302}$ / $3.05\times 10^{-5}$ \\
 \midrule
-8$\times$ (2-bit) & \texttt{kivi\_2024} & 2.156 & 7.42$\times$ & 12.8112 & +4.1576 & 0.43874 & 0.9391 / 0.9391 & 0.8519 & $2.24\times 10^{-262}$ / $3.05\times 10^{-5}$ \\
+8$\times$ (2-bit) & \texttt{kivi\_2024} & 2.156 & 7.42$\times$ & 12.8112 & +4.1576 & 0.43874 & 0.9391 / 0.9391 & 0.8519 & $2.19\times 10^{-262}$ / $3.05\times 10^{-5}$ \\
 8$\times$ (2-bit) & \texttt{kvquant\_nuq\_2024}* & 2.157 & 7.42$\times$ & 54.1085 & +45.4549 & 1.86124 & 0.9735 / 0.9735 & 0.9084 & $0.00$ / $3.05\times 10^{-5}$ \\
+8$\times$ (2-bit) & \texttt{kvquant\_1pct\_sparse} (v1.3) & 2.555 & 6.26$\times$ & \textbf{9.2914} & \textbf{+0.6378} & \textbf{0.10250} & 0.9782 / 0.9782 & 0.9480 & $6.42\times 10^{-22}$ / $0.074$ \\
 8$\times$ (2-bit) & \texttt{qjl\_2025} & 2.219 & 7.21$\times$ & 18,978.7349 & +18,970.0812 & 7.67348 & 0.8118 / 0.5385 & 0.8519 & $0.00$ / $3.05\times 10^{-5}$ \\
 8$\times$ (2-bit) & \texttt{polar\_hadamard\_2025} & 2.125 & 7.53$\times$ & 16.3417 & +7.6881 & 0.68473 & 0.9405 / 0.9405 & 0.9406 & $3.42\times 10^{-223}$ / $3.05\times 10^{-5}$ \\
-8$\times$ (2-bit) & \textbf{\texttt{pinforge\_quasiquant\_v12}} & \textbf{2.141} & \textbf{7.47$\times$} & \textbf{9.5570} & \textbf{+0.9034} & \textbf{0.11732} & \textbf{0.9726 / 0.9726} & \textbf{0.9406} & - \\
+8$\times$ (2-bit) & \textbf{\texttt{pinforge\_quasiquant\_v13\_gpu}} & \textbf{2.141} & \textbf{7.47$\times$} & 9.5558 & +0.9021 & 0.11730 & \textbf{0.9726 / 0.9726} & \textbf{0.9406} & - \\
+8$\times$ (2-bit) & \texttt{pinforge\_quasiquant\_v12} & 2.141 & 7.47$\times$ & 9.5570 & +0.9034 & 0.11732 & 0.9726 / 0.9726 & 0.9406 & $0.142$ / $0.404$ \\
 8$\times$ (2-bit) & \texttt{pinforge\_v12\_qjl\_hybrid} & 2.203 & 7.26$\times$ & 12.7712 & +4.1176 & 0.43494 & 0.9135 / 0.8948 & 0.9406 & $4.73\times 10^{-274}$ / $3.05\times 10^{-5}$ \\
 \midrule
 16$\times$ (1-bit) & \texttt{kivi\_2024} & 1.156 & 13.84$\times$ & 85,457.2135 & +85,448.5599 & 9.20928 & 0.8118 / 0.8118 & 0.6465 & $0.00$ / $3.05\times 10^{-5}$ \\
@@ -158,11 +173,11 @@ Regime & Method & Eff.\ bpd & Ratio & PPL & $\Delta$PPL & KL vs FP16 & $K_{\math
 
 \subsection{Suite B: 4-Task \texttt{RULER} Long-Context Retrieval}
 
-Table~\ref{tab:ruler} and Fig.~\ref{fig:kv_main}(b--c) evaluate all 48 \texttt{RULER} prompts (1,225--1,598 tokens).
+Table~\ref{tab:ruler} and Fig.~\ref{fig:kv_main}(b) evaluate all 48 \texttt{RULER} prompts (1,225--1,598 tokens). \texttt{PFv13} matches v1.2 identically on every prompt ($40/48$ at 4-bit, $36/48$ at 2-bit, $n_{10}=n_{01}=0$).
 
-At \textbf{4$\times$ (4-bit)}, PinForge-QuasiQuant v1.2 ties the FP16 oracle exactly (40/48, 83.3\%) and shows a statistically non-significant tie with \texttt{KIVI} (41/48, 85.4\%, $p=1.00$), \texttt{QJL} (40/48, 83.3\%, $p=1.00$), and \texttt{PFv12+QJL} (38/48, 79.2\%, $p=0.625$), while outperforming \texttt{KVQuant-NUQ*} (28/48, 58.3\%, $p=1.83\times 10^{-3}$) and uncentered \texttt{PolarQuant*} (4/48, 8.3\%, $p=2.91\times 10^{-11}$).
+At \textbf{4$\times$ (4-bit)}, \texttt{PFv13} ties both the FP16 oracle and \texttt{KVQuant-1\%-Sparse} (40/48, 83.3\%, $p=1.00$), as well as \texttt{KIVI} (41/48, 85.4\%, $p=1.00$), \texttt{QJL} (40/48, $p=1.00$), and \texttt{PFv12+QJL} (38/48, $p=0.625$), while beating \texttt{KVQuant-NUQ*} (28/48, $p=1.83\times 10^{-3}$) and uncentered \texttt{PolarQuant*} (4/48, $p=2.91\times 10^{-11}$).
 
-At \textbf{8$\times$ (2-bit)}, accuracy diverges sharply. PinForge-QuasiQuant v1.2 achieves \textbf{36/48 (75.0\%)} -- retaining 90\% of the FP16 oracle at 7.47$\times$ compression -- scoring 12/12 on \texttt{S-NIAH}, 11/12 on \texttt{MK-NIAH}, 2/12 on \texttt{VT}, and 11/12 on \texttt{FWE}. Every baseline loses with high significance: \texttt{PFv12+QJL} (19/48, 39.6\%, $p=2.21\times 10^{-4}$), \texttt{KIVI} (17/48, 35.4\%, $p=2.10\times 10^{-5}$, 0/12 on \texttt{MK-NIAH}), \texttt{KVQuant-NUQ*} (4/48, 8.3\%, $p=4.66\times 10^{-10}$), \texttt{PolarQuant*} (4/48, 8.3\%, $p=4.07\times 10^{-9}$), and \texttt{QJL} (0/48, 0.0\%, $p=2.91\times 10^{-11}$). Figure~\ref{fig:kv_main}(c) confirms uniform 100\% retrieval across all five needle depths (10/30/50/70/90\%) on both \texttt{RULER S-NIAH} and v1.1 \texttt{Passkey NIAH}.
+At \textbf{8$\times$ (2-bit)}, \texttt{PFv13} achieves \textbf{36/48 (75.0\%)} (retaining 90\% of FP16 at 7.47$\times$ compression), scoring 12/12 on \texttt{S-NIAH} (100\% across all five depths 10/30/50/70/90\%), 11/12 on \texttt{MK-NIAH}, 2/12 on \texttt{VT}, and 11/12 on \texttt{FWE}. \texttt{PFv13} edges full \texttt{KVQuant-1\%-Sparse} (\textbf{33/48, 68.8\%}: 11/12, 9/12, 3/12, 10/12; McNemar $n_{10}=7, n_{01}=4, p=0.549$, non-significant on 48 prompts) while using 16.2\% less RAM (2.141 vs 2.555 bpd) and zero irregular CSR indices. Every other baseline loses with high significance: \texttt{PFv12+QJL} (39.6\%, $p=2.21\times 10^{-4}$), \texttt{KIVI} (35.4\%, $p=2.10\times 10^{-5}$), \texttt{KVQuant-NUQ*} (8.3\%, $p=4.66\times 10^{-10}$), \texttt{PolarQuant*} (8.3\%, $p=4.07\times 10^{-9}$), and \texttt{QJL} (0.0\%, $p=2.91\times 10^{-11}$).
 
 \begin{table*}[t]
 \centering
@@ -175,14 +190,16 @@ Regime & Method & \texttt{S-NIAH} & \texttt{MK-NIAH} & \texttt{VT} & \texttt{FWE
 \midrule
 4$\times$ (4-bit) & \texttt{fp16\_oracle} & 12/12 & 12/12 & 6/12 & 10/12 & 40/48 (83.3\%) & - \\
 4$\times$ (4-bit) & \texttt{kivi\_2024} & 12/12 & 12/12 & 7/12 & 10/12 & 41/48 (85.4\%) & (1, 2, $1.00$) \\
+4$\times$ (4-bit) & \texttt{kvquant\_1pct\_sparse} (v1.3) & 12/12 & 12/12 & 5/12 & 11/12 & 40/48 (83.3\%) & (1, 1, $1.00$) \\
 4$\times$ (4-bit) & \texttt{qjl\_2025} & 12/12 & 12/12 & 7/12 & 9/12 & 40/48 (83.3\%) & (2, 2, $1.00$) \\
-4$\times$ (4-bit) & \textbf{\texttt{pinforge\_quasiquant\_v12}} & 12/12 & 12/12 & 6/12 & 10/12 & \textbf{40/48 (83.3\%)} & - \\
+4$\times$ (4-bit) & \textbf{\texttt{pinforge\_quasiquant\_v13\_gpu}} & 12/12 & 12/12 & 6/12 & 10/12 & \textbf{40/48 (83.3\%)} & - \\
 4$\times$ (4-bit) & \texttt{pinforge\_v12\_qjl\_hybrid} & 12/12 & 12/12 & 4/12 & 10/12 & 38/48 (79.2\%) & (3, 1, $0.625$) \\
 4$\times$ (4-bit) & \texttt{kvquant\_nuq\_2024}* & 12/12 & 10/12 & 1/12 & 5/12 & 28/48 (58.3\%) & (13, 1, $1.83\times 10^{-3}$) \\
 4$\times$ (4-bit) & \texttt{polar\_hadamard\_2025} & 3/12 & 1/12 & 0/12 & 0/12 & 4/48 (8.3\%) & (36, 0, $2.91\times 10^{-11}$) \\
 \midrule
 8$\times$ (2-bit) & \texttt{fp16\_oracle} & 12/12 & 12/12 & 6/12 & 10/12 & 40/48 (83.3\%) & - \\
-8$\times$ (2-bit) & \textbf{\texttt{pinforge\_quasiquant\_v12}} & \textbf{12/12} & \textbf{11/12} & \textbf{2/12} & \textbf{11/12} & \textbf{36/48 (75.0\%)} & - \\
+8$\times$ (2-bit) & \textbf{\texttt{pinforge\_quasiquant\_v13\_gpu}} & \textbf{12/12} & \textbf{11/12} & 2/12 & \textbf{11/12} & \textbf{36/48 (75.0\%)} & - \\
+8$\times$ (2-bit) & \texttt{kvquant\_1pct\_sparse} (v1.3) & 11/12 & 9/12 & \textbf{3/12} & 10/12 & 33/48 (68.8\%) & (7, 4, $0.549$) \\
 8$\times$ (2-bit) & \texttt{pinforge\_v12\_qjl\_hybrid} & 7/12 & 2/12 & 1/12 & 9/12 & 19/48 (39.6\%) & (19, 2, $2.21\times 10^{-4}$) \\
 8$\times$ (2-bit) & \texttt{kivi\_2024} & 6/12 & 0/12 & 0/12 & 11/12 & 17/48 (35.4\%) & (20, 1, $2.10\times 10^{-5}$) \\
 8$\times$ (2-bit) & \texttt{kvquant\_nuq\_2024}* & 1/12 & 0/12 & 0/12 & 3/12 & 4/48 (8.3\%) & (32, 0, $4.66\times 10^{-10}$) \\
@@ -192,7 +209,58 @@ Regime & Method & \texttt{S-NIAH} & \texttt{MK-NIAH} & \texttt{VT} & \texttt{FWE
 \end{tabular}
 \end{table*}
 
-\subsection{Honest QJL Hybrid Ablation and RAM Profile}
+\subsection{v1.3 GPU Kernel Speedups and Live 4K \texttt{PinForgeKVCache}}
+
+Table~\ref{tab:v13_kernels} and Fig.~\ref{fig:kv_main}(c) benchmark all v1.3 kernel backends over 28 layers $\times$ 1,024 tokens (FP16 baseline = 28.00 MB). On Apple Silicon, PyTorch MPS Ortho-GEMM cuts latency by 9.1$\times$--15.2$\times$ with exact byte match vs v1.2, and our custom fused Apple MLX threadgroup-SRAM Metal shader reaches \textbf{19.12 ms} (4-bit, \textbf{101.4$\times$} vs v1.2 NumPy CPU; 124.8$\times$ vs \texttt{KVQuant-1\%-Sparse} NumPy CPU reference) and \textbf{12.55 ms} (2-bit, \textbf{96.7$\times$} vs v1.2 NumPy CPU; \textbf{107.8$\times$} vs \texttt{KVQuant-1\%-Sparse} NumPy CPU reference). Max $|K|$ diff vs v1.2 is $0.0$ in both regimes; cosine similarity is $1.000000$ ($K$) and $\ge 0.9999998$ ($V$). On this non-CUDA host (\texttt{triton\_cuda\_available: false}), our Triton CUDA module passes its MPS parity guard with exact packed-byte match and $0.0$ max diff at both 2-bit and 4-bit.
+
+\begin{table*}[t]
+\centering
+\caption{v1.3 28-layer $\times$ 1,024-token codec latency and parity (\texttt{Qwen2.5-1.5B}, FP16 KV = 28.00 MB). \texttt{KVQuant-1\%-Sparse} timing reflects its NumPy CPU reference implementation (no custom Metal shader benchmarked).}
+\label{tab:v13_kernels}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccr}
+\toprule
+Regime & Backend & Quant (ms) & Dequant (ms) & Total (ms) & Speedup vs v1.2 CPU & Parity ($K$/$V$ max $|{\Delta}|$) \\
+\midrule
+4$\times$ (4-bit) & \texttt{kvquant\_1pct\_sparse} (NumPy CPU ref) & 2,209.52 & 178.09 & 2,387.61 & 0.81$\times$ & -- \\
+4$\times$ (4-bit) & \texttt{v12\_numpy\_cpu} & 1,315.27 & 623.40 & 1,938.67 & 1.00$\times$ & reference \\
+4$\times$ (4-bit) & \texttt{pytorch\_mps\_fwht} & 187.80 & 157.59 & 353.38 & 5.49$\times$ & 0.0000 / 0.0309 (exact B) \\
+4$\times$ (4-bit) & \texttt{pytorch\_mps\_ortho\_gemm} & 90.83 & 34.55 & 127.35 & 15.22$\times$ & 0.0039 / 0.0309 (exact B) \\
+4$\times$ (4-bit) & \textbf{\texttt{mlx\_fused\_metal\_shader}} & \textbf{11.79} & \textbf{7.31} & \textbf{19.12} & \textbf{101.37$\times$} & 0.0000 / 0.0309 \\
+\midrule
+8$\times$ (2-bit) & \texttt{kvquant\_1pct\_sparse} (NumPy CPU ref) & 1,254.72 & 98.32 & 1,353.05 & 0.90$\times$ & -- \\
+8$\times$ (2-bit) & \texttt{v12\_numpy\_cpu} & 661.15 & 552.09 & 1,213.23 & 1.00$\times$ & reference \\
+8$\times$ (2-bit) & \texttt{pytorch\_mps\_fwht} & 193.65 & 148.72 & 343.05 & 3.54$\times$ & 0.0000 / 0.0000 (exact B) \\
+8$\times$ (2-bit) & \texttt{pytorch\_mps\_ortho\_gemm} & 104.05 & 29.85 & 133.80 & 9.07$\times$ & 0.0039 / 0.0002 (exact B) \\
+8$\times$ (2-bit) & \textbf{\texttt{mlx\_fused\_metal\_shader}} & \textbf{7.41} & \textbf{4.97} & \textbf{12.55} & \textbf{96.66$\times$} & 0.0000 / 0.0020 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:v13_live} and Fig.~\ref{fig:kv_main}(d) report live Hugging Face \texttt{model.generate(..., past\_key\_values=PinForgeKVCache)} scaling from 512 to 4,096 prefill tokens (+64 generated tokens, 32-token FP16 residual tail, \texttt{ortho\_gemm} transform). At 4,096 tokens, live allocated KV VRAM drops from 113.72 MB (FP16) to \textbf{29.96 MB} at 4-bit (\textbf{3.80$\times$}, 4.215 bpd) and \textbf{15.85 MB} at 2-bit (\textbf{7.17$\times$}, 2.230 bpd). Because \texttt{PinForgeKVCache} currently invokes PyTorch MPS \texttt{quasiquant\_decode} per layer rather than the fused Metal shader or fused attention, 4K decode throughput is 4.43 tok/s (4-bit) and 4.01 tok/s (2-bit) vs 5.97 tok/s (FP16). On live greedy Passkey NIAH generation across depths $\{0.1, 0.3, 0.5, 0.7, 0.9\}$: \textbf{4-bit scores 5/5 at both 2K} (2,007--2,168 tok) \textbf{and 4K} (4,042--4,265 tok), matching FP16 (5/5, 5/5); \textbf{2-bit scores 2/5 at 2K} (misses at 10\%, 30\%, 50\%) and \textbf{3/5 at 4K} (misses at 10\%, 50\%), reflecting early-context dilution under aggressive 2-bit quantization on the small 1.5B backbone.
+
+\begin{table*}[t]
+\centering
+\caption{Live \texttt{PinForgeKVCache(transformers.Cache)} inside \texttt{Qwen2.5-1.5B} \texttt{model.generate()} (prefill + 64 generated tokens, 32-token FP16 residual tail, exact live tensor bytes).}
+\label{tab:v13_live}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rcccccc}
+\toprule
+Prefill & FP16 MB (tok/s) & 4-bit MB (Ratio, bpd) & 4-bit tok/s & 2-bit MB (Ratio, bpd) & 2-bit tok/s & Live NIAH (FP16 / 4b / 2b) \\
+\midrule
+512 & 15.72 (9.43) & 4.70 (3.35$\times$, 4.779) & 6.94 & 2.84 (5.54$\times$, 2.887) & 10.53 & -- \\
+1,024 & 29.72 (12.45) & 8.31 (3.58$\times$, 4.471) & 11.17 & 4.70 (6.33$\times$, 2.528) & 9.38 & -- \\
+2,048 & 57.72 (8.23) & 15.52 (3.72$\times$, 4.303) & 6.61 & 8.42 (6.86$\times$, 2.333) & 7.18 & 5/5 / \textbf{5/5} / 2/5 \\
+4,096 & 113.72 (5.97) & \textbf{29.96} (3.80$\times$, 4.215) & 4.43 & \textbf{15.85} (7.17$\times$, 2.230) & 4.01 & 5/5 / \textbf{5/5} / 3/5 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Honest QJL Hybrid Ablation and v1.2 RAM Profile}
 
 A central question in 2025 KV-cache design is whether spending 1 bit of the key budget on an unbiased QJL residual sign sketch beats spending that bit directly on a higher-resolution Lloyd-Max quantizer. Our matched-budget ablation answers \textbf{no}: \texttt{pinforge\_v12\_qjl\_hybrid} strictly degrades quality relative to pure \texttt{pinforge\_quasiquant\_v12} at every bit width (4-bit KL 0.02568 vs 0.00520; 2-bit KL 0.43494 vs 0.11732 and \texttt{RULER} 39.6\% vs 75.0\%; 1-bit KL 3.34031 vs 1.70082). Nevertheless, adding PinForge centering + FWHT rescues raw \texttt{qjl\_2025} by orders of magnitude at every bit width (2-bit PPL 12.77 vs 18,978.73, \texttt{RULER} 39.6\% vs 0.0\%).
 
@@ -264,7 +332,7 @@ Real Embed.\ Unpadded (384-d) & 32$\times$ (48 B) & 0.7042 & 0.4850 & 0.6848 & 0
 
 \begin{table*}[!t]
 \centering
-\caption{Ed25519 + RFC 6962 Merkle provenance digests for the three sealed KV-cache and vector-compression receipts.}
+\caption{Ed25519 + RFC 6962 Merkle provenance digests for the four sealed KV-cache and vector-compression receipts.}
 \label{tab:kv_provenance}
 \scriptsize
 \begin{tabular}{lll}
@@ -277,6 +345,8 @@ Receipt File (\texttt{benchmarks/}) & Key ID / Runtime & RFC 6962 \texttt{merkle
  & & \texttt{8c48a6f123e1bb0883245f0f548254618fd49a48fe03bd4e3578c4419d388742} \\
 \texttt{kv\_sota\_v12\_results.json} & \texttt{pinforge-kv-sota-v12} (1,743.4 s) & \texttt{cf5a795635cca9a6986e8c87a85fba8d8480e44199803498e3518a37f7b26ccc} \\
  & & \texttt{2bfa09ef5bc5a71a5c1f5a270f32065620a195f16b077a35d3472b78f94fe881} \\
+\texttt{kv\_v13\_gpu\_results.json} & \texttt{pinforge-kv-v13-gpu} (1,766.8 s) & \texttt{54b4e9844feb31ad658197ea76b4a5f994c4a9f439655ed364535b5740d16fef} \\
+ & & \texttt{7505fc34cd43bdf18b21c10a48115365d46723f7be4de4c6252ef34952ddb8fc} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -284,16 +354,16 @@ Receipt File (\texttt{benchmarks/}) & Key ID / Runtime & RFC 6962 \texttt{merkle
 \section{Limitations and 7B/8B Scaling Roadmap}
 
 \begin{itemize}
-\item \textbf{Single-model and context ceiling:} Live KV-cache measurements cover \texttt{Qwen/Qwen2.5-1.5B} on Apple MPS with 512+128 \texttt{WikiText-2} windows and 1,225--1,598-token \texttt{RULER} prompts. Validating behavior across larger grouped-query architectures and 4K--16K+ contexts is required before generalizing claims to frontier serving workloads.
-\item \textbf{1-bit regime reversal:} Practical deployment targets 4$\times$ (4-bit) and 8$\times$ (2-bit). At 16$\times$ (1-bit), uncentered \texttt{PolarQuant*} achieved lower \texttt{WikiText-2} KL/PPL than PinForge (1.398 vs 1.701); understanding whether allocating the 2 B/head/ch $\mu_K$ overhead differently closes this gap remains open.
-\item \textbf{Matched-budget \texttt{KVQuant-NUQ*}:} Our pure NUQ baseline excludes \texttt{KVQuant}'s optional 1\% FP16 sparse outlier reserve, which protects extreme spikes in exchange for extra sparse storage.
-\item \textbf{CPU reference kernels:} Suite C reflects unoptimized NumPy reference loops. Achieving end-to-end decoding speedups in production LLM serving requires fused CUDA/Triton FWHT + Lloyd-Max pack/unpack kernels inside paged attention.
-\item \textbf{One-click 7B/8B Colab Roadmap:} The repository provides {\small\nolinkurl{notebooks/pinforge_kvcache_7b_sota_colab.ipynb}} (9 cells, nbformat 4, all 8 code cells syntax- and lint-clean), which installs \texttt{pinforge} from GitHub and executes all 7 codecs on \texttt{Qwen2.5-7B-Instruct} or \texttt{Llama-3.1-8B-Instruct} over 4K--16K \texttt{WikiText-2} blocks on Colab A100/L4/T4 GPUs, measuring CUDA peak VRAM, \texttt{tok/s}, and emitting an Ed25519-sealed receipt.
+\item \textbf{Single-model ceiling and 2-bit live NIAH dilution:} Live measurements cover \texttt{Qwen/Qwen2.5-1.5B} on Apple MPS up to 4,096 tokens. While 4-bit preserves 5/5 live Passkey NIAH at 2K and 4K, 2-bit drops to 2/5 (2K) and 3/5 (4K) with misses concentrated at early/middle depths (10\%, 30\%, 50\%). Validating on 7B--8B models and 8K--32K contexts remains essential.
+\item \textbf{Decode throughput gap and Triton CUDA execution:} Inside \texttt{PinForgeKVCache}, 4K decode throughput is 4.01--4.43 tok/s vs 5.97 tok/s FP16 because PyTorch MPS unpacks packed prefixes into full tensors on each attention step rather than invoking the custom MLX Metal shader or fused attention. The Triton CUDA kernels in \texttt{pinforge/kernels/triton\_quasiquant.py} are parity-verified on MPS fallback only (\texttt{triton\_cuda\_available: false} locally) and have not yet been timed on an NVIDIA GPU.
+\item \textbf{\texttt{KVQuant-1\%-Sparse} tradeoffs:} Full \texttt{KVQuant-1\%-Sparse} edges \texttt{PFv13} on 512-token \texttt{WikiText-2} PPL (9.29 vs 9.56 at 2-bit; 8.66 vs 8.69 at 4-bit, n.s.) by spending +0.415 bpd on irregular FP16 CSR outliers, while \texttt{PFv13} leads 2-bit \texttt{RULER} (75.0\% vs 68.8\%, $p=0.549$, n.s.) with 16.2\% less RAM. The 107.8$\times$ speedup compares our custom MLX Metal shader against \texttt{KVQuant-1\%-Sparse}'s NumPy CPU reference, not a fused Metal/CUDA CSR kernel.
+\item \textbf{1-bit regime reversal:} At 16$\times$ (1-bit), uncentered \texttt{PolarQuant*} achieved lower \texttt{WikiText-2} KL/PPL than PinForge (1.398 vs 1.701); closing this gap by reallocating the 2 B/head/ch $\mu_K$ overhead remains open.
+\item \textbf{One-click 7B/8B Colab Roadmap:} The repository provides {\small\nolinkurl{notebooks/pinforge_kvcache_7b_sota_colab.ipynb}} (9 cells, nbformat 4), which installs \texttt{pinforge} from GitHub and benchmarks \texttt{Qwen2.5-7B-Instruct} or \texttt{Llama-3.1-8B-Instruct} over 4K--16K \texttt{WikiText-2} blocks on Colab A100/L4/T4 GPUs, exercising the Triton CUDA path and emitting an Ed25519-sealed receipt.
 \end{itemize}
 
 \section{Cryptographic Provenance and Reproducibility}
 
-Source code, all 7 byte-packed codecs, live indexing tools, the Colab notebook, and sealed benchmark receipts are published at \url{https://github.com/Dicoangelo/pinforge} (MIT license). Receipts verify offline via \texttt{pinforge verify-ledger <receipt.json>} (pure-stdlib RFC 8032 Ed25519 + RFC 6962 SHA-256 Merkle root; \texttt{pqc\_reserved\_alg: "ML-DSA-65"} fields are null placeholders only). Table~\ref{tab:kv_provenance} lists exact digests for all three KV/vector receipts.
+Source code, GPU kernels, \texttt{PinForgeKVCache}, live indexing tools, the Colab notebook, and sealed benchmark receipts are published at \url{https://github.com/Dicoangelo/pinforge} (MIT license). Receipts verify offline via \texttt{pinforge verify-ledger <receipt.json>} (pure-stdlib RFC 8032 Ed25519 + RFC 6962 SHA-256 Merkle root; \texttt{pqc\_reserved\_alg: "ML-DSA-65"} fields are null placeholders only). Table~\ref{tab:kv_provenance} lists exact digests for all four KV/vector receipts.
 
 \FloatBarrier
 \begin{thebibliography}{9}

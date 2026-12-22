@@ -1,4 +1,4 @@
-"""Deterministic test suite for PinForge v1.2.0."""
+"""Deterministic test suite for PinForge v1.3.0."""
 
 from __future__ import annotations
 
@@ -399,6 +399,50 @@ def test_sealed_kv_sota_v12_benchmark_verifies() -> None:
     assert ruler_2b["qjl_2025"]["overall_hits"] == 0
 
 
+def test_sealed_qec_v13_sota_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "qec_v13_sota_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+
+    tampered = copy.deepcopy(data)
+    tampered["suite_1_gross144_r12_z"]["total_shots"] = 1
+    assert verify_ledger(tampered) is False
+
+    s1_cells = data["suite_1_gross144_r12_z"]["cells"]
+    c4 = next(c for c in s1_cells if abs(c["p"] - 0.004) < 1e-9)
+    assert c4["decoders"]["pinforge_v13_hq"]["errors"] == 130
+    assert c4["decoders"]["pinforge_v13_hq"]["exact_syndrome_rate"] == 1.0
+    assert c4["decoders"]["pinforge_v13_fast"]["exact_syndrome_rate"] == 1.0
+    assert c4["speedups_1t"]["hq_vs_osd7"] > 4.0
+    assert c4["speedups_1t"]["hq_vs_rb5"] > 2.0
+
+    s2_cells = data["suite_2_gross144_r12_joint_xz"]["cells"]
+    assert sum(c["decoders"]["pinforge_v13_fast"]["errors"] for c in s2_cells) == 0
+    assert sum(c["decoders"]["pinforge_v13_fast"]["shots"] for c in s2_cells) == 1500
+    assert len(data["suite_3_sinter_plugin_live"]["surface_d5_p0005"]["tasks"]) == 3
+
+
+def test_sealed_kv_v13_gpu_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "kv_v13_gpu_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+
+    tampered = copy.deepcopy(data)
+    tampered["kernel_parity_and_speed"]["context_tokens"] = 999
+    assert verify_ledger(tampered) is False
+
+    sp2 = data["kernel_parity_and_speed"]["speed_28l_1024tok"]["8x_2bit"]
+    assert sp2["mlx_fused_metal_shader"]["speedup_vs_v12_cpu"] > 90.0
+    cs4k = data["live_model_generate"]["context_scaling"]["4096"]
+    assert cs4k["pinforge_2bit"]["compression_ratio_vs_fp16"] > 7.0
+    assert data["live_model_generate"]["passkey_niah_live_generate"]["4096"]["pinforge_4bit"]["hits"] == 5
+    r2 = data["kvquant_1pct_sparse_head_to_head"]["suite_b_ruler"]["results_by_bit_width"]["8x_2bit"]
+    assert r2["pinforge_quasiquant_v13_gpu"]["overall_hits"] == 36
+    assert r2["kvquant_1pct_sparse"]["overall_hits"] == 33
+
+
 def test_colab_7b_notebook_valid_json_and_python_ast() -> None:
     import ast
 
@@ -554,6 +598,151 @@ def test_native_cpp17_relay_bp_ensemble_osd_exact_syndrome() -> None:
     assert stats["n_osd_solved"] == stats["n_osd_called"]
 
 
+def test_native_cpp17_relay_bp_ensemble_osd_v13_exact_syndrome() -> None:
+    from pinforge.missions.qldpc_circuit import compile_bb_circuit_dem
+    from pinforge.native import cpp_available, relay_bp_ensemble_osd_v13_batch
+
+    if not cpp_available():
+        pytest.skip("No C++17 compiler available for v1.3 ensemble OSD kernel")
+    dem = compile_bb_circuit_dem("bb_72", p=0.004, rounds=6, sector="Z")
+    dets, _ = dem.circuit.compile_detector_sampler(seed=20261222).sample(120, separate_observables=True)
+    dets_z = np.ascontiguousarray(dets[:, dem.detector_indices], dtype=np.uint8)
+    out_mask, out_status, stats = relay_bp_ensemble_osd_v13_batch(
+        dets_z,
+        dem.n_det,
+        dem.n_err,
+        dem.prior_llr,
+        dem.obs_mask,
+        dem.c_ptr,
+        dem.c_idx,
+        dem.edge_v,
+        dem.v_cptr,
+        dem.v_checks,
+        H_cols_bp=dem.H_cols_bp,
+        base_order=dem.base_order,
+        n_legs=40,
+        leg0_iters=32,
+        leg_iters=24,
+        max_solutions=5,
+        scale=1.0,
+        damping=0.0,
+        gamma0=0.10,
+        gamma_low=-0.24,
+        gamma_high=0.66,
+        in_iter_mem=True,
+        dirty_eps=0.05,
+        use_osd_fallback=True,
+        osd_cs_order=32,
+        osd_cs_max_weight=4,
+        osd_rank_mode=1,
+        low_wt_thresh=24,
+        conv0_extra_legs=6,
+        seed=20261222,
+        n_threads=2,
+    )
+    assert out_mask.shape == (120,)
+    assert np.all(out_status > 0)
+    solved_total = (
+        stats["n_trivial"] + stats["n_leg0_conv"] + stats["n_relay_conv"] + stats["n_osd_solved"]
+    )
+    assert solved_total == 120
+    assert stats["n_osd_solved"] == stats["n_osd_called"]
+    assert stats["n_fast_exits"] >= 0
+
+
+def test_lazy_top_level_exports_stay_light() -> None:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys, pinforge; "
+                "assert pinforge.__version__ == '1.3.0'; "
+                "assert 'PinForgeKVCache' in pinforge.__all__; "
+                "assert 'PinForgeSinterDecoder' in pinforge.__all__; "
+                "assert 'torch' not in sys.modules; "
+                "assert 'sinter' not in sys.modules"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_sinter_decoder_live_collect() -> None:
+    sinter = pytest.importorskip("sinter")
+    stim = pytest.importorskip("stim")
+    from pinforge.native import cpp_available
+    from pinforge.sinter_decoder import PinForgeSinterDecoder
+
+    if not cpp_available():
+        pytest.skip("No C++17 compiler available for PinForgeSinterDecoder")
+    circuit = stim.Circuit.generated(
+        "surface_code:rotated_memory_x",
+        distance=3,
+        rounds=3,
+        after_clifford_depolarization=0.005,
+        before_round_data_depolarization=0.005,
+        before_measure_flip_probability=0.005,
+        after_reset_flip_probability=0.005,
+    )
+    task = sinter.Task(circuit=circuit, json_metadata={"code": "surface_d3"})
+    stats = sinter.collect(
+        tasks=[task],
+        decoders=["pinforge"],
+        custom_decoders={"pinforge": PinForgeSinterDecoder(preset="fast")},
+        num_workers=1,
+        max_shots=200,
+    )
+    assert len(stats) == 1
+    assert stats[0].shots == 200
+    assert stats[0].discards == 0
+
+
+@pytest.mark.parametrize("bits", [2, 4])
+def test_triton_quasiquant_reference_parity(bits: int) -> None:
+    pytest.importorskip("torch")
+    from pinforge.kernels.triton_quasiquant import verify_triton_parity
+
+    res = verify_triton_parity(heads=2, tokens=64, dim=128, bits=bits, device="cpu")
+    assert res["parity_ok"] is True
+    assert res["packed_bytes_exact_match"] is True
+    assert res["max_abs_diff"] == 0.0
+
+
+@pytest.mark.parametrize("bits,min_ratio", [(2, 4.0), (4, 2.5)])
+def test_pinforge_kvcache_pure_cpu_tensor_packing(bits: int, min_ratio: float) -> None:
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    from pinforge.kv_cache import PinForgeKVCache
+
+    gen = torch.Generator(device="cpu").manual_seed(20261222)
+    cache = PinForgeKVCache(bits=bits, residual_window=8, transform="fwht")
+    k0 = torch.randn((1, 2, 64, 128), generator=gen, dtype=torch.float16)
+    v0 = torch.randn((1, 2, 64, 128), generator=gen, dtype=torch.float16)
+    ko, vo = cache.update(k0, v0, layer_idx=0)
+    assert ko.shape == k0.shape and vo.shape == v0.shape
+    assert cache.get_seq_length(0) == 64
+
+    # Decode 10 single tokens to cross residual_window=8 and verify flush packing.
+    for _ in range(10):
+        kd = torch.randn((1, 2, 1, 128), generator=gen, dtype=torch.float16)
+        vd = torch.randn((1, 2, 1, 128), generator=gen, dtype=torch.float16)
+        ko, vo = cache.update(kd, vd, layer_idx=0)
+    assert ko.shape == (1, 2, 74, 128) and vo.shape == (1, 2, 74, 128)
+    assert cache.get_seq_length(0) == 74
+
+    mem = cache.memory_breakdown()
+    assert mem["total_bytes"] < mem["fp16_equiv_bytes"] / min_ratio
+    assert mem["packed_k_bytes"] > 0 and mem["packed_v_bytes"] > 0
+    assert mem["packed_tokens"] == 72
+    assert mem["tail_tokens"] == 2
+    assert mem["total_tokens"] == 74
+    assert mem["compression_ratio_vs_fp16"] > min_ratio
+
+
 def test_optional_local_qwen_and_live_index() -> None:
     from pinforge.live_index import CompressedVectorIndex, default_index_path
 
@@ -611,12 +800,15 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     status, headers, health = _http_json(f"{studio_url}/api/health")
     assert status == 200
     assert headers.get("X-Content-Type-Options") == "nosniff"
-    assert health["version"] == "1.2.0"
+    assert health["version"] == "1.3.0"
     assert "cpp_native_ready" in health
     assert "gross_code_ready" in health
+    assert "sinter_plugin_ready" in health
     assert health["qwen_results_ready"] is True
     assert health["qec_sota_ready"] is True
     assert health["kv_sota_ready"] is True
+    assert health["qec_v13_ready"] is True
+    assert health["kv_gpu_results_ready"] is True
     assert "papers_ready" in health
     assert "live_index_ready" in health
     assert health["sealed_benchmarks_available"]["vector_quant"] is True
@@ -624,12 +816,14 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     assert health["sealed_benchmarks_available"]["qwen_kvcache"] is True
     assert health["sealed_benchmarks_available"]["qec_sota_v12"] is True
     assert health["sealed_benchmarks_available"]["kv_sota_v12"] is True
+    assert health["sealed_benchmarks_available"]["qec_v13_sota"] is True
+    assert health["sealed_benchmarks_available"]["kv_v13_gpu"] is True
 
 
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
     assert status == 200
-    assert sealed["version"] == "1.2.0"
+    assert sealed["version"] == "1.3.0"
     for key in (
         "stim_qec",
         "vector_quant",
@@ -637,6 +831,8 @@ def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
         "qwen_kvcache",
         "qec_sota_v12",
         "kv_sota_v12",
+        "qec_v13_sota",
+        "kv_v13_gpu",
     ):
         assert sealed[key]["available"] is True
         assert sealed[key]["verification"]["valid"] is True
@@ -771,7 +967,7 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
     )
     assert p_m.returncode == 0
     info = json.loads(p_m.stdout)
-    assert info["version"] == "1.2.0"
+    assert info["version"] == "1.3.0"
 
     out_path = tmp_path / "cli_report.json"
     p_f = subprocess.run(

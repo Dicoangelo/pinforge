@@ -22,20 +22,24 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install setuptools wheel numpy scipy stim pymatching pytest ruff
+          python -m pip install setuptools wheel numpy scipy stim pymatching sinter pytest ruff
           python -m pip install --no-build-isolation --no-deps -e .
 
       - name: Compile native C++17 cavity_core kernel
         run: |
           python -c 'from pinforge.native import build_native, cpp_available; p = build_native(force=True); assert p is not None and cpp_available(), "C++17 build failed"; print("Built:", p)'
 
+      - name: Verify lazy top-level imports
+        run: |
+          python -c 'import sys, pinforge; assert pinforge.__version__ == "1.3.0"; assert "torch" not in sys.modules and "sinter" not in sys.modules; print("Lazy import OK")'
+
       - name: Lint with ruff
         run: ruff check .
 
-      - name: Run test suite (C++17 Turbo + IBM Gross + Google Stim + Ed25519)
+      - name: Run test suite (C++17 v1.3 + Sinter + IBM Gross + Google Stim + Ed25519)
         run: pytest -v
 
-      - name: Smoke test CLI (v1.2.0)
+      - name: Smoke test CLI (v1.3.0)
         run: |
           pinforge missions
           pinforge verify-quant --ratio 16 --n-vectors 600 --dim 128 --seed 20261222 --json > /tmp/vq.json
