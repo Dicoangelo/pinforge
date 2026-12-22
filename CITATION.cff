@@ -4,6 +4,14 @@ title: "PinForge: Autonomous Cross-Silo R&D Compiler (qLDPC Cavity-OSD & Hadamar
 type: software
 version: "1.4.1"
 date-released: "2026-12-22"
+doi: "10.5281/zenodo.25546559"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25546558"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25546559"
+    description: "Version 1.4.1 archive"
 license: MIT
 repository-code: "https://github.com/Dicoangelo/pinforge"
 url: "https://github.com/Dicoangelo/pinforge"
