@@ -1,0 +1,3146 @@
+{
+  "mission": "pinforge_v12_kvcache_2026_sota_suite",
+  "codec_name": "PinForge-QuasiQuant-v1.2",
+  "seed": 20261222,
+  "results": {
+    "model": {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "architecture": "Qwen2ForCausalLM",
+      "num_hidden_layers": 28,
+      "num_attention_heads": 12,
+      "num_key_value_heads": 2,
+      "head_dim": 128,
+      "kv_dim_per_token_layer": 256,
+      "device": "mps",
+      "dtype": "float16",
+      "local_files_only": true,
+      "qjl_attention_impl": "pinforge_qjl_asym"
+    },
+    "diagnostics": {
+      "k_layer0_mean_energy_frac": 0.9995,
+      "k_layer_mean_energy_median": 0.5304,
+      "v_layer0_mean_energy_frac": 0.2514,
+      "v_layer_mean_energy_median": 0.1274,
+      "k_mean_energy_by_layer": [
+        0.9995,
+        0.98,
+        0.7541,
+        0.5439,
+        0.473,
+        0.3985,
+        0.4186,
+        0.8566,
+        0.4297,
+        0.4641,
+        0.5624,
+        0.5209,
+        0.4042,
+        0.4261,
+        0.4206,
+        0.9606,
+        0.4948,
+        0.5554,
+        0.6365,
+        0.5285,
+        0.5324,
+        0.566,
+        0.5035,
+        0.5033,
+        0.5251,
+        0.5735,
+        0.6161,
+        0.5585
+      ]
+    },
+    "suite_a_wikitext2": {
+      "source": {
+        "dataset": "Salesforce/wikitext",
+        "config": "wikitext-2-raw-v1",
+        "split": "test",
+        "source_url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/refs%2Fconvert%2Fparquet/wikitext-2-raw-v1/test/0000.parquet",
+        "parquet_bytes": 732610,
+        "parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+        "text_chars": 1285622,
+        "text_words": 241211,
+        "reader": "duckdb_exported_txt_cache"
+      },
+      "windowing": {
+        "total_wikitext2_test_tokens": 298938,
+        "n_windows": 16,
+        "block_stride_tokens": 1024,
+        "total_pool_tokens": 16384,
+        "prefill_tokens_per_window": 512,
+        "cont_tokens_per_window": 128,
+        "total_cont_tokens": 2048,
+        "non_overlapping": true,
+        "token_pool_sha256": "19aea291a8f4e94c29f353301301552d710b7b91f907236c2e8e3b636ff77636"
+      },
+      "fp16_oracle": {
+        "effective_bits_per_dim": 16.0,
+        "compression_ratio_vs_fp16": 1.0,
+        "total_kv_mb": 224.0,
+        "mean_kv_mb_per_window": 14.0,
+        "mean_nll": 2.157979,
+        "ppl": 8.6536,
+        "delta_ppl_vs_fp16": 0.0,
+        "mean_kl_vs_fp16": 0.0,
+        "mean_k_cosine_base": 1.0,
+        "mean_k_cosine_eff": 1.0,
+        "mean_v_cosine": 1.0
+      },
+      "results_by_bit_width": {
+        "4x_4bit": {
+          "fp16_oracle": {
+            "effective_bits_per_dim": 16.0,
+            "compression_ratio_vs_fp16": 1.0,
+            "total_kv_mb": 224.0,
+            "mean_kv_mb_per_window": 14.0,
+            "mean_nll": 2.157979,
+            "ppl": 8.6536,
+            "delta_ppl_vs_fp16": 0.0,
+            "mean_kl_vs_fp16": 0.0,
+            "mean_k_cosine_base": 1.0,
+            "mean_k_cosine_eff": 1.0,
+            "mean_v_cosine": 1.0
+          },
+          "kivi_2024": {
+            "nominal_bits_per_dim": 4.0,
+            "effective_bits_per_dim": 4.1562,
+            "k_effective_bpd": 4.0625,
+            "v_effective_bpd": 4.25,
+            "compression_ratio_vs_fp16": 3.8496,
+            "total_kv_mb": 58.1875,
+            "mean_kv_mb_per_window": 3.6367,
+            "mean_nll": 2.165615,
+            "ppl": 8.72,
+            "delta_ppl_vs_fp16": 0.0663,
+            "mean_kl_vs_fp16": 0.007946,
+            "mean_k_cosine_base": 0.996986,
+            "mean_k_cosine_eff": 0.996986,
+            "mean_v_cosine": 0.992046,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              7.6374,
+              9.7325,
+              9.0526,
+              10.0495,
+              17.5936,
+              9.4873,
+              17.0865,
+              9.3974,
+              7.9052,
+              9.152,
+              6.3795,
+              5.3218,
+              7.1063,
+              7.0469,
+              4.9,
+              10.2299
+            ],
+            "per_window_kl": [
+              0.009011,
+              0.007185,
+              0.005867,
+              0.005918,
+              0.005767,
+              0.005866,
+              0.010867,
+              0.005563,
+              0.008905,
+              0.010535,
+              0.00588,
+              0.006842,
+              0.010945,
+              0.011049,
+              0.006092,
+              0.010843
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 0.4637451171875,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.8682461576545037,
+              "p_kl_tokens": 2.620099108106308e-74,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 0.129730224609375,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.0011055192769088137,
+              "p_kl_tokens": 7.993649559646742e-246,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "kvquant_nuq_2024": {
+            "nominal_bits_per_dim": 4.0,
+            "effective_bits_per_dim": 4.1582,
+            "k_effective_bpd": 4.0645,
+            "v_effective_bpd": 4.252,
+            "compression_ratio_vs_fp16": 3.8478,
+            "total_kv_mb": 58.2148,
+            "mean_kv_mb_per_window": 3.6384,
+            "mean_nll": 3.592136,
+            "ppl": 36.3116,
+            "delta_ppl_vs_fp16": 27.6579,
+            "mean_kl_vs_fp16": 1.462368,
+            "mean_k_cosine_base": 0.995861,
+            "mean_k_cosine_eff": 0.995861,
+            "mean_v_cosine": 0.983818,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              27.0208,
+              72.5812,
+              42.4419,
+              36.9991,
+              73.9665,
+              67.1052,
+              105.3894,
+              32.6057,
+              21.6914,
+              230.6624,
+              21.5259,
+              18.8685,
+              24.2525,
+              16.4411,
+              8.0875,
+              26.5374
+            ],
+            "per_window_kl": [
+              1.240666,
+              1.906467,
+              1.742787,
+              1.235985,
+              1.350315,
+              2.088414,
+              1.747628,
+              1.35041,
+              1.369671,
+              3.356294,
+              1.072014,
+              1.243961,
+              1.229248,
+              0.858113,
+              0.562068,
+              1.043854
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 9.12091264094037e-180,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 2.4037973369159646e-175,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "qjl_2025": {
+            "nominal_bits_per_dim": 4.0,
+            "effective_bits_per_dim": 4.2188,
+            "k_effective_bpd": 4.1875,
+            "v_effective_bpd": 4.25,
+            "compression_ratio_vs_fp16": 3.7926,
+            "total_kv_mb": 59.0625,
+            "mean_kv_mb_per_window": 3.6914,
+            "mean_nll": 2.189733,
+            "ppl": 8.9328,
+            "delta_ppl_vs_fp16": 0.2792,
+            "mean_kl_vs_fp16": 0.051075,
+            "mean_k_cosine_base": 0.98744,
+            "mean_k_cosine_eff": 0.980795,
+            "mean_v_cosine": 0.992046,
+            "uses_qjl_asym_hook": true,
+            "per_window_ppl": [
+              7.4449,
+              10.9801,
+              9.2687,
+              9.6677,
+              18.2255,
+              9.9147,
+              18.0067,
+              9.8657,
+              8.6134,
+              9.2636,
+              6.2763,
+              5.3116,
+              7.1184,
+              7.2683,
+              4.9564,
+              10.248
+            ],
+            "per_window_kl": [
+              0.071448,
+              0.074134,
+              0.039185,
+              0.041024,
+              0.042365,
+              0.043416,
+              0.056193,
+              0.032946,
+              0.061927,
+              0.079441,
+              0.033469,
+              0.056644,
+              0.043976,
+              0.036021,
+              0.044568,
+              0.060441
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 0.0506591796875,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.6040075817493034e-06,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 0.129730224609375,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.042180657308008185,
+              "p_kl_tokens": 3.1906401500568805e-112,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "polar_hadamard_2025": {
+            "nominal_bits_per_dim": 4.0,
+            "effective_bits_per_dim": 4.125,
+            "k_effective_bpd": 4.125,
+            "v_effective_bpd": 4.125,
+            "compression_ratio_vs_fp16": 3.8788,
+            "total_kv_mb": 57.75,
+            "mean_kv_mb_per_window": 3.6094,
+            "mean_nll": 2.636775,
+            "ppl": 13.9681,
+            "delta_ppl_vs_fp16": 5.3144,
+            "mean_kl_vs_fp16": 0.516246,
+            "mean_k_cosine_base": 0.995398,
+            "mean_k_cosine_eff": 0.995398,
+            "mean_v_cosine": 0.995401,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              10.3036,
+              14.5295,
+              14.193,
+              14.131,
+              28.3837,
+              14.2744,
+              31.3476,
+              13.0899,
+              13.5892,
+              15.4327,
+              13.4842,
+              9.0519,
+              12.9319,
+              9.9154,
+              5.9716,
+              21.4618
+            ],
+            "per_window_kl": [
+              0.389185,
+              0.398557,
+              0.485022,
+              0.349951,
+              0.526036,
+              0.438231,
+              0.603836,
+              0.416755,
+              0.729747,
+              0.519498,
+              0.805083,
+              0.498129,
+              0.603357,
+              0.412469,
+              0.245572,
+              0.83851
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.4808838057684027e-72,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 7.416594708144077e-61,
+              "p_kl_tokens": 1.0078303274449572e-303,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "nominal_bits_per_dim": 4.0,
+            "effective_bits_per_dim": 4.1406,
+            "k_effective_bpd": 4.1562,
+            "v_effective_bpd": 4.125,
+            "compression_ratio_vs_fp16": 3.8642,
+            "total_kv_mb": 57.9688,
+            "mean_kv_mb_per_window": 3.623,
+            "mean_nll": 2.16241,
+            "ppl": 8.6921,
+            "delta_ppl_vs_fp16": 0.0384,
+            "mean_kl_vs_fp16": 0.005202,
+            "mean_k_cosine_base": 0.997523,
+            "mean_k_cosine_eff": 0.997523,
+            "mean_v_cosine": 0.995401,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              7.6842,
+              9.6842,
+              8.9958,
+              10.271,
+              17.6931,
+              9.4213,
+              17.4704,
+              9.3919,
+              7.6395,
+              9.1132,
+              6.3335,
+              5.2109,
+              7.2473,
+              6.7933,
+              4.787,
+              10.4248
+            ],
+            "per_window_kl": [
+              0.005237,
+              0.006805,
+              0.003611,
+              0.00387,
+              0.003791,
+              0.004621,
+              0.006535,
+              0.002867,
+              0.004152,
+              0.008372,
+              0.003097,
+              0.005286,
+              0.006775,
+              0.006827,
+              0.005626,
+              0.005754
+            ],
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 0.07391357421875,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.005297029165559506,
+              "p_kl_tokens": 1.793588519134935e-302,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "nominal_bits_per_dim": 4.0,
+            "effective_bits_per_dim": 4.2031,
+            "k_effective_bpd": 4.2812,
+            "v_effective_bpd": 4.125,
+            "compression_ratio_vs_fp16": 3.8067,
+            "total_kv_mb": 58.8438,
+            "mean_kv_mb_per_window": 3.6777,
+            "mean_nll": 2.173831,
+            "ppl": 8.7919,
+            "delta_ppl_vs_fp16": 0.1383,
+            "mean_kl_vs_fp16": 0.02568,
+            "mean_k_cosine_base": 0.991662,
+            "mean_k_cosine_eff": 0.987703,
+            "mean_v_cosine": 0.995401,
+            "uses_qjl_asym_hook": true,
+            "per_window_ppl": [
+              7.6773,
+              10.034,
+              8.8765,
+              10.3694,
+              17.5961,
+              9.5817,
+              18.0777,
+              9.4589,
+              7.912,
+              9.2207,
+              6.3248,
+              5.4768,
+              7.1912,
+              6.9834,
+              4.8,
+              10.2348
+            ],
+            "per_window_kl": [
+              0.031691,
+              0.029922,
+              0.018908,
+              0.024752,
+              0.022043,
+              0.030635,
+              0.031087,
+              0.01403,
+              0.030528,
+              0.033023,
+              0.019487,
+              0.033325,
+              0.024212,
+              0.02182,
+              0.019657,
+              0.025761
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 0.07391357421875,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.005297029165559506,
+              "p_kl_tokens": 1.793588519134935e-302,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          }
+        },
+        "8x_2bit": {
+          "fp16_oracle": {
+            "effective_bits_per_dim": 16.0,
+            "compression_ratio_vs_fp16": 1.0,
+            "total_kv_mb": 224.0,
+            "mean_kv_mb_per_window": 14.0,
+            "mean_nll": 2.157979,
+            "ppl": 8.6536,
+            "delta_ppl_vs_fp16": 0.0,
+            "mean_kl_vs_fp16": 0.0,
+            "mean_k_cosine_base": 1.0,
+            "mean_k_cosine_eff": 1.0,
+            "mean_v_cosine": 1.0
+          },
+          "kivi_2024": {
+            "nominal_bits_per_dim": 2.0,
+            "effective_bits_per_dim": 2.1562,
+            "k_effective_bpd": 2.0625,
+            "v_effective_bpd": 2.25,
+            "compression_ratio_vs_fp16": 7.4203,
+            "total_kv_mb": 30.1875,
+            "mean_kv_mb_per_window": 1.8867,
+            "mean_nll": 2.550319,
+            "ppl": 12.8112,
+            "delta_ppl_vs_fp16": 4.1576,
+            "mean_kl_vs_fp16": 0.438738,
+            "mean_k_cosine_base": 0.939096,
+            "mean_k_cosine_eff": 0.939096,
+            "mean_v_cosine": 0.851936,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              9.3406,
+              16.1418,
+              11.2323,
+              14.5906,
+              27.0582,
+              13.6439,
+              27.1366,
+              12.4964,
+              9.6079,
+              17.8442,
+              10.6608,
+              9.2751,
+              10.7503,
+              12.155,
+              6.4035,
+              11.9995
+            ],
+            "per_window_kl": [
+              0.345553,
+              0.602301,
+              0.349822,
+              0.336124,
+              0.443892,
+              0.398487,
+              0.432858,
+              0.304544,
+              0.411076,
+              0.643607,
+              0.476264,
+              0.50597,
+              0.508481,
+              0.4782,
+              0.341938,
+              0.440693
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 6.103515625e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 2.153379322346157e-33,
+              "p_kl_tokens": 2.2403662145015926e-262,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 0.860260009765625,
+              "p_kl_windows": 0.820892333984375,
+              "p_nll_tokens": 0.3980426483443701,
+              "p_kl_tokens": 0.5630635007481473,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "kvquant_nuq_2024": {
+            "nominal_bits_per_dim": 2.0,
+            "effective_bits_per_dim": 2.1567,
+            "k_effective_bpd": 2.063,
+            "v_effective_bpd": 2.2505,
+            "compression_ratio_vs_fp16": 7.4186,
+            "total_kv_mb": 30.1943,
+            "mean_kv_mb_per_window": 1.8871,
+            "mean_nll": 3.990992,
+            "ppl": 54.1085,
+            "delta_ppl_vs_fp16": 45.4549,
+            "mean_kl_vs_fp16": 1.861242,
+            "mean_k_cosine_base": 0.973455,
+            "mean_k_cosine_eff": 0.973455,
+            "mean_v_cosine": 0.908421,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              36.6893,
+              106.3138,
+              65.247,
+              55.9629,
+              90.484,
+              116.4003,
+              147.8124,
+              43.9884,
+              44.9345,
+              276.306,
+              29.9631,
+              26.0261,
+              40.101,
+              39.5407,
+              11.481,
+              31.401
+            ],
+            "per_window_kl": [
+              1.525995,
+              2.337327,
+              1.956351,
+              1.653485,
+              1.61702,
+              2.569346,
+              2.104767,
+              1.730405,
+              1.903734,
+              3.630643,
+              1.421162,
+              1.56647,
+              1.719759,
+              1.754024,
+              0.924969,
+              1.364412
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 3.7547149055534714e-216,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.7856924639762552e-162,
+              "p_kl_tokens": 7.962102667055528e-285,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "qjl_2025": {
+            "nominal_bits_per_dim": 2.0,
+            "effective_bits_per_dim": 2.2188,
+            "k_effective_bpd": 2.1875,
+            "v_effective_bpd": 2.25,
+            "compression_ratio_vs_fp16": 7.2113,
+            "total_kv_mb": 31.0625,
+            "mean_kv_mb_per_window": 1.9414,
+            "mean_nll": 9.851074,
+            "ppl": 18978.7349,
+            "delta_ppl_vs_fp16": 18970.0812,
+            "mean_kl_vs_fp16": 7.673477,
+            "mean_k_cosine_base": 0.811774,
+            "mean_k_cosine_eff": 0.538504,
+            "mean_v_cosine": 0.851936,
+            "uses_qjl_asym_hook": true,
+            "per_window_ppl": [
+              5480.3646,
+              24245.1038,
+              12610.8207,
+              17064.5991,
+              17675.383,
+              19824.4703,
+              44063.6543,
+              25367.6327,
+              20091.365,
+              53157.1452,
+              20830.3915,
+              27957.6785,
+              10842.7801,
+              18466.7177,
+              10278.3088,
+              19762.8995
+            ],
+            "per_window_kl": [
+              7.026942,
+              7.728098,
+              7.388986,
+              7.120388,
+              6.736428,
+              7.776716,
+              7.747329,
+              7.918666,
+              8.347435,
+              8.586372,
+              8.013567,
+              8.439804,
+              7.178912,
+              7.868697,
+              7.360616,
+              7.536677
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.0,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.0,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "polar_hadamard_2025": {
+            "nominal_bits_per_dim": 2.0,
+            "effective_bits_per_dim": 2.125,
+            "k_effective_bpd": 2.125,
+            "v_effective_bpd": 2.125,
+            "compression_ratio_vs_fp16": 7.5294,
+            "total_kv_mb": 29.75,
+            "mean_kv_mb_per_window": 1.8594,
+            "mean_nll": 2.793723,
+            "ppl": 16.3417,
+            "delta_ppl_vs_fp16": 7.6881,
+            "mean_kl_vs_fp16": 0.684727,
+            "mean_k_cosine_base": 0.940507,
+            "mean_k_cosine_eff": 0.940507,
+            "mean_v_cosine": 0.940619,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              13.0276,
+              18.3576,
+              14.834,
+              16.1819,
+              31.0984,
+              15.1679,
+              37.4461,
+              15.7334,
+              17.6844,
+              19.5684,
+              16.9537,
+              10.6887,
+              13.9862,
+              11.8228,
+              7.1465,
+              21.8808
+            ],
+            "per_window_kl": [
+              0.601705,
+              0.66492,
+              0.543867,
+              0.533944,
+              0.613136,
+              0.489184,
+              0.817537,
+              0.557163,
+              1.010723,
+              0.728043,
+              1.050235,
+              0.667457,
+              0.748512,
+              0.605228,
+              0.397477,
+              0.926506
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 6.85101658851278e-58,
+              "p_kl_tokens": 3.4169605875716384e-223,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 9.1552734375e-05,
+              "p_kl_windows": 6.103515625e-05,
+              "p_nll_tokens": 0.0004365764489115852,
+              "p_kl_tokens": 0.4110635106382866,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "nominal_bits_per_dim": 2.0,
+            "effective_bits_per_dim": 2.1406,
+            "k_effective_bpd": 2.1562,
+            "v_effective_bpd": 2.125,
+            "compression_ratio_vs_fp16": 7.4745,
+            "total_kv_mb": 29.9688,
+            "mean_kv_mb_per_window": 1.873,
+            "mean_nll": 2.257273,
+            "ppl": 9.557,
+            "delta_ppl_vs_fp16": 0.9034,
+            "mean_kl_vs_fp16": 0.117317,
+            "mean_k_cosine_base": 0.97255,
+            "mean_k_cosine_eff": 0.97255,
+            "mean_v_cosine": 0.940619,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              8.4254,
+              10.4558,
+              9.1025,
+              11.1461,
+              19.5086,
+              10.5519,
+              19.856,
+              10.5117,
+              8.6296,
+              9.8398,
+              6.5114,
+              5.5099,
+              8.7224,
+              7.5358,
+              5.1877,
+              12.1405
+            ],
+            "per_window_kl": [
+              0.135718,
+              0.097837,
+              0.091897,
+              0.09652,
+              0.113339,
+              0.092646,
+              0.143474,
+              0.092187,
+              0.132674,
+              0.155986,
+              0.097872,
+              0.135242,
+              0.137757,
+              0.14791,
+              0.093501,
+              0.112506
+            ],
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.965853059467594e-48,
+              "p_kl_tokens": 4.73371145602814e-274,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "nominal_bits_per_dim": 2.0,
+            "effective_bits_per_dim": 2.2031,
+            "k_effective_bpd": 2.2812,
+            "v_effective_bpd": 2.125,
+            "compression_ratio_vs_fp16": 7.2624,
+            "total_kv_mb": 30.8438,
+            "mean_kv_mb_per_window": 1.9277,
+            "mean_nll": 2.547192,
+            "ppl": 12.7712,
+            "delta_ppl_vs_fp16": 4.1176,
+            "mean_kl_vs_fp16": 0.434939,
+            "mean_k_cosine_base": 0.913541,
+            "mean_k_cosine_eff": 0.894767,
+            "mean_v_cosine": 0.940619,
+            "uses_qjl_asym_hook": true,
+            "per_window_ppl": [
+              10.7623,
+              14.0736,
+              11.3913,
+              15.5591,
+              21.5884,
+              12.0084,
+              32.3863,
+              11.5789,
+              10.8556,
+              16.5647,
+              8.834,
+              8.0757,
+              12.1721,
+              9.5398,
+              7.9372,
+              16.2312
+            ],
+            "per_window_kl": [
+              0.3556,
+              0.397675,
+              0.357834,
+              0.369979,
+              0.325092,
+              0.346787,
+              0.511565,
+              0.26526,
+              0.508748,
+              0.628559,
+              0.403296,
+              0.404711,
+              0.661436,
+              0.392081,
+              0.404695,
+              0.625698
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.965853059467594e-48,
+              "p_kl_tokens": 4.73371145602814e-274,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          }
+        },
+        "16x_1bit": {
+          "fp16_oracle": {
+            "effective_bits_per_dim": 16.0,
+            "compression_ratio_vs_fp16": 1.0,
+            "total_kv_mb": 224.0,
+            "mean_kv_mb_per_window": 14.0,
+            "mean_nll": 2.157979,
+            "ppl": 8.6536,
+            "delta_ppl_vs_fp16": 0.0,
+            "mean_kl_vs_fp16": 0.0,
+            "mean_k_cosine_base": 1.0,
+            "mean_k_cosine_eff": 1.0,
+            "mean_v_cosine": 1.0
+          },
+          "kivi_2024": {
+            "nominal_bits_per_dim": 1.0,
+            "effective_bits_per_dim": 1.1562,
+            "k_effective_bpd": 1.0625,
+            "v_effective_bpd": 1.25,
+            "compression_ratio_vs_fp16": 13.8378,
+            "total_kv_mb": 16.1875,
+            "mean_kv_mb_per_window": 1.0117,
+            "mean_nll": 11.355771,
+            "ppl": 85457.2135,
+            "delta_ppl_vs_fp16": 85448.5599,
+            "mean_kl_vs_fp16": 9.209278,
+            "mean_k_cosine_base": 0.811774,
+            "mean_k_cosine_eff": 0.811774,
+            "mean_v_cosine": 0.646473,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              54879.5921,
+              154617.2482,
+              43743.615,
+              213859.8939,
+              146952.8798,
+              78039.1329,
+              182880.2122,
+              125313.9612,
+              70996.8146,
+              101655.2624,
+              142571.1392,
+              75464.3499,
+              39171.5399,
+              110973.9323,
+              11898.6134,
+              96556.1504
+            ],
+            "per_window_kl": [
+              8.810669,
+              9.824306,
+              8.773319,
+              9.644508,
+              8.777816,
+              9.343419,
+              9.047963,
+              10.046254,
+              9.606284,
+              9.404768,
+              9.37002,
+              9.69038,
+              8.703637,
+              9.587632,
+              7.332156,
+              9.385321
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 0.0,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 2.329194189995423e-292,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "kvquant_nuq_2024": {
+            "nominal_bits_per_dim": 1.0,
+            "effective_bits_per_dim": 1.1565,
+            "k_effective_bpd": 1.0627,
+            "v_effective_bpd": 1.2502,
+            "compression_ratio_vs_fp16": 13.8349,
+            "total_kv_mb": 16.1909,
+            "mean_kv_mb_per_window": 1.0119,
+            "mean_nll": 4.435833,
+            "ppl": 84.4224,
+            "delta_ppl_vs_fp16": 75.7688,
+            "mean_kl_vs_fp16": 2.328661,
+            "mean_k_cosine_base": 0.920647,
+            "mean_k_cosine_eff": 0.920647,
+            "mean_v_cosine": 0.752313,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              100.9557,
+              179.0506,
+              52.4531,
+              123.8846,
+              169.0087,
+              126.6166,
+              141.0639,
+              46.1697,
+              115.5217,
+              69.892,
+              53.0841,
+              37.4927,
+              71.8493,
+              143.3112,
+              31.6158,
+              77.7402
+            ],
+            "per_window_kl": [
+              2.567371,
+              2.736459,
+              1.86217,
+              2.629911,
+              2.459226,
+              2.80283,
+              2.029367,
+              1.460588,
+              3.119825,
+              2.164643,
+              2.069004,
+              1.952613,
+              2.238579,
+              2.940742,
+              1.914485,
+              2.310758
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 0.000152587890625,
+              "p_kl_windows": 0.00042724609375,
+              "p_nll_tokens": 1.475655611906795e-54,
+              "p_kl_tokens": 2.7886291661034866e-80,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 4.3407420737944044e-61,
+              "p_kl_tokens": 2.647279191031365e-91,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "qjl_2025": {
+            "nominal_bits_per_dim": 1.0,
+            "effective_bits_per_dim": 1.2031,
+            "k_effective_bpd": 1.1562,
+            "v_effective_bpd": 1.25,
+            "compression_ratio_vs_fp16": 13.2987,
+            "total_kv_mb": 16.8438,
+            "mean_kv_mb_per_window": 1.0527,
+            "mean_nll": 9.699396,
+            "ppl": 16307.7604,
+            "delta_ppl_vs_fp16": 16299.1067,
+            "mean_kl_vs_fp16": 7.573529,
+            "mean_k_cosine_base": 0.736603,
+            "mean_k_cosine_eff": 0.775082,
+            "mean_v_cosine": 0.646473,
+            "uses_qjl_asym_hook": true,
+            "per_window_ppl": [
+              11066.8712,
+              17243.4622,
+              11612.4518,
+              20228.426,
+              14595.2761,
+              47620.6917,
+              34029.9872,
+              29430.4142,
+              41224.5667,
+              43338.4244,
+              30909.2283,
+              6942.1277,
+              4971.9392,
+              8699.418,
+              3179.5575,
+              15209.5007
+            ],
+            "per_window_kl": [
+              7.3862,
+              7.369719,
+              7.279636,
+              7.435191,
+              6.527782,
+              8.716137,
+              7.500891,
+              8.351343,
+              9.184544,
+              8.757917,
+              8.266694,
+              7.372291,
+              6.695627,
+              6.914459,
+              6.208949,
+              7.209088
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 5.50712808510627e-302,
+              "p_kl_tokens": 0.0,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 3.0517578125e-05
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 4.2925162430231024e-259,
+              "p_kl_tokens": 1.2758260261226856e-300,
+              "p_kcos_eff_windows": 1.0,
+              "p_vcos_windows": 3.0517578125e-05
+            }
+          },
+          "polar_hadamard_2025": {
+            "nominal_bits_per_dim": 1.0,
+            "effective_bits_per_dim": 1.125,
+            "k_effective_bpd": 1.125,
+            "v_effective_bpd": 1.125,
+            "compression_ratio_vs_fp16": 14.2222,
+            "total_kv_mb": 15.75,
+            "mean_kv_mb_per_window": 0.9844,
+            "mean_nll": 3.508597,
+            "ppl": 33.4014,
+            "delta_ppl_vs_fp16": 24.7478,
+            "mean_kl_vs_fp16": 1.397677,
+            "mean_k_cosine_base": 0.799609,
+            "mean_k_cosine_eff": 0.799609,
+            "mean_v_cosine": 0.799439,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              22.0402,
+              25.9075,
+              25.4588,
+              42.2453,
+              52.0187,
+              24.5378,
+              71.7458,
+              33.8056,
+              36.4536,
+              59.5407,
+              37.3747,
+              20.127,
+              41.2586,
+              31.7419,
+              14.4288,
+              40.917
+            ],
+            "per_window_kl": [
+              1.190845,
+              1.023057,
+              1.155592,
+              1.438169,
+              1.275495,
+              1.039973,
+              1.30879,
+              1.246765,
+              1.744821,
+              1.992811,
+              1.798349,
+              1.279722,
+              1.748736,
+              1.522606,
+              1.086327,
+              1.510775
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 0.001678466796875,
+              "p_kl_windows": 0.001007080078125,
+              "p_nll_tokens": 1.8117426993591296e-09,
+              "p_kl_tokens": 6.436604454773733e-33,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            },
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 2.7369683228728674e-195,
+              "p_kl_tokens": 1.0386556970511083e-254,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "nominal_bits_per_dim": 1.0,
+            "effective_bits_per_dim": 1.1406,
+            "k_effective_bpd": 1.1562,
+            "v_effective_bpd": 1.125,
+            "compression_ratio_vs_fp16": 14.0274,
+            "total_kv_mb": 15.9688,
+            "mean_kv_mb_per_window": 0.998,
+            "mean_nll": 3.796371,
+            "ppl": 44.5393,
+            "delta_ppl_vs_fp16": 35.8856,
+            "mean_kl_vs_fp16": 1.700819,
+            "mean_k_cosine_base": 0.913541,
+            "mean_k_cosine_eff": 0.913541,
+            "mean_v_cosine": 0.799439,
+            "uses_qjl_asym_hook": false,
+            "per_window_ppl": [
+              32.8805,
+              57.5656,
+              42.9957,
+              40.2808,
+              86.1387,
+              46.3722,
+              115.2539,
+              50.2944,
+              36.6366,
+              74.3083,
+              28.5665,
+              32.3571,
+              48.0317,
+              41.6159,
+              15.0164,
+              41.8314
+            ],
+            "per_window_kl": [
+              1.574551,
+              1.815319,
+              1.818655,
+              1.464246,
+              1.61968,
+              1.674906,
+              1.857984,
+              1.637703,
+              1.771643,
+              2.318156,
+              1.448916,
+              1.772514,
+              1.779684,
+              1.828422,
+              1.196998,
+              1.633724
+            ],
+            "vs_pinforge_v12_qjl_hybrid_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.9295291085441034e-143,
+              "p_kl_tokens": 6.686984598968779e-211,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "nominal_bits_per_dim": 1.0,
+            "effective_bits_per_dim": 1.1406,
+            "k_effective_bpd": 1.1562,
+            "v_effective_bpd": 1.125,
+            "compression_ratio_vs_fp16": 14.0274,
+            "total_kv_mb": 15.9688,
+            "mean_kv_mb_per_window": 0.998,
+            "mean_nll": 5.424482,
+            "ppl": 226.8937,
+            "delta_ppl_vs_fp16": 218.24,
+            "mean_kl_vs_fp16": 3.340311,
+            "mean_k_cosine_base": 0.736603,
+            "mean_k_cosine_eff": 0.775082,
+            "mean_v_cosine": 0.799439,
+            "uses_qjl_asym_hook": true,
+            "per_window_ppl": [
+              142.5865,
+              263.5638,
+              143.1382,
+              367.6703,
+              231.229,
+              383.7858,
+              341.5865,
+              136.4836,
+              286.4901,
+              848.1499,
+              204.7486,
+              203.9184,
+              150.6363,
+              195.6167,
+              111.9259,
+              180.1945
+            ],
+            "per_window_kl": [
+              3.154092,
+              3.506876,
+              2.835224,
+              3.702875,
+              2.539581,
+              3.890892,
+              2.952768,
+              2.855154,
+              3.969322,
+              4.685543,
+              3.505725,
+              3.717815,
+              2.885523,
+              3.30483,
+              2.89125,
+              3.047498
+            ],
+            "vs_pinforge_quasiquant_v12_wilcoxon": {
+              "p_nll_windows": 3.0517578125e-05,
+              "p_kl_windows": 3.0517578125e-05,
+              "p_nll_tokens": 1.9295291085441034e-143,
+              "p_kl_tokens": 6.686984598968779e-211,
+              "p_kcos_eff_windows": 3.0517578125e-05,
+              "p_vcos_windows": 1.0
+            }
+          }
+        }
+      }
+    },
+    "suite_b_ruler": {
+      "tasks": [
+        "ruler_s_niah",
+        "ruler_mk_niah",
+        "ruler_vt",
+        "ruler_fwe"
+      ],
+      "n_prompts_per_task": 12,
+      "total_prompts": 48,
+      "min_prompt_tokens": 1225,
+      "max_prompt_tokens": 1598,
+      "mean_prompt_tokens": 1380.38,
+      "results_by_bit_width": {
+        "4x_4bit": {
+          "fp16_oracle": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333
+          },
+          "kivi_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 7,
+                "n": 12,
+                "accuracy": 0.5833,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 41,
+            "overall_n": 48,
+            "overall_accuracy": 0.8542,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 1,
+                "n01": 2,
+                "p": 1.0
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 1,
+                "n01": 4,
+                "p": 0.375
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 3,
+                  "p": 0.25
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "kvquant_nuq_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 5,
+                "n": 12,
+                "accuracy": 0.4167,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 28,
+            "overall_n": 48,
+            "overall_accuracy": 0.5833,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 13,
+                "n01": 1,
+                "p": 0.0018310546875
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_vt": {
+                  "n10": 5,
+                  "n01": 0,
+                  "p": 0.0625
+                },
+                "ruler_fwe": {
+                  "n10": 6,
+                  "n01": 1,
+                  "p": 0.125
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 10,
+                "n01": 0,
+                "p": 0.001953125
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_vt": {
+                  "n10": 3,
+                  "n01": 0,
+                  "p": 0.25
+                },
+                "ruler_fwe": {
+                  "n10": 5,
+                  "n01": 0,
+                  "p": 0.0625
+                }
+              }
+            }
+          },
+          "qjl_2025": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 7,
+                "n": 12,
+                "accuracy": 0.5833,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 9,
+                "n": 12,
+                "accuracy": 0.75,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333,
+            "uses_qjl_asym_hook": true,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 2,
+                "n01": 2,
+                "p": 1.0
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 2,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 1,
+                "n01": 3,
+                "p": 0.625
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 3,
+                  "p": 0.25
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "polar_hadamard_2025": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 3,
+                "n": 12,
+                "accuracy": 0.25,
+                "hits_per_prompt": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 4,
+            "overall_n": 48,
+            "overall_accuracy": 0.0833,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 36,
+                "n01": 0,
+                "p": 2.9103830456733704e-11
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 9,
+                  "n01": 0,
+                  "p": 0.00390625
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 6,
+                  "n01": 0,
+                  "p": 0.03125
+                },
+                "ruler_fwe": {
+                  "n10": 10,
+                  "n01": 0,
+                  "p": 0.001953125
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 34,
+                "n01": 0,
+                "p": 1.1641532182693481e-10
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 9,
+                  "n01": 0,
+                  "p": 0.00390625
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 4,
+                  "n01": 0,
+                  "p": 0.125
+                },
+                "ruler_fwe": {
+                  "n10": 10,
+                  "n01": 0,
+                  "p": 0.001953125
+                }
+              }
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 1,
+                "n01": 3,
+                "p": 0.625
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 0,
+                  "n01": 2,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            }
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 4,
+                "n": 12,
+                "accuracy": 0.3333,
+                "hits_per_prompt": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 38,
+            "overall_n": 48,
+            "overall_accuracy": 0.7917,
+            "uses_qjl_asym_hook": true,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 3,
+                "n01": 1,
+                "p": 0.625
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            }
+          }
+        },
+        "8x_2bit": {
+          "fp16_oracle": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_mk_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0
+              },
+              "ruler_vt": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5
+              },
+              "ruler_fwe": {
+                "hits": 10,
+                "n": 12,
+                "accuracy": 0.8333
+              }
+            },
+            "overall_hits": 40,
+            "overall_n": 48,
+            "overall_accuracy": 0.8333
+          },
+          "kivi_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 6,
+                "n": 12,
+                "accuracy": 0.5,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 17,
+            "overall_n": 48,
+            "overall_accuracy": 0.3542,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 20,
+                "n01": 1,
+                "p": 2.09808349609375e-05
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 6,
+                  "n01": 0,
+                  "p": 0.03125
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 8,
+                "n01": 6,
+                "p": 0.79052734375
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 5,
+                  "n01": 4,
+                  "p": 1.0
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_vt": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 0,
+                  "n01": 2,
+                  "p": 0.5
+                }
+              }
+            }
+          },
+          "kvquant_nuq_2024": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 3,
+                "n": 12,
+                "accuracy": 0.25,
+                "hits_per_prompt": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 4,
+            "overall_n": 48,
+            "overall_accuracy": 0.0833,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 32,
+                "n01": 0,
+                "p": 4.656612873077393e-10
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 8,
+                  "n01": 0,
+                  "p": 0.0078125
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 17,
+                "n01": 2,
+                "p": 0.000728607177734375
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 6,
+                  "n01": 0,
+                  "p": 0.03125
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_vt": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 8,
+                  "n01": 2,
+                  "p": 0.109375
+                }
+              }
+            }
+          },
+          "qjl_2025": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 0,
+                "n": 12,
+                "accuracy": 0.0,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 0,
+            "overall_n": 48,
+            "overall_accuracy": 0.0,
+            "uses_qjl_asym_hook": true,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 36,
+                "n01": 0,
+                "p": 2.9103830456733704e-11
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 12,
+                  "n01": 0,
+                  "p": 0.00048828125
+                },
+                "ruler_mk_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_fwe": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 19,
+                "n01": 0,
+                "p": 3.814697265625e-06
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 7,
+                  "n01": 0,
+                  "p": 0.015625
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 0,
+                  "p": 0.5
+                },
+                "ruler_vt": {
+                  "n10": 1,
+                  "n01": 0,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 9,
+                  "n01": 0,
+                  "p": 0.00390625
+                }
+              }
+            }
+          },
+          "polar_hadamard_2025": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "overall_hits": 4,
+            "overall_n": 48,
+            "overall_accuracy": 0.0833,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 33,
+                "n01": 1,
+                "p": 4.0745362639427185e-09
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 11,
+                  "n01": 0,
+                  "p": 0.0009765625
+                },
+                "ruler_mk_niah": {
+                  "n10": 10,
+                  "n01": 0,
+                  "p": 0.001953125
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 10,
+                  "n01": 0,
+                  "p": 0.001953125
+                }
+              }
+            },
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 17,
+                "n01": 2,
+                "p": 0.000728607177734375
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 6,
+                  "n01": 0,
+                  "p": 0.03125
+                },
+                "ruler_mk_niah": {
+                  "n10": 2,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_vt": {
+                  "n10": 1,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 8,
+                  "n01": 0,
+                  "p": 0.0078125
+                }
+              }
+            }
+          },
+          "pinforge_quasiquant_v12": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 12,
+                "n": 12,
+                "accuracy": 1.0,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "ruler_vt": {
+                "hits": 2,
+                "n": 12,
+                "accuracy": 0.1667,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 11,
+                "n": 12,
+                "accuracy": 0.9167,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 36,
+            "overall_n": 48,
+            "overall_accuracy": 0.75,
+            "uses_qjl_asym_hook": false,
+            "vs_pinforge_v12_qjl_hybrid_mcnemar": {
+              "overall": {
+                "n10": 2,
+                "n01": 19,
+                "p": 0.00022125244140625
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 0,
+                  "n01": 5,
+                  "p": 0.0625
+                },
+                "ruler_mk_niah": {
+                  "n10": 0,
+                  "n01": 9,
+                  "p": 0.00390625
+                },
+                "ruler_vt": {
+                  "n10": 1,
+                  "n01": 2,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 1,
+                  "n01": 3,
+                  "p": 0.625
+                }
+              }
+            }
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "per_task": {
+              "ruler_s_niah": {
+                "hits": 7,
+                "n": 12,
+                "accuracy": 0.5833,
+                "hits_per_prompt": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "ruler_mk_niah": {
+                "hits": 2,
+                "n": 12,
+                "accuracy": 0.1667,
+                "hits_per_prompt": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "ruler_vt": {
+                "hits": 1,
+                "n": 12,
+                "accuracy": 0.0833,
+                "hits_per_prompt": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "ruler_fwe": {
+                "hits": 9,
+                "n": 12,
+                "accuracy": 0.75,
+                "hits_per_prompt": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              }
+            },
+            "overall_hits": 19,
+            "overall_n": 48,
+            "overall_accuracy": 0.3958,
+            "uses_qjl_asym_hook": true,
+            "vs_pinforge_quasiquant_v12_mcnemar": {
+              "overall": {
+                "n10": 19,
+                "n01": 2,
+                "p": 0.00022125244140625
+              },
+              "per_task": {
+                "ruler_s_niah": {
+                  "n10": 5,
+                  "n01": 0,
+                  "p": 0.0625
+                },
+                "ruler_mk_niah": {
+                  "n10": 9,
+                  "n01": 0,
+                  "p": 0.00390625
+                },
+                "ruler_vt": {
+                  "n10": 2,
+                  "n01": 1,
+                  "p": 1.0
+                },
+                "ruler_fwe": {
+                  "n10": 3,
+                  "n01": 1,
+                  "p": 0.625
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "suite_c_profile": {
+      "context_tokens": 1024,
+      "num_layers": 28,
+      "repeats": 5,
+      "fp16_kv_ram_mb": 28.0,
+      "by_bit_width": {
+        "4x_4bit": {
+          "fp16_oracle": {
+            "kv_ram_mb": 28.0,
+            "effective_bpd": 16.0,
+            "ratio_vs_fp16": 1.0,
+            "quant_ms": 0.0,
+            "dequant_ms": 0.0,
+            "total_ms": 0.0
+          },
+          "kivi_2024": {
+            "kv_ram_mb": 7.2461,
+            "ram_saved_pct": 74.12,
+            "effective_bpd": 4.1406,
+            "ratio_vs_fp16": 3.8642,
+            "quant_ms": 69.26,
+            "dequant_ms": 71.94,
+            "total_ms": 141.2
+          },
+          "kvquant_nuq_2024": {
+            "kv_ram_mb": 7.2478,
+            "ram_saved_pct": 74.11,
+            "effective_bpd": 4.1416,
+            "ratio_vs_fp16": 3.8632,
+            "quant_ms": 677.89,
+            "dequant_ms": 82.7,
+            "total_ms": 760.6
+          },
+          "qjl_2025": {
+            "kv_ram_mb": 7.3555,
+            "ram_saved_pct": 73.73,
+            "effective_bpd": 4.2031,
+            "ratio_vs_fp16": 3.8067,
+            "quant_ms": 72.95,
+            "dequant_ms": 185.46,
+            "total_ms": 258.4
+          },
+          "polar_hadamard_2025": {
+            "kv_ram_mb": 7.2188,
+            "ram_saved_pct": 74.22,
+            "effective_bpd": 4.125,
+            "ratio_vs_fp16": 3.8788,
+            "quant_ms": 752.51,
+            "dequant_ms": 364.25,
+            "total_ms": 1116.76
+          },
+          "pinforge_quasiquant_v12": {
+            "kv_ram_mb": 7.2324,
+            "ram_saved_pct": 74.17,
+            "effective_bpd": 4.1328,
+            "ratio_vs_fp16": 3.8715,
+            "quant_ms": 743.6,
+            "dequant_ms": 355.2,
+            "total_ms": 1098.8
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "kv_ram_mb": 7.3418,
+            "ram_saved_pct": 73.78,
+            "effective_bpd": 4.1953,
+            "ratio_vs_fp16": 3.8138,
+            "quant_ms": 597.99,
+            "dequant_ms": 471.82,
+            "total_ms": 1069.8
+          }
+        },
+        "8x_2bit": {
+          "fp16_oracle": {
+            "kv_ram_mb": 28.0,
+            "effective_bpd": 16.0,
+            "ratio_vs_fp16": 1.0,
+            "quant_ms": 0.0,
+            "dequant_ms": 0.0,
+            "total_ms": 0.0
+          },
+          "kivi_2024": {
+            "kv_ram_mb": 3.7461,
+            "ram_saved_pct": 86.62,
+            "effective_bpd": 2.1406,
+            "ratio_vs_fp16": 7.4745,
+            "quant_ms": 52.67,
+            "dequant_ms": 36.73,
+            "total_ms": 89.39
+          },
+          "kvquant_nuq_2024": {
+            "kv_ram_mb": 3.7465,
+            "ram_saved_pct": 86.62,
+            "effective_bpd": 2.1409,
+            "ratio_vs_fp16": 7.4736,
+            "quant_ms": 233.71,
+            "dequant_ms": 49.97,
+            "total_ms": 283.68
+          },
+          "qjl_2025": {
+            "kv_ram_mb": 3.8555,
+            "ram_saved_pct": 86.23,
+            "effective_bpd": 2.2031,
+            "ratio_vs_fp16": 7.2624,
+            "quant_ms": 53.22,
+            "dequant_ms": 150.4,
+            "total_ms": 203.61
+          },
+          "polar_hadamard_2025": {
+            "kv_ram_mb": 3.7188,
+            "ram_saved_pct": 86.72,
+            "effective_bpd": 2.125,
+            "ratio_vs_fp16": 7.5294,
+            "quant_ms": 378.41,
+            "dequant_ms": 320.37,
+            "total_ms": 698.79
+          },
+          "pinforge_quasiquant_v12": {
+            "kv_ram_mb": 3.7324,
+            "ram_saved_pct": 86.67,
+            "effective_bpd": 2.1328,
+            "ratio_vs_fp16": 7.5018,
+            "quant_ms": 373.88,
+            "dequant_ms": 324.91,
+            "total_ms": 698.79
+          },
+          "pinforge_v12_qjl_hybrid": {
+            "kv_ram_mb": 3.8418,
+            "ram_saved_pct": 86.28,
+            "effective_bpd": 2.1953,
+            "ratio_vs_fp16": 7.2883,
+            "quant_ms": 370.24,
+            "dequant_ms": 367.54,
+            "total_ms": 737.78
+          }
+        }
+      }
+    },
+    "elapsed_s": 1742.632
+  },
+  "total_elapsed_s": 1743.449,
+  "merkle_root": "cf5a795635cca9a6986e8c87a85fba8d8480e44199803498e3518a37f7b26ccc",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-kv-sota-v12",
+    "public_key_b64": "8hh11Vt6yJ2huKqZKLaaYdSXJUrRysOW+7sXXETQtG4=",
+    "payload_sha256": "2bfa09ef5bc5a71a5c1f5a270f32065620a195f16b077a35d3472b78f94fe881",
+    "merkle_root": "cf5a795635cca9a6986e8c87a85fba8d8480e44199803498e3518a37f7b26ccc",
+    "signature_b64": "UfiypoSz63BRvBwdxlubHPqtWFPSIQcr8QGiebWObh10L7OSIZXyDe3x3Pw35ati+P0QHaIQy0vVeHesnXi0Cw==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}

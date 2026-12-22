@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PinForge Studio v1.1.0</title>
+<title>PinForge Studio v1.2.0</title>
 <style>
   :root {
     --bg: #07060d;
@@ -134,6 +134,23 @@
   .pill.cyan .dot { background: var(--cyan); box-shadow: 0 0 9px rgba(34, 211, 238, 0.75); }
   .pill.accent .dot { background: var(--accent-bright); box-shadow: 0 0 9px rgba(192, 132, 252, 0.75); }
   .pill.warn .dot { background: var(--amber); box-shadow: 0 0 9px rgba(245, 158, 11, 0.75); }
+
+  a.pill.pdf-link {
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.16s, color 0.16s, background 0.16s;
+  }
+
+  a.pill.pdf-link:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+    background: rgba(34, 211, 238, 0.12);
+  }
+
+  a.pill.pdf-link.pending {
+    opacity: 0.55;
+    pointer-events: none;
+  }
 
   nav.tabs {
     display: grid;
@@ -659,7 +676,7 @@
 
   .receipt-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     margin-bottom: 14px;
   }
@@ -795,6 +812,13 @@
     margin-top: 10px;
   }
 
+  .ruler-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+  }
+
   .niah-cell {
     background: #0c0918;
     border: 1px solid var(--line);
@@ -822,7 +846,7 @@
 
   @media (max-width: 1080px) {
     nav.tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .kpi-grid, .tally-grid, .receipt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-grid, .tally-grid, .receipt-grid, .ruler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 720px) {
@@ -831,7 +855,7 @@
   }
 
   @media (max-width: 520px) {
-    nav.tabs, .kpi-grid, .tally-grid, .receipt-grid { grid-template-columns: 1fr; }
+    nav.tabs, .kpi-grid, .tally-grid, .receipt-grid, .ruler-grid { grid-template-columns: 1fr; }
     .shell { padding: 14px 12px 44px; }
   }
 </style>
@@ -859,8 +883,8 @@
         <line x1="24" y1="28.5" x2="24" y2="45" stroke="#22d3ee" stroke-width="1.4" stroke-opacity="0.8"/>
       </svg>
       <div>
-        <h1>PinForge Studio <span class="version" id="versionBadge">v1.1.0</span></h1>
-        <p>Autonomous Cross-Silo R&amp;D Compiler &middot; C++17 QEC Turbo &middot; Real LLM KV-Cache &middot; Verified Ledger</p>
+        <h1>PinForge Studio <span class="version" id="versionBadge">v1.2.0</span></h1>
+        <p>Autonomous Cross-Silo R&amp;D Compiler &middot; 2026 QEC &amp; KV-Cache SOTA &middot; arXiv Preprints &middot; Verified Ledger</p>
       </div>
     </div>
     <div class="status-pills">
@@ -868,7 +892,9 @@
       <span class="pill accent" id="pillCpp"><span class="dot"></span>C++17 Native Turbo</span>
       <span class="pill cyan" id="pillStim"><span class="dot"></span>Stim 1.16 + IBM Gross [[144,12,12]]</span>
       <span class="pill cyan" id="pillQwenIndex"><span class="dot"></span>Qwen2.5-1.5B KV + 16x Index</span>
-      <span class="pill ok" id="pillCrypto"><span class="dot"></span>Ed25519 + Merkle</span>
+      <span class="pill ok" id="pillCrypto"><span class="dot"></span>Ed25519 + Merkle (6/6)</span>
+      <a class="pill pdf-link pending" id="linkQecPaper" href="/papers/pinforge_qec_sota.pdf" target="_blank" rel="noopener" title="QEC SOTA paper PDF pending"><span class="dot"></span>QEC SOTA Paper PDF</a>
+      <a class="pill pdf-link pending" id="linkKvPaper" href="/papers/pinforge_kvcache_sota.pdf" target="_blank" rel="noopener" title="KV-Cache SOTA paper PDF pending"><span class="dot"></span>KV-Cache SOTA Paper PDF</a>
     </div>
   </header>
 
@@ -1053,6 +1079,19 @@
     <div class="card">
       <div class="card-head">
         <div>
+          <h2>Full 12-Round Circuit-Level 2026 SOTA Leaderboard (vs ldpc &amp; IBM relay-bp)</h2>
+          <p>Identical depth-7 CNOT depolarizing Stim DEMs decoded by Roffe <code>ldpc BP+OSD-7</code>, <code>BP+LSD-0</code>, IBM <code>relay-bp 0.3.0</code> (<code>RB1</code>/<code>RB5</code>), and <code>PinForge-CavityOSD v1.2</code> (<code>benchmarks/qec_sota_v12_results.json</code>).</p>
+        </div>
+        <span class="badge" id="grossSotaSealedBadge">Loading...</span>
+      </div>
+      <div id="grossSotaSealedContent">
+        <div class="empty">Loading sealed 2026 SOTA circuit-level IBM Gross Code leaderboard...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
           <h2>Sealed 180,000-Shot IBM BB qLDPC Benchmark (CC + 6-Round Phenomenological)</h2>
           <p>Verified CSS algebra (<code>H_X H_Z^T = 0</code>, <code>k = 12</code>, symplectic <code>L_X L_Z^T = I_12</code>) from <code>benchmarks/qec_v11_turbo_results.json</code>.</p>
         </div>
@@ -1069,7 +1108,27 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <h2>Real <code>Qwen2.5-1.5B</code> 28-Layer Live KV-Cache Compression</h2>
+          <h2>2026 SOTA <code>WikiText-2</code> + 4-Task <code>RULER</code> Leaderboard (7 Codecs)</h2>
+          <p>Official <code>Salesforce/wikitext</code> <code>wikitext-2-raw-v1</code> test (<code>2,048</code> cont tok, pinned SHA-256) + 4-task <code>RULER</code> (<code>48</code> prompts) on live <code>Qwen2.5-1.5B</code> 28 layers (<code>benchmarks/kv_sota_v12_results.json</code>).</p>
+        </div>
+        <span class="badge" id="kvSotaSealedBadge">Loading...</span>
+      </div>
+
+      <div class="chip-row" id="kvSotaRegimeChips">
+        <button class="chip" data-regime="4x_4bit">4x (4-bit)</button>
+        <button class="chip active" data-regime="8x_2bit">8x (2-bit Headline)</button>
+        <button class="chip" data-regime="16x_1bit">16x (1-bit Reversal)</button>
+      </div>
+
+      <div id="kvSotaContent">
+        <div class="empty">Loading verified 2026 SOTA WikiText-2 + RULER KV-cache leaderboard...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>v1.1 Real <code>Qwen2.5-1.5B</code> 28-Layer Passkey NIAH Benchmark</h2>
           <p>Identical frozen FP16 <code>DynamicCache</code> tensors across all 28 GQA layers, literally byte-packed into <code>uint8</code> buffers with every FP16 header byte counted (<code>benchmarks/qwen_kvcache_results.json</code>).</p>
         </div>
         <span class="badge" id="qwenSealedBadge">Loading...</span>
@@ -1233,7 +1292,7 @@
       <div class="card-head">
         <div>
           <h2>Cryptographic Evolution Ledger Verifier</h2>
-          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures across all 4 sealed benchmarks and live reports via <code>/api/verify-ledger</code>.</p>
+          <p>Verify RFC 8785 canonical SHA-256 digests, RFC 6962 Merkle roots, and pure-stdlib RFC 8032 Ed25519 signatures across all 6 sealed benchmarks and live reports via <code>/api/verify-ledger</code>.</p>
         </div>
         <span class="badge" id="ledgerSourceBadge">No receipt loaded</span>
       </div>
@@ -1244,7 +1303,9 @@
         <button class="chip" id="srcBtnForge" data-src="forge">Latest Live Forge Report</button>
         <button class="chip active" id="srcBtnQec" data-src="qec">Sealed Stim QEC 1.2M</button>
         <button class="chip" id="srcBtnQecV11" data-src="qec_v11">Sealed QEC v1.1 Turbo + Gross</button>
+        <button class="chip" id="srcBtnQecSota" data-src="qec_sota">Sealed QEC SOTA v1.2 (Gross R=12)</button>
         <button class="chip" id="srcBtnQwen" data-src="qwen">Sealed Qwen2.5-1.5B KV + Index</button>
+        <button class="chip" id="srcBtnKvSota" data-src="kv_sota">Sealed KV SOTA v1.2 (WikiText+RULER)</button>
         <button class="chip" id="srcBtnQuant" data-src="quant">Sealed VectorQuant 36/36</button>
       </div>
 
@@ -1256,7 +1317,7 @@
       </div>
 
       <div id="ledgerOutput">
-        <div class="empty">Select any of the 4 sealed benchmarks or run a live evolution to inspect and tamper-test its cryptographic envelope.</div>
+        <div class="empty">Select any of the 6 sealed benchmarks or run a live evolution to inspect and tamper-test its cryptographic envelope.</div>
       </div>
     </div>
   </section>
@@ -1271,6 +1332,8 @@
     sealed: null,
     latestForge: null,
     grossCodeFilter: "all",
+    grossSotaSuite: "gross_144",
+    kvSotaRegime: "8x_2bit",
     qwenRegime: "8x_2bit",
     quantDatasetFilter: "all",
     ledgerSource: "qec",
@@ -1360,9 +1423,23 @@
       const resp = await fetch("/api/health");
       const h = await resp.json();
       state.health = h;
-      el("versionBadge").textContent = "v" + (h.version || "1.1.0");
+      el("versionBadge").textContent = "v" + (h.version || "1.2.0");
       el("pillCompiler").className = "pill ok";
       el("pillCompiler").innerHTML = '<span class="dot"></span>Compiler Ready';
+
+      const qecPdf = el("linkQecPaper");
+      const kvPdf = el("linkKvPaper");
+      if (h.papers_ready) {
+        qecPdf.className = "pill pdf-link ok";
+        qecPdf.title = "Open compiled QEC SOTA arXiv preprint PDF";
+        kvPdf.className = "pill pdf-link ok";
+        kvPdf.title = "Open compiled KV-Cache SOTA arXiv preprint PDF";
+      } else {
+        qecPdf.className = "pill pdf-link pending";
+        qecPdf.title = "QEC SOTA paper PDF pending compilation";
+        kvPdf.className = "pill pdf-link pending";
+        kvPdf.title = "KV-Cache SOTA paper PDF pending compilation";
+      }
 
       if (h.cpp_native_ready) {
         el("pillCpp").className = "pill accent";
@@ -1569,6 +1646,261 @@
     }
     box.innerHTML = html;
   }
+
+  // RENDER SEALED: v1.2.0 2026 SOTA FULL 12-ROUND CIRCUIT-LEVEL IBM GROSS CODE
+  function renderGrossSotaSealed(bundle) {
+    const badge = el("grossSotaSealedBadge");
+    const box = el("grossSotaSealedContent");
+    if (!bundle || !bundle.available || !bundle.report) {
+      badge.className = "badge";
+      badge.textContent = "Unavailable";
+      box.innerHTML = '<div class="empty"><code>benchmarks/qec_sota_v12_results.json</code> is not present.</div>';
+      return;
+    }
+    const v = bundle.verification || {};
+    const rep = bundle.report;
+    const suiteB = rep.suite_b_gross144_r12_circuit || {};
+    const suiteA = rep.suite_a_bb72_r6_circuit || {};
+    const suiteD = rep.suite_d_bb72_joint_xz_sanity || {};
+    const suiteE = rep.suite_e_v12_ablation || {};
+    badge.className = "badge " + (v.valid ? "valid" : "invalid");
+    badge.textContent = v.valid ? "Ed25519 + Merkle VERIFIED" : "VERIFICATION FAILED";
+
+    const cellsB = suiteB.cells || [];
+    const cB4 = cellsB.find((c) => Math.abs(Number(c.p) - 0.004) < 1e-6) || cellsB[cellsB.length - 1] || {};
+    const cB1 = cellsB.find((c) => Math.abs(Number(c.p) - 0.001) < 1e-6) || cellsB[0] || {};
+    const dB4 = cB4.decoders || {};
+    const dB1 = cB1.decoders || {};
+    const pf4 = dB4.pinforge_cavity_osd_v12 || {};
+    const pf1 = dB1.pinforge_cavity_osd_v12 || {};
+    const osd4 = dB4.ldpc_bp_osd7 || {};
+    const lsd4 = dB4.ldpc_bp_lsd0 || {};
+    const rb1_4 = dB4.ibm_relay_bp_s1 || {};
+    const rb5_4 = dB4.ibm_relay_bp_s5 || {};
+    const osd1 = dB1.ldpc_bp_osd7 || {};
+
+    const spdOsd4 = pf4.latency_us_per_shot_1t > 0 ? osd4.latency_us_per_shot_1t / pf4.latency_us_per_shot_1t : 0;
+    const spdLsd4 = pf4.latency_us_per_shot_1t > 0 ? lsd4.latency_us_per_shot_1t / pf4.latency_us_per_shot_1t : 0;
+    const spdRb1_4 = pf4.latency_us_per_shot_1t > 0 ? rb1_4.latency_us_per_shot_1t / pf4.latency_us_per_shot_1t : 0;
+    const spdRb5_4 = pf4.latency_us_per_shot_1t > 0 ? rb5_4.latency_us_per_shot_1t / pf4.latency_us_per_shot_1t : 0;
+    const spdOsd1 = pf1.latency_us_per_shot_1t > 0 ? osd1.latency_us_per_shot_1t / pf1.latency_us_per_shot_1t : 0;
+    const spdOsd4_8t = pf4.latency_us_per_shot_8t > 0 ? osd4.latency_us_per_shot_1t / pf4.latency_us_per_shot_8t : 0;
+    const spdRb5_8t = pf4.latency_us_per_shot_8t > 0 ? rb5_4.latency_us_per_shot_1t / pf4.latency_us_per_shot_8t : 0;
+
+    let html = '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">Exact Syndrome Satisfaction</div><div class="kpi-value emerald">100.0%</div><div class="kpi-sub">12k Gross R=12 (RB1/RB5: ' + esc((Number(rb1_4.exact_syndrome_rate || 0) * 100).toFixed(1)) + '% @ p=0.004)</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">1T Speedup vs OSD-7</div><div class="kpi-value cyan">' + esc(spdOsd4.toFixed(1)) + 'x / ' + esc(spdOsd1.toFixed(1)) + 'x</div><div class="kpi-sub">p=0.004 / p=0.001 (Gross R=12)</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">1T vs RB5 / RB1 / LSD-0</div><div class="kpi-value emerald">' + esc(spdRb5_4.toFixed(2)) + 'x / ' + esc(spdRb1_4.toFixed(2)) + 'x / ' + esc(spdLsd4.toFixed(2)) + 'x</div><div class="kpi-sub">Gross R=12 @ p=0.004</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">8T Gross Batch (p=0.004)</div><div class="kpi-value accent">' + esc(Math.round(Number(pf4.latency_us_per_shot_8t || 0)).toLocaleString()) + ' us</div><div class="kpi-sub">' + esc(spdOsd4_8t.toFixed(1)) + 'x vs OSD7 &middot; ' + esc(spdRb5_8t.toFixed(1)) + 'x vs RB5</div></div>';
+    html += "</div>";
+
+    html += '<div class="chip-row" id="grossSotaFilterChips">';
+    [["gross_144", "[[144,12,12]] R=12 Gross (12k shots)"], ["bb_72", "[[72,12,6]] R=6 BB (25k shots)"]].forEach(([k, lbl]) => {
+      html += '<button class="chip ' + (state.grossSotaSuite === k ? "active" : "") + '" data-suite="' + esc(k) + '">' + esc(lbl) + "</button>";
+    });
+    html += "</div>";
+
+    const activeSuite = state.grossSotaSuite === "bb_72" ? suiteA : suiteB;
+    const activeCells = activeSuite.cells || [];
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += "<th>p</th><th>OSD-7 p_L (ex%, 1T us)</th><th>LSD-0 p_L (1T us)</th><th>RB1 p_L (ex%, 1T us)</th><th>RB5 p_L (ex%, 1T us)</th><th>PFv12 p_L (ex%, 1T / 8T us)</th><th>McNemar p (OSD7 / LSD0 / RB1 / RB5)</th>";
+    html += "</tr></thead><tbody>";
+    activeCells.forEach((c) => {
+      const ds = c.decoders || {};
+      const o7 = ds.ldpc_bp_osd7 || {};
+      const l0 = ds.ldpc_bp_lsd0 || {};
+      const r1 = ds.ibm_relay_bp_s1 || {};
+      const r5 = ds.ibm_relay_bp_s5 || {};
+      const pf = ds.pinforge_cavity_osd_v12 || {};
+      const pm = c.pairwise_mcnemar || {};
+      html += '<tr class="row-win">';
+      html += "<td>" + esc(c.p) + "</td>";
+      html += "<td>" + esc(fmtNum(o7.block_error_rate, 4)) + " (" + esc((Number(o7.exact_syndrome_rate || 0) * 100).toFixed(1)) + "%, " + esc(Math.round(Number(o7.latency_us_per_shot_1t || 0)).toLocaleString()) + ")</td>";
+      html += "<td>" + esc(fmtNum(l0.block_error_rate, 4)) + " (" + esc(Math.round(Number(l0.latency_us_per_shot_1t || 0)).toLocaleString()) + ")</td>";
+      html += "<td>" + esc(fmtNum(r1.block_error_rate, 4)) + " (" + esc((Number(r1.exact_syndrome_rate || 0) * 100).toFixed(1)) + "%, " + esc(Math.round(Number(r1.latency_us_per_shot_1t || 0)).toLocaleString()) + ")</td>";
+      html += "<td>" + esc(fmtNum(r5.block_error_rate, 4)) + " (" + esc((Number(r5.exact_syndrome_rate || 0) * 100).toFixed(1)) + "%, " + esc(Math.round(Number(r5.latency_us_per_shot_1t || 0)).toLocaleString()) + ")</td>";
+      html += "<td>" + esc(fmtNum(pf.block_error_rate, 4)) + " (" + esc((Number(pf.exact_syndrome_rate || 0) * 100).toFixed(1)) + "%, " + esc(Math.round(Number(pf.latency_us_per_shot_1t || 0)).toLocaleString()) + " / " + esc(Math.round(Number(pf.latency_us_per_shot_8t || 0)).toLocaleString()) + ")</td>";
+      html += "<td>" + esc(fmtP(((pm.vs_ldpc_bp_osd7 || {}).mcnemar || {}).p_value)) + " / " + esc(fmtP(((pm.vs_ldpc_bp_lsd0 || {}).mcnemar || {}).p_value)) + " / " + esc(fmtP(((pm.vs_ibm_relay_bp_s1 || {}).mcnemar || {}).p_value)) + " / " + esc(fmtP(((pm.vs_ibm_relay_bp_s5 || {}).mcnemar || {}).p_value)) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+
+    const dDec = suiteD.decoders || {};
+    const dPf = dDec.pinforge_cavity_osd_v12 || {};
+    const dRb1 = dDec.ibm_relay_bp_s1 || {};
+    const dLsd = dDec.ldpc_bp_lsd0 || {};
+    const eVar = suiteE.variants || {};
+    const eV11 = eVar.v11_between_leg_mem_no_osd || {};
+    const eV12 = eVar.v12_full_ensemble_osd_cs || {};
+    html += '<div class="two-col" style="margin-top:12px">';
+    html += '<div class="bar-panel"><h3>Suite D: Joint X+Z DEM [[72,12,6]] R=6 p=0.003 (432x16,308)</h3>';
+    html += '<div style="font-family:var(--mono);font-size:11.8px;line-height:1.6">PFv12: <strong style="color:var(--emerald)">' + esc(fmtNum(dPf.block_error_rate, 4)) + '</strong> (1T ' + esc(Math.round(Number(dPf.latency_us_per_shot_1t || 0)).toLocaleString()) + ' us / 8T ' + esc(Math.round(Number(dPf.latency_us_per_shot_8t || 0)).toLocaleString()) + ' us, 100% conv)<br>RB1: ' + esc(fmtNum(dRb1.block_error_rate, 4)) + ' (' + esc(Math.round(Number(dRb1.latency_us_per_shot_1t || 0)).toLocaleString()) + ' us) &middot; LSD-0: ' + esc(fmtNum(dLsd.block_error_rate, 4)) + ' (' + esc(Math.round(Number(dLsd.latency_us_per_shot_1t || 0)).toLocaleString()) + ' us)</div></div>';
+    html += '<div class="bar-panel"><h3>Suite E: v1.2 Ablation ([[72,12,6]] R=6 p=0.005, 2k shots)</h3>';
+    html += '<div style="font-family:var(--mono);font-size:11.8px;line-height:1.6">v1.1 no-OSD: ' + esc(fmtNum(eV11.block_error_rate, 4)) + ' (ex ' + esc((Number(eV11.exact_syndrome_rate || 0) * 100).toFixed(2)) + '%, 1T ' + esc(Math.round(Number(eV11.latency_us_per_shot_1t || 0)).toLocaleString()) + ' us)<br>v1.2 full: <strong style="color:var(--emerald)">' + esc(fmtNum(eV12.block_error_rate, 4)) + '</strong> (ex ' + esc((Number(eV12.exact_syndrome_rate || 0) * 100).toFixed(2)) + '%, 1T ' + esc(Math.round(Number(eV12.latency_us_per_shot_1t || 0)).toLocaleString()) + ' us, p=' + esc(fmtP(((suiteE.mcnemar_full_vs_v11_no_osd || {}).mcnemar || {}).p_value)) + ')</div></div>';
+    html += "</div>";
+
+    html += '<div class="note"><strong>Honest Disclosure:</strong> Pooled Gross R=12 (12k shots) ties <code>RB1</code> (<code>p=1.00</code>), <code>RB5</code> (<code>p=0.155</code>), and <code>OSD-7</code> (<code>p=0.098</code>) on block error rate while beating <code>LSD-0</code> by <code>+54.2%</code> (<code>p=1.44e-28</code>) and delivering <code>100.0%</code> exact syndrome satisfaction (zero trapping-set failures vs 86 at <code>p=0.004</code> for <code>RB1</code>/<code>RB5</code>). On 2D surface codes, C++ <code>PyMatching</code> remains 100-600x faster than all general qLDPC decoders.</div>';
+    box.innerHTML = html;
+
+    box.querySelectorAll("#grossSotaFilterChips button.chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.grossSotaSuite = chip.dataset.suite;
+        renderGrossSotaSealed(state.sealed.qec_sota_v12);
+      });
+    });
+  }
+
+  // RENDER SEALED: v1.2.0 2026 SOTA WIKITEXT-2 + 4-TASK RULER (7 CODECS)
+  function renderKvSotaSealed(bundle) {
+    const badge = el("kvSotaSealedBadge");
+    const box = el("kvSotaContent");
+    if (!bundle || !bundle.available || !bundle.report || !bundle.report.results) {
+      badge.className = "badge";
+      badge.textContent = "Unavailable";
+      box.innerHTML = '<div class="empty"><code>benchmarks/kv_sota_v12_results.json</code> is missing.</div>';
+      return;
+    }
+    const v = bundle.verification || {};
+    badge.className = "badge " + (v.valid ? "valid" : "invalid");
+    badge.textContent = v.valid ? "Ed25519 + Merkle VERIFIED" : "VERIFICATION FAILED";
+
+    const res = bundle.report.results;
+    const wtAll = res.suite_a_wikitext2 || {};
+    const ruAll = res.suite_b_ruler || {};
+    const diag = res.diagnostics || {};
+    const regKey = state.kvSotaRegime;
+    const wtReg = (wtAll.results_by_bit_width || {})[regKey] || {};
+    const ruReg = (ruAll.results_by_bit_width || {})[regKey] || null;
+    const ru8x = (ruAll.results_by_bit_width || {})["8x_2bit"] || {};
+
+    const codecSpecs = [
+      ["fp16_oracle", "FP16 Oracle", "fill-mwpm"],
+      ["kivi_2024", "KIVI (2024)", "fill-corr"],
+      ["kvquant_nuq_2024", "KVQuant-NUQ*", "fill-mwpm"],
+      ["qjl_2025", "QJL (2025)", "fill-naive"],
+      ["polar_hadamard_2025", "PolarQuant-Hadamard", "fill-accent"],
+      ["pinforge_quasiquant_v12", "PinForge-QuasiQuant v1.2", "fill-pf"],
+      ["pinforge_v12_qjl_hybrid", "PinForge+QJL Hybrid", "fill-accent"],
+    ].filter(([k]) => wtReg[k]);
+
+    const pf = wtReg.pinforge_quasiquant_v12 || {};
+    const polar = wtReg.polar_hadamard_2025 || {};
+    const fp16 = wtAll.fp16_oracle || {};
+    const pfRu = ruReg && ruReg.pinforge_quasiquant_v12;
+    const ruDisplay = ruReg || ru8x;
+    const ruTag = ruReg ? regKey.replace("_", " ") : "8x 2-bit headline";
+    const pfRuShow = ruDisplay.pinforge_quasiquant_v12 || {};
+    const kiviRuShow = ruDisplay.kivi_2024 || {};
+    const polarRuShow = ruDisplay.polar_hadamard_2025 || {};
+    const nuqRuShow = ruDisplay.kvquant_nuq_2024 || {};
+    const qjlRuShow = ruDisplay.qjl_2025 || {};
+    const is1bitReversal = regKey === "16x_1bit" && Number(polar.ppl || 999) < Number(pf.ppl || 0);
+
+    let html = '<div class="kpi-grid">';
+    html += '<div class="kpi"><div class="kpi-label">FP16 WikiText-2 PPL</div><div class="kpi-value cyan">' + esc(fmtNum(fp16.ppl, 2)) + '</div><div class="kpi-sub">16 win &middot; ' + esc(((wtAll.windowing || {}).total_cont_tokens || 2048).toLocaleString()) + ' cont tok</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">PFv12 PPL / KL (' + esc(regKey.replace("_", " ")) + ')</div><div class="kpi-value ' + (is1bitReversal ? "amber" : "emerald") + '">' + esc(fmtNum(pf.ppl, 2)) + '</div><div class="kpi-sub">KL ' + esc(fmtNum(pf.mean_kl_vs_fp16, 4)) + ' &middot; ' + esc(fmtNum(pf.effective_bits_per_dim, 3)) + ' bpd</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">RULER 4-Task (' + esc(ruTag) + ')</div><div class="kpi-value emerald">' + esc((Number(pfRuShow.overall_accuracy || 0) * 100).toFixed(1)) + '%</div><div class="kpi-sub">KIVI ' + esc((Number(kiviRuShow.overall_accuracy || 0) * 100).toFixed(1)) + '% &middot; Polar ' + esc((Number(polarRuShow.overall_accuracy || 0) * 100).toFixed(1)) + '% &middot; NUQ ' + esc((Number(nuqRuShow.overall_accuracy || 0) * 100).toFixed(1)) + '% &middot; QJL ' + esc((Number(qjlRuShow.overall_accuracy || 0) * 100).toFixed(1)) + '%</div></div>';
+    html += '<div class="kpi"><div class="kpi-label">Layer-0 Key DC Energy</div><div class="kpi-value accent">' + esc((Number(diag.k_layer0_mean_energy_frac || 0) * 100).toFixed(2)) + '%</div><div class="kpi-sub">median layer: ' + esc((Number(diag.k_layer_mean_energy_median || 0) * 100).toFixed(2)) + '%</div></div>';
+    html += "</div>";
+
+    const nonZero = codecSpecs.filter(([k]) => k !== "fp16_oracle");
+    const maxLogKl = Math.max(1e-6, ...nonZero.map(([k]) => Math.log1p(Number((wtReg[k] || {}).mean_kl_vs_fp16 || 0) * 10)));
+    html += '<div class="two-col" style="margin-bottom:14px">';
+    html += '<div class="bar-panel"><h3>WikiText-2 KL vs FP16 (log scale, lower better)</h3>';
+    nonZero.forEach(([k, label, cls]) => {
+      const m = wtReg[k];
+      const kl = Number(m.mean_kl_vs_fp16 || 0);
+      const pct = Math.max(2, (Math.log1p(kl * 10) / maxLogKl) * 100);
+      html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(label) + "</span><span>" + esc(fmtNum(kl, 5)) + " (PPL " + esc(kl > 2 ? Math.round(m.ppl).toLocaleString() : fmtNum(m.ppl, 2)) + ")</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+    });
+    html += "</div>";
+
+    if (ruReg) {
+      html += '<div class="bar-panel"><h3>4-Task RULER Accuracy (48 prompts, higher better)</h3>';
+      codecSpecs.forEach(([k, label, cls]) => {
+        const rm = ruReg[k];
+        const acc = rm ? Number(rm.overall_accuracy || 0) * 100 : 0;
+        const hitsTxt = rm ? (rm.overall_hits + "/" + rm.overall_n + " (" + acc.toFixed(1) + "%)") : "-";
+        html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(label) + "</span><span>" + esc(hitsTxt) + "</span></div>";
+        html += '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + Math.max(1.5, acc).toFixed(1) + '%"></div></div></div>';
+      });
+      html += "</div>";
+    } else {
+      html += '<div class="bar-panel"><h3>1-bit Key Effective Cosine Fidelity (higher better)</h3>';
+      nonZero.forEach(([k, label, cls]) => {
+        const m = wtReg[k];
+        const kc = Number(m.mean_k_cosine_eff || 0) * 100;
+        html += '<div class="bar-row"><div class="bar-meta"><span>' + esc(label) + "</span><span>K=" + esc(fmtNum(m.mean_k_cosine_eff, 4)) + " / V=" + esc(fmtNum(m.mean_v_cosine, 4)) + "</span></div>";
+        html += '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + Math.max(2, kc).toFixed(1) + '%"></div></div></div>';
+      });
+      html += "</div>";
+    }
+    html += "</div>";
+
+    html += '<div class="table-wrap"><table><thead><tr>';
+    html += "<th>Codec</th><th>bpd</th><th>Ratio</th><th>PPL</th><th>dPPL</th><th>KL vs FP16</th><th>K_eff</th><th>V cos</th><th>p(KL tok)</th><th>RULER (48)</th>";
+    html += "</tr></thead><tbody>";
+    codecSpecs.forEach(([k, label]) => {
+      const m = wtReg[k];
+      const rm = ruReg && ruReg[k];
+      const isWin = k === "pinforge_quasiquant_v12" || (is1bitReversal && k === "polar_hadamard_2025");
+      const pTok = (m.vs_pinforge_quasiquant_v12_wilcoxon || {}).p_kl_tokens;
+      const rTxt = rm ? (rm.overall_hits + "/" + rm.overall_n + " (" + (Number(rm.overall_accuracy) * 100).toFixed(1) + "%)") : "-";
+      html += '<tr class="' + (isWin ? "row-win" : "") + '">';
+      html += "<td>" + esc(label) + "</td>";
+      html += "<td>" + esc(fmtNum(m.effective_bits_per_dim, 3)) + "</td>";
+      html += "<td>" + esc(fmtNum(m.compression_ratio_vs_fp16, 2)) + "x</td>";
+      html += "<td>" + esc(Number(m.ppl) > 999 ? Math.round(Number(m.ppl)).toLocaleString() : fmtNum(m.ppl, 2)) + "</td>";
+      html += "<td>" + esc((Number(m.delta_ppl_vs_fp16) >= 0 ? "+" : "") + (Number(m.delta_ppl_vs_fp16) > 999 ? Math.round(Number(m.delta_ppl_vs_fp16)).toLocaleString() : fmtNum(m.delta_ppl_vs_fp16, 2))) + "</td>";
+      html += "<td>" + esc(fmtNum(m.mean_kl_vs_fp16, 5)) + "</td>";
+      html += "<td>" + esc(fmtNum(m.mean_k_cosine_eff, 4)) + "</td>";
+      html += "<td>" + esc(fmtNum(m.mean_v_cosine, 4)) + "</td>";
+      html += "<td>" + esc((k === "pinforge_quasiquant_v12" || k === "fp16_oracle") ? "-" : fmtP(pTok)) + "</td>";
+      html += "<td>" + esc(rTxt) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+
+    if (ruReg) {
+      const tasks = [
+        ["ruler_s_niah", "S-NIAH (Single)"],
+        ["ruler_mk_niah", "MK-NIAH (Multi-Key)"],
+        ["ruler_vt", "VT (Variable Track)"],
+        ["ruler_fwe", "FWE (Freq Word)"],
+      ];
+      html += '<div class="bar-panel" style="margin-top:14px"><h3>4-Task RULER Breakdown (' + esc(regKey.replace("_", " ")) + ', 12 prompts/task, 1,225..1,598 tokens)</h3><div class="ruler-grid">';
+      tasks.forEach(([tk, tlabel]) => {
+        html += '<div class="niah-cell"><div class="depth">' + esc(tlabel) + "</div>";
+        [["PFv12", "pinforge_quasiquant_v12", "ok-txt"], ["Hybrid", "pinforge_v12_qjl_hybrid", ""], ["KIVI", "kivi_2024", "warn-txt"], ["NUQ*", "kvquant_nuq_2024", ""], ["Polar", "polar_hadamard_2025", ""], ["QJL", "qjl_2025", "bad-txt"]].forEach(([shortName, ck, cls]) => {
+          const td = (((ruReg[ck] || {}).per_task) || {})[tk];
+          const val = td ? (td.hits + "/" + td.n) : "-";
+          html += '<div class="row"><span>' + esc(shortName) + '</span><span class="' + cls + '">' + esc(val) + "</span></div>";
+        });
+        html += "</div>";
+      });
+      html += "</div></div>";
+    }
+
+    html += '<div class="note"><strong>Honest Disclosures:</strong> (1) At <strong>1-bit (16x)</strong>, <code>polar_hadamard_2025</code> beats <code>PinForge-QuasiQuant v1.2</code> on WikiText-2 (<code>PPL 33.40 / KL 1.3977</code> vs <code>44.54 / 1.7008</code>, <code>p=6.44e-33</code>), whereas at <strong>2-bit (8x)</strong> <code>PFv12</code> dominates every baseline including <code>RULER 75.0%</code> vs <code>KIVI 35.4%</code>, <code>PolarQuant 8.3%</code>, <code>KVQuant-NUQ 8.3%</code>, and <code>QJL 0.0%</code>. (2) The <code>PinForge+QJL Hybrid</code> ablation (trading 1 Lloyd-Max bit for a 1-bit QJL residual sketch) hurts quality vs pure <code>PFv12</code> at every bit-width, though it decisively beats raw <code>qjl_2025</code>. (3) *<code>KVQuant-NUQ</code> is evaluated at matched byte budget without its optional 1% FP16 sparse outlier reserve. (4) 7B/8B GPU scaling notebook: <code>notebooks/pinforge_kvcache_7b_sota_colab.ipynb</code>.</div>';
+    if (pfRu === null) {
+      box.innerHTML = html;
+      return;
+    }
+    box.innerHTML = html;
+  }
+
+  document.querySelectorAll("#kvSotaRegimeChips button.chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.kvSotaRegime = chip.dataset.regime;
+      document.querySelectorAll("#kvSotaRegimeChips button.chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.regime === state.kvSotaRegime);
+      });
+      if (state.sealed && state.sealed.kv_sota_v12) {
+        renderKvSotaSealed(state.sealed.kv_sota_v12);
+      }
+    });
+  });
 
   // RENDER SEALED: IBM GROSS CODE 180K SHOTS
   function renderGrossSealed(bundle) {
@@ -1868,7 +2200,9 @@
     const items = [
       ["stim_qec", "Stim QEC 1.2M"],
       ["qec_v11_turbo", "QEC v1.1 Turbo + Gross"],
+      ["qec_sota_v12", "QEC SOTA v1.2 (Gross R=12)"],
       ["qwen_kvcache", "Qwen2.5-1.5B KV + Index"],
+      ["kv_sota_v12", "KV SOTA v1.2 (WikiText+RULER)"],
       ["vector_quant", "VectorQuant 36/36"],
     ];
     grid.innerHTML = items.map(([key, label]) => {
@@ -1890,20 +2224,26 @@
       state.sealed = data;
       renderQecTurboSealed(data.qec_v11_turbo);
       renderQecSealed(data.stim_qec);
+      renderGrossSotaSealed(data.qec_sota_v12);
       renderGrossSealed(data.qec_v11_turbo);
+      renderKvSotaSealed(data.kv_sota_v12);
       renderQwenSealed(data.qwen_kvcache);
       renderIndexSealedSummary(data.qwen_kvcache);
       renderQuantSealed(data.vector_quant);
       renderLedgerOverview(data);
       if (data.stim_qec && data.stim_qec.available) {
         selectLedgerSource("qec");
+      } else if (data.qec_sota_v12 && data.qec_sota_v12.available) {
+        selectLedgerSource("qec_sota");
       } else if (data.qec_v11_turbo && data.qec_v11_turbo.available) {
         selectLedgerSource("qec_v11");
       }
     } catch (_) {
       el("qecSealedBadge").textContent = "Failed to load";
       el("qecTurboSealedBadge").textContent = "Failed to load";
+      el("grossSotaSealedBadge").textContent = "Failed to load";
       el("grossSealedBadge").textContent = "Failed to load";
+      el("kvSotaSealedBadge").textContent = "Failed to load";
       el("qwenSealedBadge").textContent = "Failed to load";
       el("quantSealedBadge").textContent = "Failed to load";
     }
@@ -2328,7 +2668,7 @@
     }
   }
 
-  // LEDGER WORKSPACE (ALL 4 SEALED RECEIPTS + LIVE FORGE)
+  // LEDGER WORKSPACE (ALL 6 SEALED RECEIPTS + LIVE FORGE)
   function selectLedgerSource(src) {
     state.ledgerSource = src;
     state.ledgerTampered = false;
@@ -2348,9 +2688,15 @@
     } else if (src === "qec_v11") {
       obj = s.qec_v11_turbo && s.qec_v11_turbo.report;
       label = "Sealed QEC v1.1 Turbo + IBM Gross";
+    } else if (src === "qec_sota") {
+      obj = s.qec_sota_v12 && s.qec_sota_v12.report;
+      label = "Sealed QEC SOTA v1.2 (Gross R=12)";
     } else if (src === "qwen") {
       obj = s.qwen_kvcache && s.qwen_kvcache.report;
       label = "Sealed Qwen2.5-1.5B KV + Live Index";
+    } else if (src === "kv_sota") {
+      obj = s.kv_sota_v12 && s.kv_sota_v12.report;
+      label = "Sealed KV SOTA v1.2 (WikiText+RULER)";
     } else if (src === "quant") {
       obj = s.vector_quant && s.vector_quant.report;
       label = "Sealed VectorQuant 36/36";
@@ -2385,7 +2731,7 @@
       schema_version: report.schema_version || report.mission,
       merkle_root: report.merkle_root,
       crypto_envelope: env,
-      summary: report.summary || report.win_loss_tally_vs_baselines || report.live_vector_index_16x || {},
+      summary: report.summary || report.win_loss_tally_vs_baselines || report.live_vector_index_16x || (report.suite_b_gross144_r12_circuit && report.suite_b_gross144_r12_circuit.pooled_pairwise_mcnemar) || (report.results && report.results.diagnostics) || {},
     };
 
     let html = '<div class="ledger-banner ' + (valid ? "valid" : "invalid") + '">';

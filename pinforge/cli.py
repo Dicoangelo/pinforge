@@ -1,4 +1,4 @@
-"""Unified command-line interface for PinForge v1.1.0."""
+"""Unified command-line interface for PinForge v1.2.0."""
 
 from __future__ import annotations
 
@@ -44,6 +44,8 @@ TURBO_CAVITY_PARAMS: dict[str, Any] = {
 }
 
 _BENCHMARKS_DIR = Path(__file__).resolve().parent.parent / "benchmarks"
+_PAPERS_DIR = Path(__file__).resolve().parent.parent / "papers"
+_PAPER_FILES = ("pinforge_qec_sota.pdf", "pinforge_kvcache_sota.pdf")
 
 
 def _package_version(pkg: str) -> str | None:
@@ -89,6 +91,9 @@ def _probe_environment() -> dict[str, Any]:
     except Exception:
         arxiv_ready = False
     qwen_ready = (_BENCHMARKS_DIR / "qwen_kvcache_results.json").is_file()
+    qec_sota_ready = (_BENCHMARKS_DIR / "qec_sota_v12_results.json").is_file()
+    kv_sota_ready = (_BENCHMARKS_DIR / "kv_sota_v12_results.json").is_file()
+    papers_ready = all((_PAPERS_DIR / name).is_file() for name in _PAPER_FILES)
     live_idx_ready, live_idx_n_vec = _probe_live_index(16)
 
     return {
@@ -100,6 +105,9 @@ def _probe_environment() -> dict[str, Any]:
         "cpp_native_ready": cpp_ready,
         "gross_code_ready": cpp_ready,
         "qwen_results_ready": qwen_ready,
+        "qec_sota_ready": qec_sota_ready,
+        "kv_sota_ready": kv_sota_ready,
+        "papers_ready": papers_ready,
         "live_index_ready": live_idx_ready,
         "live_index_n_vectors": live_idx_n_vec,
         "arxiv_ready": arxiv_ready,
@@ -666,7 +674,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pinforge",
-        description="PinForge v1.1.0: Autonomous cross-silo R&D compiler and verifier.",
+        description="PinForge v1.2.0: Autonomous cross-silo R&D compiler and verifier.",
     )
     parser.add_argument("--version", action="version", version=f"pinforge {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)

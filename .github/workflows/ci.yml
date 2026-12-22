@@ -35,7 +35,7 @@ jobs:
       - name: Run test suite (C++17 Turbo + IBM Gross + Google Stim + Ed25519)
         run: pytest -v
 
-      - name: Smoke test CLI (v1.1.0)
+      - name: Smoke test CLI (v1.2.0)
         run: |
           pinforge missions
           pinforge verify-quant --ratio 16 --n-vectors 600 --dim 128 --seed 20261222 --json > /tmp/vq.json

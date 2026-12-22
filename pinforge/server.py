@@ -1,4 +1,4 @@
-"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.1.0."""
+"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.2.0."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ from pinforge.crypto import verify_ledger_report
 _MAX_BODY_BYTES = 10 * 1024 * 1024  # 10 MB hard cap
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 _BENCHMARKS_DIR = Path(__file__).resolve().parent.parent / "benchmarks"
+_PAPERS_DIR = Path(__file__).resolve().parent.parent / "papers"
+_ALLOWED_PAPERS = frozenset({"pinforge_qec_sota.pdf", "pinforge_kvcache_sota.pdf"})
 _COMPUTE_LOCK = threading.Lock()
 _INDEX_LOCK = threading.Lock()
 _INDEX_CACHE: dict[int, Any] = {}
@@ -66,11 +68,19 @@ def _load_sealed_benchmark(filename: str) -> dict[str, Any] | None:
 
 def _health_payload() -> dict[str, Any]:
     env = _probe_environment()
+    qec_sota_ok = (_BENCHMARKS_DIR / "qec_sota_v12_results.json").is_file()
+    kv_sota_ok = (_BENCHMARKS_DIR / "kv_sota_v12_results.json").is_file()
+    papers_ok = all((_PAPERS_DIR / name).is_file() for name in _ALLOWED_PAPERS)
+    env["qec_sota_ready"] = qec_sota_ok
+    env["kv_sota_ready"] = kv_sota_ok
+    env["papers_ready"] = papers_ok
     env["sealed_benchmarks_available"] = {
         "stim_qec": (_BENCHMARKS_DIR / "stim_qec_results.json").is_file(),
         "vector_quant": (_BENCHMARKS_DIR / "vector_quant_results.json").is_file(),
         "qec_v11_turbo": (_BENCHMARKS_DIR / "qec_v11_turbo_results.json").is_file(),
         "qwen_kvcache": (_BENCHMARKS_DIR / "qwen_kvcache_results.json").is_file(),
+        "qec_sota_v12": qec_sota_ok,
+        "kv_sota_v12": kv_sota_ok,
     }
     return env
 
@@ -80,12 +90,16 @@ def _sealed_results_payload() -> dict[str, Any]:
     vq = _load_sealed_benchmark("vector_quant_results.json")
     qec_v11 = _load_sealed_benchmark("qec_v11_turbo_results.json")
     qwen_kv = _load_sealed_benchmark("qwen_kvcache_results.json")
+    qec_sota = _load_sealed_benchmark("qec_sota_v12_results.json")
+    kv_sota = _load_sealed_benchmark("kv_sota_v12_results.json")
     return {
         "version": __version__,
         "stim_qec": qec if qec is not None else {"available": False},
         "vector_quant": vq if vq is not None else {"available": False},
         "qec_v11_turbo": qec_v11 if qec_v11 is not None else {"available": False},
         "qwen_kvcache": qwen_kv if qwen_kv is not None else {"available": False},
+        "qec_sota_v12": qec_sota if qec_sota is not None else {"available": False},
+        "kv_sota_v12": kv_sota if kv_sota is not None else {"available": False},
     }
 
 
@@ -190,6 +204,25 @@ class _PinForgeRequestHandler(BaseHTTPRequestHandler):
             return
         if route == "/api/sealed-results":
             self._send_json(HTTPStatus.OK, _sealed_results_payload())
+            return
+        if route.startswith("/papers/"):
+            name = route[len("/papers/"):]
+            if name not in _ALLOWED_PAPERS:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "paper pdf not found"})
+                return
+            pdf_path = _PAPERS_DIR / name
+            if not pdf_path.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "paper pdf not yet compiled"})
+                return
+            pdf_bytes = pdf_path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/pdf")
+            self.send_header("Content-Disposition", f'inline; filename="{name}"')
+            self.send_header("Content-Length", str(len(pdf_bytes)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(pdf_bytes)
             return
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 

@@ -1,4 +1,4 @@
-"""Deterministic test suite for PinForge v1.1.0."""
+"""Deterministic test suite for PinForge v1.2.0."""
 
 from __future__ import annotations
 
@@ -365,6 +365,58 @@ def test_sealed_qwen_kvcache_benchmark_verifies() -> None:
     assert data["live_vector_index_16x"]["n_vectors"] == 28_187
 
 
+def test_sealed_qec_sota_v12_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "qec_sota_v12_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+
+    tampered = copy.deepcopy(data)
+    tampered["suite_b_gross144_r12_circuit"]["total_shots"] = 999999
+    assert verify_ledger(tampered) is False
+
+    gross_cells = data["suite_b_gross144_r12_circuit"]["cells"]
+    assert len(gross_cells) == 4
+    for cell in gross_cells:
+        pf = cell["decoders"]["pinforge_cavity_osd_v12"]
+        assert pf["exact_syndrome_rate"] == 1.0
+
+
+def test_sealed_kv_sota_v12_benchmark_verifies() -> None:
+    path = REPO_ROOT / "benchmarks" / "kv_sota_v12_results.json"
+    assert path.is_file()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert verify_ledger(data) is True
+
+    tampered = copy.deepcopy(data)
+    tampered["results"]["diagnostics"]["k_layer0_mean_energy_frac"] = 0.0
+    assert verify_ledger(tampered) is False
+
+    ruler_2b = data["results"]["suite_b_ruler"]["results_by_bit_width"]["8x_2bit"]
+    assert ruler_2b["pinforge_quasiquant_v12"]["overall_hits"] == 36
+    assert ruler_2b["pinforge_quasiquant_v12"]["overall_n"] == 48
+    assert ruler_2b["kivi_2024"]["overall_hits"] == 17
+    assert ruler_2b["qjl_2025"]["overall_hits"] == 0
+
+
+def test_colab_7b_notebook_valid_json_and_python_ast() -> None:
+    import ast
+
+    nb_path = REPO_ROOT / "notebooks" / "pinforge_kvcache_7b_sota_colab.ipynb"
+    assert nb_path.is_file()
+    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    assert nb["nbformat"] == 4
+    code_cells = [c for c in nb["cells"] if c.get("cell_type") == "code"]
+    assert len(code_cells) >= 1
+    for idx, cell in enumerate(code_cells):
+        src = "".join(cell.get("source", []))
+        lines = [
+            ln if not ln.lstrip().startswith(("!", "%")) else f"# magic: {ln}"
+            for ln in src.splitlines()
+        ]
+        ast.parse("\n".join(lines), filename=f"{nb_path.name}:cell_{idx}")
+
+
 # ---------------------------------------------------------------------------
 # Native C++17 QEC Turbo & IBM Bivariate Bicycle qLDPC tests
 # ---------------------------------------------------------------------------
@@ -436,6 +488,72 @@ def test_ibm_bb_qldpc_css_algebra_and_cpp_decode(
     assert res["pinforge_cavity_cpp"]["bp_convergence_rate"] >= 0.99
 
 
+@pytest.mark.parametrize("code_name,rounds", [("bb_72", 6), ("gross_144", 12)])
+def test_qldpc_circuit_depth7_noiseless_dem(code_name: str, rounds: int) -> None:
+    from pinforge.missions.qldpc_circuit import compile_bb_circuit_dem, verify_bb_circuit_noiseless
+
+    verif = verify_bb_circuit_noiseless(code_name, rounds=rounds, noiseless_shots=200)
+    assert verif["num_observables"] == 12
+    assert verif["noiseless_dem_errors"] == 0
+    assert verif["noiseless_detector_flips"] == 0
+    assert verif["noiseless_observable_flips"] == 0
+    assert verif["deterministic_dem_ok"] is True
+    assert verif["independent_logicals_ok"] is True
+
+    dem = compile_bb_circuit_dem(code_name, p=0.003, rounds=rounds, sector="Z")
+    assert dem.n_obs == 12
+    assert dem.n_det > 0 and dem.n_err > 0
+
+
+def test_native_cpp17_relay_bp_ensemble_osd_exact_syndrome() -> None:
+    from pinforge.missions.qldpc_circuit import compile_bb_circuit_dem
+    from pinforge.native import cpp_available, relay_bp_ensemble_osd_batch
+
+    if not cpp_available():
+        pytest.skip("No C++17 compiler available for v1.2 ensemble OSD kernel")
+    dem = compile_bb_circuit_dem("bb_72", p=0.004, rounds=6, sector="Z")
+    dets, _ = dem.circuit.compile_detector_sampler(seed=20261222).sample(120, separate_observables=True)
+    dets_z = np.ascontiguousarray(dets[:, dem.detector_indices], dtype=np.uint8)
+    out_mask, out_status, stats = relay_bp_ensemble_osd_batch(
+        dets_z,
+        dem.n_det,
+        dem.n_err,
+        dem.prior_llr,
+        dem.obs_mask,
+        dem.c_ptr,
+        dem.c_idx,
+        dem.edge_v,
+        dem.v_cptr,
+        dem.v_checks,
+        H_cols_bp=dem.H_cols_bp,
+        base_order=dem.base_order,
+        n_legs=24,
+        leg0_iters=30,
+        leg_iters=24,
+        max_solutions=3,
+        scale=0.90,
+        damping=0.0,
+        gamma0=0.10,
+        gamma_low=-0.24,
+        gamma_high=0.66,
+        in_iter_mem=True,
+        dirty_eps=0.05,
+        use_osd_fallback=True,
+        osd_cs_order=24,
+        osd_cs_max_weight=4,
+        osd_rank_mode=1,
+        seed=20261222,
+        n_threads=2,
+    )
+    assert out_mask.shape == (120,)
+    assert np.all(out_status > 0)
+    solved_total = (
+        stats["n_trivial"] + stats["n_leg0_conv"] + stats["n_relay_conv"] + stats["n_osd_solved"]
+    )
+    assert solved_total == 120
+    assert stats["n_osd_solved"] == stats["n_osd_called"]
+
+
 def test_optional_local_qwen_and_live_index() -> None:
     from pinforge.live_index import CompressedVectorIndex, default_index_path
 
@@ -493,20 +611,33 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     status, headers, health = _http_json(f"{studio_url}/api/health")
     assert status == 200
     assert headers.get("X-Content-Type-Options") == "nosniff"
-    assert health["version"] == "1.1.0"
+    assert health["version"] == "1.2.0"
     assert "cpp_native_ready" in health
     assert "gross_code_ready" in health
     assert health["qwen_results_ready"] is True
+    assert health["qec_sota_ready"] is True
+    assert health["kv_sota_ready"] is True
+    assert "papers_ready" in health
     assert "live_index_ready" in health
     assert health["sealed_benchmarks_available"]["vector_quant"] is True
     assert health["sealed_benchmarks_available"]["qec_v11_turbo"] is True
     assert health["sealed_benchmarks_available"]["qwen_kvcache"] is True
+    assert health["sealed_benchmarks_available"]["qec_sota_v12"] is True
+    assert health["sealed_benchmarks_available"]["kv_sota_v12"] is True
 
 
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
     assert status == 200
-    for key in ("stim_qec", "vector_quant", "qec_v11_turbo", "qwen_kvcache"):
+    assert sealed["version"] == "1.2.0"
+    for key in (
+        "stim_qec",
+        "vector_quant",
+        "qec_v11_turbo",
+        "qwen_kvcache",
+        "qec_sota_v12",
+        "kv_sota_v12",
+    ):
         assert sealed[key]["available"] is True
         assert sealed[key]["verification"]["valid"] is True
 
@@ -518,6 +649,33 @@ def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     bad["cells"][0]["budget_bytes"] = 999
     st_bad, _, fail = _http_json(f"{studio_url}/api/verify-ledger", {"report": bad})
     assert st_bad == 200 and fail["valid"] is False
+
+
+def test_server_papers_allowlist_and_serving(studio_url: str) -> None:
+    for bad_name in ("../pyproject.toml", "secret.pdf", "pinforge_qec_sota.tex"):
+        req = urllib.request.Request(f"{studio_url}/papers/{bad_name}")
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                assert resp.status == 404
+        except urllib.error.HTTPError as err:
+            assert err.code == 404
+
+    for pdf_name in ("pinforge_qec_sota.pdf", "pinforge_kvcache_sota.pdf"):
+        pdf_path = REPO_ROOT / "papers" / pdf_name
+        req = urllib.request.Request(f"{studio_url}/papers/{pdf_name}")
+        if pdf_path.is_file():
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                body = resp.read()
+                assert resp.status == 200
+                assert resp.headers.get("Content-Type") == "application/pdf"
+                assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+                assert body.startswith(b"%PDF-")
+        else:
+            try:
+                with urllib.request.urlopen(req, timeout=10):
+                    pytest.fail("Expected 404 when paper PDF is absent")
+            except urllib.error.HTTPError as err:
+                assert err.code == 404
 
 
 def test_server_live_quant_qec_forge_endpoints(studio_url: str) -> None:
@@ -613,7 +771,7 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
     )
     assert p_m.returncode == 0
     info = json.loads(p_m.stdout)
-    assert info["version"] == "1.1.0"
+    assert info["version"] == "1.2.0"
 
     out_path = tmp_path / "cli_report.json"
     p_f = subprocess.run(
