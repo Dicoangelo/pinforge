@@ -1,0 +1,29 @@
+{
+  "title": "PinForge: Autonomous Cross-Silo R&D Compiler (qLDPC Cavity-OSD & Hadamard Lloyd-Max KV-Cache)",
+  "upload_type": "software",
+  "description": "Autonomous cross-silo R&D compiler featuring a zero-dependency C++17 Bivariate Bicycle qLDPC Cavity-OSD decoder (with a drop-in Google sinter plugin), GPU-native DC-centered Hadamard Lloyd-Max KV-cache quantization (Triton CUDA, Apple MLX Metal, and transformers.Cache), and pure-stdlib Ed25519 + RFC 6962 Merkle sealed benchmark receipts.",
+  "creators": [
+    {
+      "name": "Angelo, Dico",
+      "affiliation": "Independent Researcher, Metaventions AI",
+      "orcid": "0009-0001-6291-7311"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "qLDPC",
+    "quantum error correction",
+    "KV-cache quantization",
+    "Triton CUDA",
+    "Apple MLX",
+    "sinter",
+    "cryptographic provenance"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Dicoangelo/pinforge",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

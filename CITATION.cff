@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use PinForge or its QEC/KV-Cache benchmarks, please cite it as below."
+title: "PinForge: Autonomous Cross-Silo R&D Compiler (qLDPC Cavity-OSD & Hadamard Lloyd-Max KV-Cache)"
+type: software
+version: "1.4.1"
+date-released: "2026-12-22"
+license: MIT
+repository-code: "https://github.com/Dicoangelo/pinforge"
+url: "https://github.com/Dicoangelo/pinforge"
+authors:
+  - family-names: Angelo
+    given-names: Dico
+    affiliation: "Independent Researcher, Metaventions AI"
+    orcid: "https://orcid.org/0009-0001-6291-7311"
+keywords:
+  - qldpc
+  - quantum-error-correction
+  - kv-cache
+  - quantization
+  - triton
+  - mlx
+  - sinter
+  - ed25519
+  - merkle-tree
+abstract: "Autonomous cross-silo R&D compiler featuring a C++17 Bivariate Bicycle qLDPC Cavity-OSD decoder (with Google sinter plugin), GPU-native DC-centered Hadamard Lloyd-Max KV-cache quantization (Triton CUDA, Apple MLX Metal, and transformers.Cache), and Ed25519 + RFC 6962 Merkle sealed benchmark receipts."
