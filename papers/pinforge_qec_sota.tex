@@ -1,3 +1,4 @@
+\ifx\XeTeXrevision\undefined\pdfoutput=1\fi
 \documentclass[10pt,twocolumn]{article}
 
 \usepackage[letterpaper,margin=0.62in,columnsep=0.22in]{geometry}
@@ -79,7 +80,7 @@ Implemented in \texttt{pinforge/native/cavity\_core.cpp} as \texttt{relay\_bp\_e
 
 \textbf{2. Dirty-Queue Normalized Min-Sum BP.} A check-reordered CSR/CSC factor graph maintains residual syndrome flags, hard decisions $h_v = \mathbf{1}[m_v < 0]$, total posterior LLRs $m_v$, and check-to-variable messages $c_{c\to v}$. Only checks in the active \texttt{dirty} bitmap execute the min-sum sweep (scaling factor $\alpha = 0.90$, LLR clip $30.0$). When a message delta satisfies $|\Delta| > \epsilon_{\mathrm{dirty}}$ ($\epsilon_{\mathrm{dirty}} = 0.05$), neighboring checks are marked for the next iteration and the unsatisfied check count $n_{\mathrm{unsat}}$ is updated incrementally. Stopping occurs immediately when $n_{\mathrm{unsat}} = 0$.
 
-\textbf{3. Per-Iteration Disordered-Memory Relay-BP.} Following Müller et al.\ \cite{muller2025}, leg $0$ initializes $\gamma_v = \gamma_0 = 0.10$ and runs up to $30$ iterations. If additional solutions are needed or leg $0$ fails to converge, subsequent legs $l = 1, \dots, L-1$ ($L=24$, up to $24$ iterations per leg) sample independent disordered memory weights $\gamma_v \sim \mathcal{U}[\gamma_{\mathrm{low}}, \gamma_{\mathrm{high}}] = \mathcal{U}[-0.24, 0.66]$ and randomly permute the check update order using a deterministic 64-bit splitmix/golden-ratio hash seeded by shot index. Unlike v1.1 (which applied memory only between legs), v1.2 applies the effective-prior update \emph{after every BP iteration} within a leg:
+\textbf{3. Per-Iteration Disordered-Memory Relay-BP.} Following M\"uller et al.\ \cite{muller2025}, leg $0$ initializes $\gamma_v = \gamma_0 = 0.10$ and runs up to $30$ iterations. If additional solutions are needed or leg $0$ fails to converge, subsequent legs $l = 1, \dots, L-1$ ($L=24$, up to $24$ iterations per leg) sample independent disordered memory weights $\gamma_v \sim \mathcal{U}[\gamma_{\mathrm{low}}, \gamma_{\mathrm{high}}] = \mathcal{U}[-0.24, 0.66]$ and randomly permute the check update order using a deterministic 64-bit splitmix/golden-ratio hash seeded by shot index. Unlike v1.1 (which applied memory only between legs), v1.2 applies the effective-prior update \emph{after every BP iteration} within a leg:
 \begin{equation}
 \ell^{\mathrm{eff}}_v \leftarrow \operatorname{clip}\!\Big((1 - \gamma_v)\,\ell_v + \gamma_v\,\operatorname{clip}(m_v,\, \pm 30),\; \pm 30\Big),
 \end{equation}

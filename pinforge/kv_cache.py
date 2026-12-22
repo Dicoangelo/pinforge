@@ -39,9 +39,10 @@ from pinforge.kernels.triton_quasiquant import (
 
 
 class PinForgeKVCacheLayer(CacheLayerMixin):
-    """Single-layer bit-packed PinForge-QuasiQuant KV cache compatible with Transformers."""
+    """Single-layer bit-packed PinForge-QuasiQuant KV cache compatible with Transformers 4.x & 5.x."""
 
     is_sliding = False
+    is_croppable = True
 
     def __init__(
         self,
@@ -84,7 +85,10 @@ class PinForgeKVCacheLayer(CacheLayerMixin):
         self._batch_size: int = 0
         self._total_seq_len: int = 0
 
-    def lazy_initialization(self, key_states: torch.Tensor) -> None:
+    def lazy_initialization(
+        self, key_states: torch.Tensor, value_states: torch.Tensor | None = None
+    ) -> None:
+        del value_states
         self.dtype = key_states.dtype
         self.device = key_states.device
         self._batch_size = int(key_states.shape[0])
@@ -168,15 +172,17 @@ class PinForgeKVCacheLayer(CacheLayerMixin):
         key_states: torch.Tensor,
         value_states: torch.Tensor,
         cache_kwargs: dict[str, Any] | None = None,
+        *args: Any,
+        **extra_kwargs: Any,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compress incoming KV states into packed uint8 storage and return full attention KV.
 
         Wait-free contract: returns transient FP16/BF16 KV tensors for the current
         layer's attention op without retaining uncompressed prefix copies.
         """
-        del cache_kwargs
+        del cache_kwargs, args, extra_kwargs
         if not self.is_initialized:
-            self.lazy_initialization(key_states)
+            self.lazy_initialization(key_states, value_states)
 
         new_len = int(key_states.shape[-2])
         self._total_seq_len += new_len
@@ -223,9 +229,11 @@ class PinForgeKVCacheLayer(CacheLayerMixin):
     def get_max_cache_shape(self) -> int:
         return -1
 
-    def get_mask_sizes(self, cache_position: torch.Tensor) -> tuple[int, int]:
+    def get_mask_sizes(self, cache_position: torch.Tensor | int) -> tuple[int, int]:
         kv_offset = 0
-        query_length = int(cache_position.shape[0])
+        query_length = (
+            int(cache_position) if isinstance(cache_position, int) else int(cache_position.shape[0])
+        )
         return self.get_seq_length() + query_length, kv_offset
 
     def crop(self, max_length: int) -> None:
@@ -386,10 +394,22 @@ class PinForgeKVCache(Cache):
         value_states: torch.Tensor,
         layer_idx: int,
         cache_kwargs: dict[str, Any] | None = None,
+        *args: Any,
+        **extra_kwargs: Any,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         while len(self.layers) <= layer_idx:
             self.layers.append(self._make_layer(len(self.layers)))
-        return self.layers[layer_idx].update(key_states, value_states, cache_kwargs)
+        return self.layers[layer_idx].update(
+            key_states, value_states, cache_kwargs, *args, **extra_kwargs
+        )
+
+    def get_mask_sizes(
+        self, cache_position: torch.Tensor | int, layer_idx: int = 0
+    ) -> tuple[int, int]:
+        if layer_idx < len(self.layers):
+            return self.layers[layer_idx].get_mask_sizes(cache_position)
+        q_len = int(cache_position) if isinstance(cache_position, int) else int(cache_position.shape[0])
+        return q_len, 0
 
     def flush_all(self) -> None:
         """Force-compress any pending FP16 tail tokens across all layers."""
