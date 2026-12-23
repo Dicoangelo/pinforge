@@ -38,6 +38,26 @@ BB_CODE_SPECS: dict[str, dict[str, Any]] = {
         "expected_k": 12,
         "expected_d": 6,
     },
+    "bb_90": {
+        "label": "[[90, 8, 10]]",
+        "l": 15,
+        "m": 3,
+        "a_terms": (("x", 9), ("y", 1), ("y", 2)),
+        "b_terms": (("x", 0), ("x", 2), ("x", 7)),
+        "expected_n": 90,
+        "expected_k": 8,
+        "expected_d": 10,
+    },
+    "bb_108": {
+        "label": "[[108, 8, 10]]",
+        "l": 9,
+        "m": 6,
+        "a_terms": (("x", 3), ("y", 1), ("y", 2)),
+        "b_terms": (("y", 3), ("x", 1), ("x", 2)),
+        "expected_n": 108,
+        "expected_k": 8,
+        "expected_d": 10,
+    },
     "gross_144": {
         "label": "[[144, 12, 12]]",
         "l": 12,
@@ -47,6 +67,16 @@ BB_CODE_SPECS: dict[str, dict[str, Any]] = {
         "expected_n": 144,
         "expected_k": 12,
         "expected_d": 12,
+    },
+    "two_gross_288": {
+        "label": "[[288, 12, 18]]",
+        "l": 12,
+        "m": 12,
+        "a_terms": (("x", 3), ("y", 2), ("y", 7)),
+        "b_terms": (("y", 3), ("x", 1), ("x", 2)),
+        "expected_n": 288,
+        "expected_k": 12,
+        "expected_d": 18,
     },
 }
 

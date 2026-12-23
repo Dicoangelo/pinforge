@@ -374,8 +374,8 @@ def verify_bb_circuit_noiseless(
         raise RuntimeError(
             f"{code_name}: noiseless simulation failed (det_flips={det_flips}, obs_flips={obs_flips})"
         )
-    if int(c0.num_observables) != 12:
-        raise RuntimeError(f"{code_name}: expected 12 observables, got {c0.num_observables}")
+    if int(c0.num_observables) != int(code.k):
+        raise RuntimeError(f"{code_name}: expected {code.k} observables, got {c0.num_observables}")
 
     return {
         "code": code_name,
