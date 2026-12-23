@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from pinforge.kv_cache import PinForgeKVCache
     from pinforge.sinter_decoder import PinForgeSinterDecoder
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "PinForgeKVCache": ("pinforge.kv_cache", "PinForgeKVCache"),

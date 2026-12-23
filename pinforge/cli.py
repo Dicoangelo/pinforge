@@ -1,4 +1,4 @@
-"""Unified command-line interface for PinForge v1.4.0."""
+"""Unified command-line interface for PinForge v1.5.0."""
 
 from __future__ import annotations
 

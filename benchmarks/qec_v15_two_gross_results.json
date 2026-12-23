@@ -1,0 +1,2210 @@
+{
+  "mission": "pinforge_qec_v15_larger_gross_family",
+  "version": "1.5.0",
+  "timestamp_utc": "2026-12-23T00:55:56Z",
+  "base_seed": 20261501,
+  "total_unseen_shots": 9500,
+  "total_runtime_s": 2312.02,
+  "universal_presets_unchanged_from_v13": true,
+  "pinforge_v13_hq_config": {
+    "n_legs": 60,
+    "leg0_iters": 40,
+    "leg_iters": 32,
+    "max_solutions": 5,
+    "scale": 1.0,
+    "damping": 0.0,
+    "gamma0": 0.1,
+    "gamma_low": -0.24,
+    "gamma_high": 0.66,
+    "in_iter_mem": true,
+    "energy_gate": 999.0,
+    "dirty_eps": 0.05,
+    "llr_clip": 30.0,
+    "use_osd_fallback": true,
+    "osd_cs_order": 40,
+    "osd_cs_max_weight": 4,
+    "osd_rank_mode": 1,
+    "use_sparse_leg0": false,
+    "low_wt_thresh": 60,
+    "conv0_extra_legs": 6
+  },
+  "pinforge_v13_fast_config": {
+    "n_legs": 24,
+    "leg0_iters": 30,
+    "leg_iters": 24,
+    "max_solutions": 3,
+    "scale": 1.0,
+    "damping": 0.0,
+    "gamma0": 0.1,
+    "gamma_low": -0.24,
+    "gamma_high": 0.66,
+    "in_iter_mem": true,
+    "energy_gate": 999.0,
+    "dirty_eps": 0.05,
+    "llr_clip": 30.0,
+    "use_osd_fallback": true,
+    "osd_cs_order": 24,
+    "osd_cs_max_weight": 4,
+    "osd_rank_mode": 1,
+    "use_sparse_leg0": false,
+    "low_wt_thresh": 0,
+    "conv0_extra_legs": 6
+  },
+  "library_versions": {
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "sinter": "1.16.0",
+    "ldpc": "2.4.1",
+    "relay_bp": "0.3.0",
+    "native_abi": 110
+  },
+  "suite1_bb108_r10_z": {
+    "code": "bb_108",
+    "label": "[[108, 8, 10]]",
+    "rounds": 10,
+    "k_observables": 8,
+    "noiseless_verification": {
+      "code": "bb_108",
+      "label": "[[108, 8, 10]]",
+      "rounds": 10,
+      "num_qubits": 216,
+      "num_detectors": 1080,
+      "num_observables": 8,
+      "noiseless_dem_errors": 0,
+      "noiseless_shots": 1000,
+      "noiseless_detector_flips": 0,
+      "noiseless_observable_flips": 0,
+      "hx_hz_comm_nnz": 0,
+      "hx_lz_nnz": 0,
+      "rank_hz": 50,
+      "rank_hz_stacked_lz": 58,
+      "independent_logicals_ok": true,
+      "deterministic_dem_ok": true
+    },
+    "total_shots": 6500,
+    "full_osd7": true,
+    "cells": [
+      {
+        "p": 0.003,
+        "shots": 2000,
+        "seed": 1101296931,
+        "dem_shape": [
+          594,
+          5508
+        ],
+        "dem_nnz": 18144,
+        "decoders": {
+          "pinforge_v13_hq": {
+            "errors": 7,
+            "shots": 2000,
+            "block_error_rate": 0.0035,
+            "per_round_error_rate": 0.00035055247504667264,
+            "per_logical_qubit_error_rate": 0.001625,
+            "wilson_95_ci": [
+              0.0016964316970424181,
+              0.007207196253241744
+            ],
+            "bp_convergence_rate": 0.9985,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 4109.843050052102,
+            "timed_shots_1t": 60,
+            "latency_us_per_shot_8t": 1449.718062496686,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 1909,
+              "n_relay_conv": 88,
+              "n_osd_called": 3,
+              "n_osd_solved": 3,
+              "total_legs_run": 4277,
+              "n_fast_exits": 654
+            },
+            "osd_fallback_fraction": 0.0015,
+            "avg_legs_per_shot": 2.1385,
+            "fast_exit_fraction": 0.327,
+            "clopper_pearson_95_ci": [
+              0.0014083038325025412,
+              0.007197961714658002
+            ]
+          },
+          "pinforge_v13_fast": {
+            "errors": 7,
+            "shots": 2000,
+            "block_error_rate": 0.0035,
+            "per_round_error_rate": 0.00035055247504667264,
+            "per_logical_qubit_error_rate": 0.0019375,
+            "wilson_95_ci": [
+              0.0016964316970424181,
+              0.007207196253241744
+            ],
+            "bp_convergence_rate": 0.996,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 3242.170133550341,
+            "timed_shots_1t": 60,
+            "latency_us_per_shot_8t": 733.595603996946,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 1895,
+              "n_relay_conv": 97,
+              "n_osd_called": 8,
+              "n_osd_solved": 8,
+              "total_legs_run": 3397,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.004,
+            "avg_legs_per_shot": 1.6985,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.0014083038325025412,
+              0.007197961714658002
+            ]
+          },
+          "ldpc_bp_lsd0": {
+            "errors": 28,
+            "shots": 2000,
+            "block_error_rate": 0.014,
+            "per_round_error_rate": 0.001408899006538844,
+            "per_logical_qubit_error_rate": 0.0074375,
+            "wilson_95_ci": [
+              0.009703783146220175,
+              0.020159586811157672
+            ],
+            "bp_convergence_rate": 0.5875,
+            "exact_syndrome_rate": 0.5875,
+            "latency_us_per_shot_1t": 5167.142700156546,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.009322520088783646,
+              0.020170751231794837
+            ]
+          },
+          "ibm_relay_bp_s1": {
+            "errors": 5,
+            "shots": 2000,
+            "block_error_rate": 0.0025,
+            "per_round_error_rate": 0.00025028169612117956,
+            "per_logical_qubit_error_rate": 0.0013125,
+            "wilson_95_ci": [
+              0.0010683087284139143,
+              0.005839153316432755
+            ],
+            "bp_convergence_rate": 0.9995,
+            "exact_syndrome_rate": 0.9995,
+            "latency_us_per_shot_1t": 2582.514575260575,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.0008122259751939095,
+              0.005824445334518517
+            ]
+          },
+          "ibm_relay_bp_s5": {
+            "errors": 4,
+            "shots": 2000,
+            "block_error_rate": 0.002,
+            "per_round_error_rate": 0.00020018022833112603,
+            "per_logical_qubit_error_rate": 0.0011875,
+            "wilson_95_ci": [
+              0.0007780273070510575,
+              0.005131351785076866
+            ],
+            "bp_convergence_rate": 0.9995,
+            "exact_syndrome_rate": 0.9995,
+            "latency_us_per_shot_1t": 10058.528124864097,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.0005451931252109994,
+              0.005112808605346209
+            ]
+          },
+          "ldpc_bp_osd7": {
+            "errors": 9,
+            "shots": 2000,
+            "block_error_rate": 0.0045,
+            "per_round_error_rate": 0.0004509138555652825,
+            "per_logical_qubit_error_rate": 0.0024375,
+            "wilson_95_ci": [
+              0.002369280636961835,
+              0.008530513218759821
+            ],
+            "bp_convergence_rate": 0.5875,
+            "exact_syndrome_rate": 0.5875,
+            "latency_us_per_shot_1t": 40794.94332021568,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.0020596885284903574,
+              0.00852514124099515
+            ]
+          }
+        },
+        "comparisons": {
+          "pinforge_v13_hq_vs_ldpc_bp_osd7": {
+            "rel_ler_reduction_pct": 22.222222222222214,
+            "error_suppression_ratio": 1.2857142857142856,
+            "mcnemar": {
+              "n10_fixed": 6,
+              "n01_broken": 4,
+              "net_saved": 2,
+              "discordant": 10,
+              "p_value": 0.75390625,
+              "odds_ratio": 1.5,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 75.0,
+            "error_suppression_ratio": 4.0,
+            "mcnemar": {
+              "n10_fixed": 25,
+              "n01_broken": 4,
+              "net_saved": 21,
+              "discordant": 29,
+              "p_value": 0.00010371580719947815,
+              "odds_ratio": 6.25,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": -40.0,
+            "error_suppression_ratio": 0.7142857142857143,
+            "mcnemar": {
+              "n10_fixed": 2,
+              "n01_broken": 4,
+              "net_saved": -2,
+              "discordant": 6,
+              "p_value": 0.6875,
+              "odds_ratio": 0.5,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": -75.0,
+            "error_suppression_ratio": 0.5714285714285714,
+            "mcnemar": {
+              "n10_fixed": 2,
+              "n01_broken": 5,
+              "net_saved": -3,
+              "discordant": 7,
+              "p_value": 0.453125,
+              "odds_ratio": 0.4,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_osd7": {
+            "rel_ler_reduction_pct": 22.222222222222214,
+            "error_suppression_ratio": 1.2857142857142856,
+            "mcnemar": {
+              "n10_fixed": 8,
+              "n01_broken": 6,
+              "net_saved": 2,
+              "discordant": 14,
+              "p_value": 0.79052734375,
+              "odds_ratio": 1.3333333333333333,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 75.0,
+            "error_suppression_ratio": 4.0,
+            "mcnemar": {
+              "n10_fixed": 25,
+              "n01_broken": 4,
+              "net_saved": 21,
+              "discordant": 29,
+              "p_value": 0.00010371580719947815,
+              "odds_ratio": 6.25,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": -40.0,
+            "error_suppression_ratio": 0.7142857142857143,
+            "mcnemar": {
+              "n10_fixed": 4,
+              "n01_broken": 6,
+              "net_saved": -2,
+              "discordant": 10,
+              "p_value": 0.75390625,
+              "odds_ratio": 0.6666666666666666,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": -75.0,
+            "error_suppression_ratio": 0.5714285714285714,
+            "mcnemar": {
+              "n10_fixed": 3,
+              "n01_broken": 6,
+              "net_saved": -3,
+              "discordant": 9,
+              "p_value": 0.5078125,
+              "odds_ratio": 0.5,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "speedups_1t": {
+          "hq_vs_lsd0": 1.2572603472268948,
+          "hq_vs_rb5": 2.4474239046030193,
+          "hq_vs_rb1": 0.6283730409675463,
+          "hq_vs_osd7": 9.926156017003741,
+          "fast_vs_lsd0": 1.5937296586278349,
+          "fast_vs_rb5": 3.102406015272708,
+          "fast_vs_rb1": 0.7965388825640036,
+          "fast_vs_osd7": 12.58260413235722
+        },
+        "speedups_8t": {
+          "hq_8t_vs_rb5_1t": 6.9382650220563775,
+          "hq_8t_vs_osd7_1t": 28.13991518458365,
+          "fast_8t_vs_rb5_1t": 13.711270991893745,
+          "fast_8t_vs_osd7_1t": 55.60957985291514
+        },
+        "cell_wall_s": 68.9
+      },
+      {
+        "p": 0.004,
+        "shots": 3000,
+        "seed": 1101297931,
+        "dem_shape": [
+          594,
+          5508
+        ],
+        "dem_nnz": 18144,
+        "decoders": {
+          "pinforge_v13_hq": {
+            "errors": 97,
+            "shots": 3000,
+            "block_error_rate": 0.03233333333333333,
+            "per_round_error_rate": 0.0032813648785608995,
+            "per_logical_qubit_error_rate": 0.016666666666666666,
+            "wilson_95_ci": [
+              0.026577655785116974,
+              0.03928516072263791
+            ],
+            "bp_convergence_rate": 0.9776666666666667,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 52848.28194999136,
+            "timed_shots_1t": 60,
+            "latency_us_per_shot_8t": 9405.30736099754,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 2424,
+              "n_relay_conv": 509,
+              "n_osd_called": 67,
+              "n_osd_solved": 67,
+              "total_legs_run": 23756,
+              "n_fast_exits": 82
+            },
+            "osd_fallback_fraction": 0.022333333333333334,
+            "avg_legs_per_shot": 7.918666666666667,
+            "fast_exit_fraction": 0.027333333333333334,
+            "clopper_pearson_95_ci": [
+              0.02629671791044457,
+              0.03930291057811384
+            ]
+          },
+          "pinforge_v13_fast": {
+            "errors": 133,
+            "shots": 3000,
+            "block_error_rate": 0.044333333333333336,
+            "per_round_error_rate": 0.00452434435498883,
+            "per_logical_qubit_error_rate": 0.02275,
+            "wilson_95_ci": [
+              0.03753218141738335,
+              0.05229994272096372
+            ],
+            "bp_convergence_rate": 0.9526666666666667,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 23280.07986652665,
+            "timed_shots_1t": 60,
+            "latency_us_per_shot_8t": 3525.1790693340204,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 2362,
+              "n_relay_conv": 496,
+              "n_osd_called": 142,
+              "n_osd_solved": 142,
+              "total_legs_run": 13194,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.04733333333333333,
+            "avg_legs_per_shot": 4.398,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.03724885908735401,
+              0.05232264545375498
+            ]
+          },
+          "ldpc_bp_lsd0": {
+            "errors": 288,
+            "shots": 3000,
+            "block_error_rate": 0.096,
+            "per_round_error_rate": 0.010041832561594966,
+            "per_logical_qubit_error_rate": 0.04833333333333333,
+            "wilson_95_ci": [
+              0.08596911772942444,
+              0.10706419204063893
+            ],
+            "bp_convergence_rate": 0.318,
+            "exact_syndrome_rate": 0.318,
+            "latency_us_per_shot_1t": 11538.982300044154,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.08568952263976388,
+              0.10710583630527212
+            ]
+          },
+          "ibm_relay_bp_s1": {
+            "errors": 132,
+            "shots": 3000,
+            "block_error_rate": 0.044,
+            "per_round_error_rate": 0.0044896279461366095,
+            "per_logical_qubit_error_rate": 0.022791666666666665,
+            "wilson_95_ci": [
+              0.037225603621850144,
+              0.05194070641564714
+            ],
+            "bp_convergence_rate": 0.9733333333333334,
+            "exact_syndrome_rate": 0.9733333333333334,
+            "latency_us_per_shot_1t": 31615.235400022357,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.03694231552023537,
+              0.05196327677711646
+            ]
+          },
+          "ibm_relay_bp_s5": {
+            "errors": 119,
+            "shots": 3000,
+            "block_error_rate": 0.03966666666666667,
+            "per_round_error_rate": 0.004039303236102354,
+            "per_logical_qubit_error_rate": 0.020458333333333332,
+            "wilson_95_ci": [
+              0.03325093387303913,
+              0.04725979285341098
+            ],
+            "bp_convergence_rate": 0.9733333333333334,
+            "exact_syndrome_rate": 0.9733333333333334,
+            "latency_us_per_shot_1t": 65228.974999990896,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.03296823227301626,
+              0.047280619094904885
+            ]
+          },
+          "ldpc_bp_osd7": {
+            "errors": 120,
+            "shots": 3000,
+            "block_error_rate": 0.04,
+            "per_round_error_rate": 0.004073878602149361,
+            "per_logical_qubit_error_rate": 0.020916666666666667,
+            "wilson_95_ci": [
+              0.0335559270537099,
+              0.04762061377358999
+            ],
+            "bp_convergence_rate": 0.318,
+            "exact_syndrome_rate": 0.318,
+            "latency_us_per_shot_1t": 61332.666680100374,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.03327317019654478,
+              0.047641575837726116
+            ]
+          }
+        },
+        "comparisons": {
+          "pinforge_v13_hq_vs_ldpc_bp_osd7": {
+            "rel_ler_reduction_pct": 19.16666666666667,
+            "error_suppression_ratio": 1.2371134020618557,
+            "mcnemar": {
+              "n10_fixed": 57,
+              "n01_broken": 34,
+              "net_saved": 23,
+              "discordant": 91,
+              "p_value": 0.020584209038374254,
+              "odds_ratio": 1.6764705882352942,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 66.31944444444446,
+            "error_suppression_ratio": 2.9690721649484537,
+            "mcnemar": {
+              "n10_fixed": 215,
+              "n01_broken": 24,
+              "net_saved": 191,
+              "discordant": 239,
+              "p_value": 1.498733005113213e-39,
+              "odds_ratio": 8.958333333333334,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 26.515151515151516,
+            "error_suppression_ratio": 1.3608247422680413,
+            "mcnemar": {
+              "n10_fixed": 63,
+              "n01_broken": 28,
+              "net_saved": 35,
+              "discordant": 91,
+              "p_value": 0.0003128389964067163,
+              "odds_ratio": 2.25,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 18.487394957983202,
+            "error_suppression_ratio": 1.2268041237113403,
+            "mcnemar": {
+              "n10_fixed": 46,
+              "n01_broken": 24,
+              "net_saved": 22,
+              "discordant": 70,
+              "p_value": 0.011526409654363478,
+              "odds_ratio": 1.9166666666666667,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_osd7": {
+            "rel_ler_reduction_pct": -10.833333333333336,
+            "error_suppression_ratio": 0.9022556390977443,
+            "mcnemar": {
+              "n10_fixed": 45,
+              "n01_broken": 58,
+              "net_saved": -13,
+              "discordant": 103,
+              "p_value": 0.23690187778029245,
+              "odds_ratio": 0.7758620689655172,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 53.81944444444444,
+            "error_suppression_ratio": 2.1654135338345863,
+            "mcnemar": {
+              "n10_fixed": 186,
+              "n01_broken": 31,
+              "net_saved": 155,
+              "discordant": 217,
+              "p_value": 3.9197531646233115e-28,
+              "odds_ratio": 6.0,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": -0.7575757575757688,
+            "error_suppression_ratio": 0.9924812030075186,
+            "mcnemar": {
+              "n10_fixed": 50,
+              "n01_broken": 51,
+              "net_saved": -1,
+              "discordant": 101,
+              "p_value": 1.0,
+              "odds_ratio": 0.9803921568627451,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": -11.76470588235294,
+            "error_suppression_ratio": 0.8947368421052632,
+            "mcnemar": {
+              "n10_fixed": 39,
+              "n01_broken": 53,
+              "net_saved": -14,
+              "discordant": 92,
+              "p_value": 0.17498389846296178,
+              "odds_ratio": 0.7358490566037735,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "speedups_1t": {
+          "hq_vs_lsd0": 0.218341673073935,
+          "hq_vs_rb5": 1.234268600476265,
+          "hq_vs_rb1": 0.598226361075254,
+          "hq_vs_osd7": 1.1605422999017738,
+          "fast_vs_lsd0": 0.49565905126620824,
+          "fast_vs_rb5": 2.801922303272706,
+          "fast_vs_rb1": 1.3580380987214928,
+          "fast_vs_osd7": 2.6345556815845717
+        },
+        "speedups_8t": {
+          "hq_8t_vs_rb5_1t": 6.935336879099358,
+          "hq_8t_vs_osd7_1t": 6.521069894476617,
+          "fast_8t_vs_rb5_1t": 18.50373377268293,
+          "fast_8t_vs_osd7_1t": 17.39845422708906
+        },
+        "cell_wall_s": 187.29
+      },
+      {
+        "p": 0.005,
+        "shots": 1500,
+        "seed": 1101298931,
+        "dem_shape": [
+          594,
+          5508
+        ],
+        "dem_nnz": 18144,
+        "decoders": {
+          "pinforge_v13_hq": {
+            "errors": 214,
+            "shots": 1500,
+            "block_error_rate": 0.14266666666666666,
+            "per_round_error_rate": 0.015274983871969572,
+            "per_logical_qubit_error_rate": 0.07391666666666667,
+            "wilson_95_ci": [
+              0.12587993087477012,
+              0.16127896894658622
+            ],
+            "bp_convergence_rate": 0.9066666666666666,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 130486.37291649356,
+            "timed_shots_1t": 60,
+            "latency_us_per_shot_8t": 23799.563833328044,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 821,
+              "n_relay_conv": 539,
+              "n_osd_called": 140,
+              "n_osd_solved": 140,
+              "total_legs_run": 30065,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.09333333333333334,
+            "avg_legs_per_shot": 20.043333333333333,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.12534753904234933,
+              0.16139750262442504
+            ]
+          },
+          "pinforge_v13_fast": {
+            "errors": 258,
+            "shots": 1500,
+            "block_error_rate": 0.172,
+            "per_round_error_rate": 0.018697209855929042,
+            "per_logical_qubit_error_rate": 0.0865,
+            "wilson_95_ci": [
+              0.15374613246436394,
+              0.19192957408807507
+            ],
+            "bp_convergence_rate": 0.8273333333333334,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 41354.777783514386,
+            "timed_shots_1t": 60,
+            "latency_us_per_shot_8t": 9018.382778003192,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 774,
+              "n_relay_conv": 467,
+              "n_osd_called": 259,
+              "n_osd_solved": 259,
+              "total_legs_run": 14714,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.17266666666666666,
+            "avg_legs_per_shot": 9.809333333333333,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.15322552521403252,
+              0.19206803284593146
+            ]
+          },
+          "ldpc_bp_lsd0": {
+            "errors": 477,
+            "shots": 1500,
+            "block_error_rate": 0.318,
+            "per_round_error_rate": 0.03754942242624293,
+            "per_logical_qubit_error_rate": 0.16366666666666665,
+            "wilson_95_ci": [
+              0.2949232230438156,
+              0.34200658973833054
+            ],
+            "bp_convergence_rate": 0.09733333333333333,
+            "exact_syndrome_rate": 0.09733333333333333,
+            "latency_us_per_shot_1t": 18098.81979970669,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.29447492102961326,
+              0.34223982289975824
+            ]
+          },
+          "ibm_relay_bp_s1": {
+            "errors": 283,
+            "shots": 1500,
+            "block_error_rate": 0.18866666666666668,
+            "per_round_error_rate": 0.02069058021967929,
+            "per_logical_qubit_error_rate": 0.09725,
+            "wilson_95_ci": [
+              0.16967197001696135,
+              0.20925192217813834
+            ],
+            "bp_convergence_rate": 0.864,
+            "exact_syndrome_rate": 0.864,
+            "latency_us_per_shot_1t": 34013.614599825814,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.16915866682061032,
+              0.20940153056225883
+            ]
+          },
+          "ibm_relay_bp_s5": {
+            "errors": 266,
+            "shots": 1500,
+            "block_error_rate": 0.17733333333333334,
+            "per_round_error_rate": 0.019331128570197587,
+            "per_logical_qubit_error_rate": 0.09116666666666666,
+            "wilson_95_ci": [
+              0.15883566860492812,
+              0.19747945735316233
+            ],
+            "bp_convergence_rate": 0.864,
+            "exact_syndrome_rate": 0.864,
+            "latency_us_per_shot_1t": 108249.2812500277,
+            "timed_shots_1t": 40,
+            "clopper_pearson_95_ci": [
+              0.1583173576899917,
+              0.1976214961426559
+            ]
+          },
+          "ldpc_bp_osd7": {
+            "errors": 291,
+            "shots": 1500,
+            "block_error_rate": 0.194,
+            "per_round_error_rate": 0.021336245578434165,
+            "per_logical_qubit_error_rate": 0.10008333333333333,
+            "wilson_95_ci": [
+              0.17478085604334787,
+              0.21478245555740322
+            ],
+            "bp_convergence_rate": 0.09733333333333333,
+            "exact_syndrome_rate": 0.09733333333333333,
+            "latency_us_per_shot_1t": 104333.82500021253,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.17426996460884614,
+              0.21493560923608046
+            ]
+          }
+        },
+        "comparisons": {
+          "pinforge_v13_hq_vs_ldpc_bp_osd7": {
+            "rel_ler_reduction_pct": 26.460481099656363,
+            "error_suppression_ratio": 1.3598130841121496,
+            "mcnemar": {
+              "n10_fixed": 127,
+              "n01_broken": 50,
+              "net_saved": 77,
+              "discordant": 177,
+              "p_value": 6.4808624541516305e-09,
+              "odds_ratio": 2.54,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 55.13626834381552,
+            "error_suppression_ratio": 2.2289719626168223,
+            "mcnemar": {
+              "n10_fixed": 292,
+              "n01_broken": 29,
+              "net_saved": 263,
+              "discordant": 321,
+              "p_value": 7.785078882836199e-56,
+              "odds_ratio": 10.068965517241379,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 24.38162544169612,
+            "error_suppression_ratio": 1.3224299065420562,
+            "mcnemar": {
+              "n10_fixed": 113,
+              "n01_broken": 44,
+              "net_saved": 69,
+              "discordant": 157,
+              "p_value": 3.485737054862626e-08,
+              "odds_ratio": 2.5681818181818183,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 19.548872180451134,
+            "error_suppression_ratio": 1.2429906542056075,
+            "mcnemar": {
+              "n10_fixed": 97,
+              "n01_broken": 45,
+              "net_saved": 52,
+              "discordant": 142,
+              "p_value": 1.5219409544281671e-05,
+              "odds_ratio": 2.1555555555555554,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_osd7": {
+            "rel_ler_reduction_pct": 11.34020618556702,
+            "error_suppression_ratio": 1.1279069767441863,
+            "mcnemar": {
+              "n10_fixed": 111,
+              "n01_broken": 78,
+              "net_saved": 33,
+              "discordant": 189,
+              "p_value": 0.019688345605355997,
+              "odds_ratio": 1.4230769230769231,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 45.911949685534594,
+            "error_suppression_ratio": 1.8488372093023258,
+            "mcnemar": {
+              "n10_fixed": 254,
+              "n01_broken": 35,
+              "net_saved": 219,
+              "discordant": 289,
+              "p_value": 3.567101943522655e-42,
+              "odds_ratio": 7.257142857142857,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 8.833922261484112,
+            "error_suppression_ratio": 1.0968992248062017,
+            "mcnemar": {
+              "n10_fixed": 94,
+              "n01_broken": 69,
+              "net_saved": 25,
+              "discordant": 163,
+              "p_value": 0.059798913627112295,
+              "odds_ratio": 1.3623188405797102,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 3.0075187969924944,
+            "error_suppression_ratio": 1.0310077519379846,
+            "mcnemar": {
+              "n10_fixed": 82,
+              "n01_broken": 74,
+              "net_saved": 8,
+              "discordant": 156,
+              "p_value": 0.5753154836552091,
+              "odds_ratio": 1.1081081081081081,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "speedups_1t": {
+          "hq_vs_lsd0": 0.13870275795993856,
+          "hq_vs_rb5": 0.8295830348453568,
+          "hq_vs_rb1": 0.2606679443959506,
+          "hq_vs_osd7": 0.7995764053230471,
+          "fast_vs_lsd0": 0.4376476134015543,
+          "fast_vs_rb5": 2.617576179872016,
+          "fast_vs_rb1": 0.8224833120342616,
+          "fast_vs_osd7": 2.5228965210835694
+        },
+        "speedups_8t": {
+          "hq_8t_vs_rb5_1t": 4.548372483130945,
+          "hq_8t_vs_osd7_1t": 4.383854499640335,
+          "fast_8t_vs_rb5_1t": 12.003181048608779,
+          "fast_8t_vs_osd7_1t": 11.569017147364157
+        },
+        "cell_wall_s": 219.43
+      }
+    ],
+    "pooled_all": {
+      "total_shots": 6500,
+      "errors_by_decoder": {
+        "pinforge_v13_hq": 318,
+        "pinforge_v13_fast": 398,
+        "ldpc_bp_osd7": 420,
+        "ldpc_bp_lsd0": 793,
+        "ibm_relay_bp_s1": 420,
+        "ibm_relay_bp_s5": 389
+      },
+      "comparisons": {
+        "pinforge_v13_hq_vs_ldpc_bp_osd7": {
+          "rel_ler_reduction_pct": 24.285714285714285,
+          "error_suppression_ratio": 1.320754716981132,
+          "mcnemar": {
+            "n10_fixed": 190,
+            "n01_broken": 88,
+            "net_saved": 102,
+            "discordant": 278,
+            "p_value": 9.028250264431663e-10,
+            "odds_ratio": 2.159090909090909,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+          "rel_ler_reduction_pct": 59.89911727616645,
+          "error_suppression_ratio": 2.493710691823899,
+          "mcnemar": {
+            "n10_fixed": 532,
+            "n01_broken": 57,
+            "net_saved": 475,
+            "discordant": 589,
+            "p_value": 1.3057174770297313e-97,
+            "odds_ratio": 9.333333333333334,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+          "rel_ler_reduction_pct": 24.285714285714285,
+          "error_suppression_ratio": 1.320754716981132,
+          "mcnemar": {
+            "n10_fixed": 178,
+            "n01_broken": 76,
+            "net_saved": 102,
+            "discordant": 254,
+            "p_value": 1.3292470886016958e-10,
+            "odds_ratio": 2.3421052631578947,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+          "rel_ler_reduction_pct": 18.251928020565554,
+          "error_suppression_ratio": 1.2232704402515724,
+          "mcnemar": {
+            "n10_fixed": 145,
+            "n01_broken": 74,
+            "net_saved": 71,
+            "discordant": 219,
+            "p_value": 1.8410479221899472e-06,
+            "odds_ratio": 1.9594594594594594,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_fast_vs_ldpc_bp_osd7": {
+          "rel_ler_reduction_pct": 5.238095238095244,
+          "error_suppression_ratio": 1.0552763819095479,
+          "mcnemar": {
+            "n10_fixed": 164,
+            "n01_broken": 142,
+            "net_saved": 22,
+            "discordant": 306,
+            "p_value": 0.22989350149904286,
+            "odds_ratio": 1.1549295774647887,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+          "rel_ler_reduction_pct": 49.810844892812106,
+          "error_suppression_ratio": 1.992462311557789,
+          "mcnemar": {
+            "n10_fixed": 465,
+            "n01_broken": 70,
+            "net_saved": 395,
+            "discordant": 535,
+            "p_value": 1.4980420642971732e-72,
+            "odds_ratio": 6.642857142857143,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+          "rel_ler_reduction_pct": 5.238095238095244,
+          "error_suppression_ratio": 1.0552763819095479,
+          "mcnemar": {
+            "n10_fixed": 148,
+            "n01_broken": 126,
+            "net_saved": 22,
+            "discordant": 274,
+            "p_value": 0.2044801823272058,
+            "odds_ratio": 1.1746031746031746,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+          "rel_ler_reduction_pct": -2.3136246786632313,
+          "error_suppression_ratio": 0.9773869346733669,
+          "mcnemar": {
+            "n10_fixed": 124,
+            "n01_broken": 133,
+            "net_saved": -9,
+            "discordant": 257,
+            "p_value": 0.6178471186895051,
+            "odds_ratio": 0.9323308270676691,
+            "odds_ratio_inf": false
+          }
+        }
+      }
+    },
+    "wls_loglog_fits": {
+      "pinforge_v13_hq": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          7,
+          97,
+          214
+        ],
+        "shots_used": [
+          2000,
+          3000,
+          1500
+        ],
+        "slope_beta": 6.845279237205913,
+        "slope_beta_se_propagated": 0.4500830750577721,
+        "slope_beta_se_residual": 0.3105778889643923,
+        "intercept_a": 14.908965293403917,
+        "implied_d_eff": 13.690558474411826,
+        "implied_d_eff_se_propagated": 0.9001661501155442,
+        "r_squared": 0.9979456916226661,
+        "weighted_sse": 0.4761630631149436
+      },
+      "pinforge_v13_fast": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          7,
+          133,
+          258
+        ],
+        "shots_used": [
+          2000,
+          3000,
+          1500
+        ],
+        "slope_beta": 6.469492585094288,
+        "slope_beta_se_propagated": 0.4035316807114735,
+        "slope_beta_se_residual": 0.7415068979741961,
+        "intercept_a": 14.129694460073452,
+        "implied_d_eff": 12.938985170188577,
+        "implied_d_eff_se_propagated": 0.807063361422947,
+        "r_squared": 0.9870335270944508,
+        "weighted_sse": 3.3765650309757067
+      },
+      "ldpc_bp_osd7": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          9,
+          120,
+          291
+        ],
+        "shots_used": [
+          2000,
+          3000,
+          1500
+        ],
+        "slope_beta": 7.1691515262731045,
+        "slope_beta_se_propagated": 0.3938019532114729,
+        "slope_beta_se_residual": 0.14816405102381458,
+        "intercept_a": 15.785706333160256,
+        "implied_d_eff": 14.338303052546209,
+        "implied_d_eff_se_propagated": 0.7876039064229458,
+        "r_squared": 0.9995730620978233,
+        "weighted_sse": 0.14155654552513447
+      },
+      "ldpc_bp_lsd0": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          28,
+          288,
+          477
+        ],
+        "shots_used": [
+          2000,
+          3000,
+          1500
+        ],
+        "slope_beta": 5.652820143879133,
+        "slope_beta_se_propagated": 0.2479050924293318,
+        "slope_beta_se_residual": 0.406499832516628,
+        "intercept_a": 12.515382537599738,
+        "implied_d_eff": 11.305640287758266,
+        "implied_d_eff_se_propagated": 0.4958101848586636,
+        "r_squared": 0.9948554146747312,
+        "weighted_sse": 2.688746424352558
+      },
+      "ibm_relay_bp_s1": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          5,
+          132,
+          283
+        ],
+        "shots_used": [
+          2000,
+          3000,
+          1500
+        ],
+        "slope_beta": 6.895790403587968,
+        "slope_beta_se_propagated": 0.411024715751133,
+        "slope_beta_se_residual": 0.8276789110228963,
+        "intercept_a": 15.149683467460045,
+        "implied_d_eff": 13.791580807175936,
+        "implied_d_eff_se_propagated": 0.822049431502266,
+        "r_squared": 0.98579819025066,
+        "weighted_sse": 4.054972413415844
+      },
+      "ibm_relay_bp_s5": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          4,
+          119,
+          266
+        ],
+        "shots_used": [
+          2000,
+          3000,
+          1500
+        ],
+        "slope_beta": 7.069241628706765,
+        "slope_beta_se_propagated": 0.43595900016131595,
+        "slope_beta_se_residual": 0.845433135510942,
+        "intercept_a": 15.521489959626892,
+        "implied_d_eff": 14.13848325741353,
+        "implied_d_eff_se_propagated": 0.8719180003226319,
+        "r_squared": 0.9858991475122141,
+        "weighted_sse": 3.7606873993408163
+      }
+    }
+  },
+  "suite2_two_gross_288_r18_z": {
+    "code": "two_gross_288",
+    "label": "[[288, 12, 18]] Two-Gross",
+    "rounds": 18,
+    "k_observables": 12,
+    "noiseless_verification": {
+      "code": "two_gross_288",
+      "label": "[[288, 12, 18]]",
+      "rounds": 18,
+      "num_qubits": 576,
+      "num_detectors": 5184,
+      "num_observables": 12,
+      "noiseless_dem_errors": 0,
+      "noiseless_shots": 1000,
+      "noiseless_detector_flips": 0,
+      "noiseless_observable_flips": 0,
+      "hx_hz_comm_nnz": 0,
+      "hx_lz_nnz": 0,
+      "rank_hz": 138,
+      "rank_hz_stacked_lz": 150,
+      "independent_logicals_ok": true,
+      "deterministic_dem_ok": true
+    },
+    "total_shots": 3000,
+    "full_osd7": false,
+    "cells": [
+      {
+        "p": 0.003,
+        "shots": 1000,
+        "seed": 2902150955,
+        "dem_shape": [
+          2736,
+          26208
+        ],
+        "dem_nnz": 86400,
+        "decoders": {
+          "pinforge_v13_hq": {
+            "errors": 0,
+            "shots": 1000,
+            "block_error_rate": 0.0,
+            "per_round_error_rate": 0.0,
+            "per_logical_qubit_error_rate": 0.0,
+            "wilson_95_ci": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "bp_convergence_rate": 0.999,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 52290.45693316342,
+            "timed_shots_1t": 30,
+            "latency_us_per_shot_8t": 7660.181457991712,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 897,
+              "n_relay_conv": 102,
+              "n_osd_called": 1,
+              "n_osd_solved": 1,
+              "total_legs_run": 2474,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.001,
+            "avg_legs_per_shot": 2.474,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.0,
+              0.0036820838968656708
+            ]
+          },
+          "pinforge_v13_fast": {
+            "errors": 1,
+            "shots": 1000,
+            "block_error_rate": 0.001,
+            "per_round_error_rate": 5.558180713982619e-05,
+            "per_logical_qubit_error_rate": 0.0006666666666666666,
+            "wilson_95_ci": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "bp_convergence_rate": 0.998,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 30683.916666991234,
+            "timed_shots_1t": 30,
+            "latency_us_per_shot_8t": 4493.843875010498,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 876,
+              "n_relay_conv": 122,
+              "n_osd_called": 2,
+              "n_osd_solved": 2,
+              "total_legs_run": 2030,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.002,
+            "avg_legs_per_shot": 2.03,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              2.531748749129404e-05,
+              0.005558924279826672
+            ]
+          },
+          "ldpc_bp_lsd0": {
+            "errors": 2,
+            "shots": 1000,
+            "block_error_rate": 0.002,
+            "per_round_error_rate": 0.00011121618561438229,
+            "per_logical_qubit_error_rate": 0.0010833333333333333,
+            "wilson_95_ci": [
+              0.000548643588120728,
+              0.007262807863492177
+            ],
+            "bp_convergence_rate": 0.086,
+            "exact_syndrome_rate": 0.086,
+            "latency_us_per_shot_1t": 47752.09668034222,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.00024230111687723182,
+              0.007205838911457497
+            ]
+          },
+          "ibm_relay_bp_s1": {
+            "errors": 4,
+            "shots": 1000,
+            "block_error_rate": 0.004,
+            "per_round_error_rate": 0.00022264306677177714,
+            "per_logical_qubit_error_rate": 0.0025,
+            "wilson_95_ci": [
+              0.0015565881404084308,
+              0.010239556277262253
+            ],
+            "bp_convergence_rate": 0.996,
+            "exact_syndrome_rate": 0.996,
+            "latency_us_per_shot_1t": 60776.104999822564,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.0010909079877259714,
+              0.010209664683929871
+            ]
+          },
+          "ibm_relay_bp_s5": {
+            "errors": 4,
+            "shots": 1000,
+            "block_error_rate": 0.004,
+            "per_round_error_rate": 0.00022264306677177714,
+            "per_logical_qubit_error_rate": 0.0025,
+            "wilson_95_ci": [
+              0.0015565881404084308,
+              0.010239556277262253
+            ],
+            "bp_convergence_rate": 0.996,
+            "exact_syndrome_rate": 0.996,
+            "latency_us_per_shot_1t": 203327.4166798219,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.0010909079877259714,
+              0.010209664683929871
+            ]
+          }
+        },
+        "comparisons": {
+          "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 100.0,
+            "error_suppression_ratio": null,
+            "mcnemar": {
+              "n10_fixed": 2,
+              "n01_broken": 0,
+              "net_saved": 2,
+              "discordant": 2,
+              "p_value": 0.5,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 100.0,
+            "error_suppression_ratio": null,
+            "mcnemar": {
+              "n10_fixed": 4,
+              "n01_broken": 0,
+              "net_saved": 4,
+              "discordant": 4,
+              "p_value": 0.125,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 100.0,
+            "error_suppression_ratio": null,
+            "mcnemar": {
+              "n10_fixed": 4,
+              "n01_broken": 0,
+              "net_saved": 4,
+              "discordant": 4,
+              "p_value": 0.125,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 50.0,
+            "error_suppression_ratio": 2.0,
+            "mcnemar": {
+              "n10_fixed": 1,
+              "n01_broken": 0,
+              "net_saved": 1,
+              "discordant": 1,
+              "p_value": 1.0,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 75.0,
+            "error_suppression_ratio": 4.0,
+            "mcnemar": {
+              "n10_fixed": 3,
+              "n01_broken": 0,
+              "net_saved": 3,
+              "discordant": 3,
+              "p_value": 0.25,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 75.0,
+            "error_suppression_ratio": 4.0,
+            "mcnemar": {
+              "n10_fixed": 3,
+              "n01_broken": 0,
+              "net_saved": 3,
+              "discordant": 3,
+              "p_value": 0.25,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          }
+        },
+        "speedups_1t": {
+          "hq_vs_lsd0": 0.913208632721989,
+          "hq_vs_rb5": 3.8884230241038207,
+          "hq_vs_rb1": 1.16227909573453,
+          "hq_vs_osd7": 82.2989626303604,
+          "fast_vs_lsd0": 1.5562581921529066,
+          "fast_vs_rb5": 6.626514433815908,
+          "fast_vs_rb1": 1.9807153584536858,
+          "fast_vs_osd7": 140.2510118825997
+        },
+        "speedups_8t": {
+          "hq_8t_vs_rb5_1t": 26.5434203869537,
+          "hq_8t_vs_osd7_1t": 561.7948327551933,
+          "fast_8t_vs_rb5_1t": 45.24576784042078,
+          "fast_8t_vs_osd7_1t": 957.6323701403252
+        },
+        "cell_wall_s": 194.73,
+        "ldpc_bp_osd7_probe": {
+          "probe_shots": 15,
+          "errors": 0,
+          "bp_converged_rate": 0.06666666666666667,
+          "us_per_shot_1t": 4303450.361066886,
+          "speedup_1t_hq_vs_osd7_probe": 82.2989626303604,
+          "speedup_1t_fast_vs_osd7_probe": 140.2510118825997,
+          "note": "Solo 1T probe on first shots; full batch omitted due to multi-second per-shot OSD-7 latency."
+        }
+      },
+      {
+        "p": 0.004,
+        "shots": 1500,
+        "seed": 2902151955,
+        "dem_shape": [
+          2736,
+          26208
+        ],
+        "dem_nnz": 86400,
+        "decoders": {
+          "pinforge_v13_hq": {
+            "errors": 7,
+            "shots": 1500,
+            "block_error_rate": 0.004666666666666667,
+            "per_round_error_rate": 0.00025983232390613953,
+            "per_logical_qubit_error_rate": 0.0023333333333333335,
+            "wilson_95_ci": [
+              0.0022623540815072275,
+              0.009601568618619234
+            ],
+            "bp_convergence_rate": 0.9806666666666667,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 262475.2027996389,
+            "timed_shots_1t": 30,
+            "latency_us_per_shot_8t": 53191.7726386746,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 844,
+              "n_relay_conv": 627,
+              "n_osd_called": 29,
+              "n_osd_solved": 29,
+              "total_legs_run": 17031,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.019333333333333334,
+            "avg_legs_per_shot": 11.354,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.0018782382053311362,
+              0.009591340894709217
+            ]
+          },
+          "pinforge_v13_fast": {
+            "errors": 20,
+            "shots": 1500,
+            "block_error_rate": 0.013333333333333334,
+            "per_round_error_rate": 0.0007454453692306018,
+            "per_logical_qubit_error_rate": 0.006944444444444444,
+            "wilson_95_ci": [
+              0.008647712947540034,
+              0.02050526628676995
+            ],
+            "bp_convergence_rate": 0.944,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 128579.71943352216,
+            "timed_shots_1t": 30,
+            "latency_us_per_shot_8t": 25080.5215833243,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 766,
+              "n_relay_conv": 650,
+              "n_osd_called": 84,
+              "n_osd_solved": 84,
+              "total_legs_run": 10298,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.056,
+            "avg_legs_per_shot": 6.865333333333333,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.008162854513771585,
+              0.020517459360976174
+            ]
+          },
+          "ldpc_bp_lsd0": {
+            "errors": 81,
+            "shots": 1500,
+            "block_error_rate": 0.054,
+            "per_round_error_rate": 0.0030792886760377947,
+            "per_logical_qubit_error_rate": 0.026166666666666668,
+            "wilson_95_ci": [
+              0.04365935933562643,
+              0.06661919286677545
+            ],
+            "bp_convergence_rate": 0.007333333333333333,
+            "exact_syndrome_rate": 0.007333333333333333,
+            "latency_us_per_shot_1t": 407729.96168001555,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.04311185852139755,
+              0.0666729473163583
+            ]
+          },
+          "ibm_relay_bp_s1": {
+            "errors": 158,
+            "shots": 1500,
+            "block_error_rate": 0.10533333333333333,
+            "per_round_error_rate": 0.006164480561716701,
+            "per_logical_qubit_error_rate": 0.05355555555555556,
+            "wilson_95_ci": [
+              0.09079344759501776,
+              0.12188951638677883
+            ],
+            "bp_convergence_rate": 0.8893333333333333,
+            "exact_syndrome_rate": 0.8893333333333333,
+            "latency_us_per_shot_1t": 544144.0749994945,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.09024909741214236,
+              0.12198193257726807
+            ]
+          },
+          "ibm_relay_bp_s5": {
+            "errors": 158,
+            "shots": 1500,
+            "block_error_rate": 0.10533333333333333,
+            "per_round_error_rate": 0.006164480561716701,
+            "per_logical_qubit_error_rate": 0.05355555555555556,
+            "wilson_95_ci": [
+              0.09079344759501776,
+              0.12188951638677883
+            ],
+            "bp_convergence_rate": 0.8893333333333333,
+            "exact_syndrome_rate": 0.8893333333333333,
+            "latency_us_per_shot_1t": 905477.3449996719,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.09024909741214236,
+              0.12198193257726807
+            ]
+          }
+        },
+        "comparisons": {
+          "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 91.35802469135803,
+            "error_suppression_ratio": 11.571428571428571,
+            "mcnemar": {
+              "n10_fixed": 75,
+              "n01_broken": 1,
+              "net_saved": 74,
+              "discordant": 76,
+              "p_value": 2.0381730293306602e-21,
+              "odds_ratio": 75.0,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 95.56962025316456,
+            "error_suppression_ratio": 22.57142857142857,
+            "mcnemar": {
+              "n10_fixed": 151,
+              "n01_broken": 0,
+              "net_saved": 151,
+              "discordant": 151,
+              "p_value": 7.006492321624085e-46,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 95.56962025316456,
+            "error_suppression_ratio": 22.57142857142857,
+            "mcnemar": {
+              "n10_fixed": 151,
+              "n01_broken": 0,
+              "net_saved": 151,
+              "discordant": 151,
+              "p_value": 7.006492321624085e-46,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 75.30864197530863,
+            "error_suppression_ratio": 4.05,
+            "mcnemar": {
+              "n10_fixed": 67,
+              "n01_broken": 6,
+              "net_saved": 61,
+              "discordant": 73,
+              "p_value": 3.947260651543665e-14,
+              "odds_ratio": 11.166666666666666,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 87.34177215189874,
+            "error_suppression_ratio": 7.8999999999999995,
+            "mcnemar": {
+              "n10_fixed": 142,
+              "n01_broken": 4,
+              "net_saved": 138,
+              "discordant": 146,
+              "p_value": 4.188799933293481e-37,
+              "odds_ratio": 35.5,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 87.34177215189874,
+            "error_suppression_ratio": 7.8999999999999995,
+            "mcnemar": {
+              "n10_fixed": 142,
+              "n01_broken": 4,
+              "net_saved": 138,
+              "discordant": 146,
+              "p_value": 4.188799933293481e-37,
+              "odds_ratio": 35.5,
+              "odds_ratio_inf": false
+            }
+          }
+        },
+        "speedups_1t": {
+          "hq_vs_lsd0": 1.5534037399763712,
+          "hq_vs_rb5": 3.4497633884709114,
+          "hq_vs_rb1": 2.073125648425037,
+          "hq_vs_osd7": 15.360600475763432,
+          "fast_vs_lsd0": 3.1710285531523397,
+          "fast_vs_rb5": 7.042147462981662,
+          "fast_vs_rb1": 4.231958798765508,
+          "fast_vs_osd7": 31.356241425652915
+        },
+        "speedups_8t": {
+          "hq_8t_vs_rb5_1t": 17.02288342880528,
+          "hq_8t_vs_osd7_1t": 75.796998764971,
+          "fast_8t_vs_rb5_1t": 36.102811577958235,
+          "fast_8t_vs_osd7_1t": 160.7533045756477
+        },
+        "cell_wall_s": 798.83,
+        "ldpc_bp_osd7_probe": {
+          "probe_shots": 15,
+          "errors": 1,
+          "bp_converged_rate": 0.0,
+          "us_per_shot_1t": 4031776.7250002366,
+          "speedup_1t_hq_vs_osd7_probe": 15.360600475763432,
+          "speedup_1t_fast_vs_osd7_probe": 31.356241425652915,
+          "note": "Solo 1T probe on first shots; full batch omitted due to multi-second per-shot OSD-7 latency."
+        }
+      },
+      {
+        "p": 0.005,
+        "shots": 500,
+        "seed": 2902152955,
+        "dem_shape": [
+          2736,
+          26208
+        ],
+        "dem_nnz": 86400,
+        "decoders": {
+          "pinforge_v13_hq": {
+            "errors": 64,
+            "shots": 500,
+            "block_error_rate": 0.128,
+            "per_round_error_rate": 0.007580337390205472,
+            "per_logical_qubit_error_rate": 0.06416666666666666,
+            "wilson_95_ci": [
+              0.10152682399523652,
+              0.16014568530815834
+            ],
+            "bp_convergence_rate": 0.742,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 820522.2666666184,
+            "timed_shots_1t": 30,
+            "latency_us_per_shot_8t": 196032.9769180098,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 83,
+              "n_relay_conv": 288,
+              "n_osd_called": 129,
+              "n_osd_solved": 129,
+              "total_legs_run": 17813,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.258,
+            "avg_legs_per_shot": 35.626,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.09998835036758888,
+              0.1604963909516593
+            ]
+          },
+          "pinforge_v13_fast": {
+            "errors": 105,
+            "shots": 500,
+            "block_error_rate": 0.21,
+            "per_round_error_rate": 0.013010309799702635,
+            "per_logical_qubit_error_rate": 0.10316666666666667,
+            "wilson_95_ci": [
+              0.1765772705084025,
+              0.24784484695929782
+            ],
+            "bp_convergence_rate": 0.606,
+            "exact_syndrome_rate": 1.0,
+            "latency_us_per_shot_1t": 371007.0249998049,
+            "timed_shots_1t": 30,
+            "latency_us_per_shot_8t": 81621.14341801497,
+            "diagnostics": {
+              "n_trivial": 0,
+              "n_leg0_conv": 62,
+              "n_relay_conv": 241,
+              "n_osd_called": 197,
+              "n_osd_solved": 197,
+              "total_legs_run": 8599,
+              "n_fast_exits": 0
+            },
+            "osd_fallback_fraction": 0.394,
+            "avg_legs_per_shot": 17.198,
+            "fast_exit_fraction": 0.0,
+            "clopper_pearson_95_ci": [
+              0.17510222529285008,
+              0.24836781048715337
+            ]
+          },
+          "ldpc_bp_lsd0": {
+            "errors": 214,
+            "shots": 500,
+            "block_error_rate": 0.428,
+            "per_round_error_rate": 0.03055761945443658,
+            "per_logical_qubit_error_rate": 0.21866666666666668,
+            "wilson_95_ci": [
+              0.38534175538940585,
+              0.4717561496370578
+            ],
+            "bp_convergence_rate": 0.0,
+            "exact_syndrome_rate": 0.0,
+            "latency_us_per_shot_1t": 609892.8083200008,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.38416817171433376,
+              0.4726880744122952
+            ]
+          },
+          "ibm_relay_bp_s1": {
+            "errors": 343,
+            "shots": 500,
+            "block_error_rate": 0.686,
+            "per_round_error_rate": 0.06232648981002009,
+            "per_logical_qubit_error_rate": 0.3451666666666667,
+            "wilson_95_ci": [
+              0.6440316011844003,
+              0.7251321441639025
+            ],
+            "bp_convergence_rate": 0.304,
+            "exact_syndrome_rate": 0.304,
+            "latency_us_per_shot_1t": 1184006.8199997768,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.6433067215811265,
+              0.7264771013077402
+            ]
+          },
+          "ibm_relay_bp_s5": {
+            "errors": 343,
+            "shots": 500,
+            "block_error_rate": 0.686,
+            "per_round_error_rate": 0.06232648981002009,
+            "per_logical_qubit_error_rate": 0.3451666666666667,
+            "wilson_95_ci": [
+              0.6440316011844003,
+              0.7251321441639025
+            ],
+            "bp_convergence_rate": 0.304,
+            "exact_syndrome_rate": 0.304,
+            "latency_us_per_shot_1t": 1406493.0733200163,
+            "timed_shots_1t": 25,
+            "clopper_pearson_95_ci": [
+              0.6433067215811265,
+              0.7264771013077402
+            ]
+          }
+        },
+        "comparisons": {
+          "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 70.09345794392523,
+            "error_suppression_ratio": 3.34375,
+            "mcnemar": {
+              "n10_fixed": 156,
+              "n01_broken": 6,
+              "net_saved": 150,
+              "discordant": 162,
+              "p_value": 8.129417816936699e-39,
+              "odds_ratio": 26.0,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 81.34110787172013,
+            "error_suppression_ratio": 5.359375,
+            "mcnemar": {
+              "n10_fixed": 279,
+              "n01_broken": 0,
+              "net_saved": 279,
+              "discordant": 279,
+              "p_value": 2.0590230357872116e-84,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 81.34110787172013,
+            "error_suppression_ratio": 5.359375,
+            "mcnemar": {
+              "n10_fixed": 279,
+              "n01_broken": 0,
+              "net_saved": 279,
+              "discordant": 279,
+              "p_value": 2.0590230357872116e-84,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+            "rel_ler_reduction_pct": 50.93457943925234,
+            "error_suppression_ratio": 2.038095238095238,
+            "mcnemar": {
+              "n10_fixed": 121,
+              "n01_broken": 12,
+              "net_saved": 109,
+              "discordant": 133,
+              "p_value": 7.805904320346072e-24,
+              "odds_ratio": 10.083333333333334,
+              "odds_ratio_inf": false
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+            "rel_ler_reduction_pct": 69.38775510204083,
+            "error_suppression_ratio": 3.266666666666667,
+            "mcnemar": {
+              "n10_fixed": 238,
+              "n01_broken": 0,
+              "net_saved": 238,
+              "discordant": 238,
+              "p_value": 4.527839539413356e-72,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          },
+          "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+            "rel_ler_reduction_pct": 69.38775510204083,
+            "error_suppression_ratio": 3.266666666666667,
+            "mcnemar": {
+              "n10_fixed": 238,
+              "n01_broken": 0,
+              "net_saved": 238,
+              "discordant": 238,
+              "p_value": 4.527839539413356e-72,
+              "odds_ratio": null,
+              "odds_ratio_inf": true
+            }
+          }
+        },
+        "speedups_1t": {
+          "hq_vs_lsd0": 0.7432983029183323,
+          "hq_vs_rb5": 1.7141436990295356,
+          "hq_vs_rb1": 1.442991699432873,
+          "hq_vs_osd7": 6.120829096168007,
+          "fast_vs_lsd0": 1.6438847979234934,
+          "fast_vs_rb5": 3.7910146669615106,
+          "fast_vs_rb1": 3.19133261695085,
+          "fast_vs_osd7": 13.536877270368137
+        },
+        "speedups_8t": {
+          "hq_8t_vs_rb5_1t": 7.174777914576473,
+          "hq_8t_vs_osd7_1t": 25.619549541235166,
+          "fast_8t_vs_rb5_1t": 17.231969737507782,
+          "fast_8t_vs_osd7_1t": 61.53156343504829
+        },
+        "cell_wall_s": 828.87,
+        "ldpc_bp_osd7_probe": {
+          "probe_shots": 15,
+          "errors": 1,
+          "bp_converged_rate": 0.0,
+          "us_per_shot_1t": 5022276.563866762,
+          "speedup_1t_hq_vs_osd7_probe": 6.120829096168007,
+          "speedup_1t_fast_vs_osd7_probe": 13.536877270368137,
+          "note": "Solo 1T probe on first shots; full batch omitted due to multi-second per-shot OSD-7 latency."
+        }
+      }
+    ],
+    "pooled_all": {
+      "total_shots": 3000,
+      "errors_by_decoder": {
+        "pinforge_v13_hq": 71,
+        "pinforge_v13_fast": 126,
+        "ldpc_bp_lsd0": 297,
+        "ibm_relay_bp_s1": 505,
+        "ibm_relay_bp_s5": 505
+      },
+      "comparisons": {
+        "pinforge_v13_hq_vs_ldpc_bp_lsd0": {
+          "rel_ler_reduction_pct": 76.0942760942761,
+          "error_suppression_ratio": 4.183098591549296,
+          "mcnemar": {
+            "n10_fixed": 233,
+            "n01_broken": 7,
+            "net_saved": 226,
+            "discordant": 240,
+            "p_value": 9.719876297393107e-60,
+            "odds_ratio": 33.285714285714285,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_hq_vs_ibm_relay_bp_s1": {
+          "rel_ler_reduction_pct": 85.94059405940594,
+          "error_suppression_ratio": 7.112676056338029,
+          "mcnemar": {
+            "n10_fixed": 434,
+            "n01_broken": 0,
+            "net_saved": 434,
+            "discordant": 434,
+            "p_value": 4.5082903407156913e-131,
+            "odds_ratio": null,
+            "odds_ratio_inf": true
+          }
+        },
+        "pinforge_v13_hq_vs_ibm_relay_bp_s5": {
+          "rel_ler_reduction_pct": 85.94059405940594,
+          "error_suppression_ratio": 7.112676056338029,
+          "mcnemar": {
+            "n10_fixed": 434,
+            "n01_broken": 0,
+            "net_saved": 434,
+            "discordant": 434,
+            "p_value": 4.5082903407156913e-131,
+            "odds_ratio": null,
+            "odds_ratio_inf": true
+          }
+        },
+        "pinforge_v13_fast_vs_ldpc_bp_lsd0": {
+          "rel_ler_reduction_pct": 57.57575757575758,
+          "error_suppression_ratio": 2.357142857142857,
+          "mcnemar": {
+            "n10_fixed": 189,
+            "n01_broken": 18,
+            "net_saved": 171,
+            "discordant": 207,
+            "p_value": 3.814512488817119e-37,
+            "odds_ratio": 10.5,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_fast_vs_ibm_relay_bp_s1": {
+          "rel_ler_reduction_pct": 75.04950495049505,
+          "error_suppression_ratio": 4.007936507936508,
+          "mcnemar": {
+            "n10_fixed": 383,
+            "n01_broken": 4,
+            "net_saved": 379,
+            "discordant": 387,
+            "p_value": 5.89978552973457e-108,
+            "odds_ratio": 95.75,
+            "odds_ratio_inf": false
+          }
+        },
+        "pinforge_v13_fast_vs_ibm_relay_bp_s5": {
+          "rel_ler_reduction_pct": 75.04950495049505,
+          "error_suppression_ratio": 4.007936507936508,
+          "mcnemar": {
+            "n10_fixed": 383,
+            "n01_broken": 4,
+            "net_saved": 379,
+            "discordant": 387,
+            "p_value": 5.89978552973457e-108,
+            "odds_ratio": 95.75,
+            "odds_ratio_inf": false
+          }
+        }
+      }
+    },
+    "wls_loglog_fits": {
+      "pinforge_v13_hq": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 2,
+        "p_values_used": [
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          7,
+          64
+        ],
+        "shots_used": [
+          1500,
+          500
+        ],
+        "slope_beta": 14.840604639788182,
+        "slope_beta_se_propagated": 1.7689719849094454,
+        "slope_beta_se_residual": null,
+        "intercept_a": 33.25588639959053,
+        "implied_d_eff": 29.681209279576365,
+        "implied_d_eff_se_propagated": 3.537943969818891,
+        "r_squared": 1.0,
+        "weighted_sse": 7.674238794168004e-29
+      },
+      "pinforge_v13_fast": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          1,
+          20,
+          105
+        ],
+        "shots_used": [
+          1000,
+          1500,
+          500
+        ],
+        "slope_beta": 11.937447556855323,
+        "slope_beta_se_propagated": 0.9508166409359897,
+        "slope_beta_se_residual": 0.81325817360898,
+        "intercept_a": 26.787446966071084,
+        "implied_d_eff": 23.874895113710647,
+        "implied_d_eff_se_propagated": 1.9016332818719794,
+        "r_squared": 0.9953802027174867,
+        "weighted_sse": 0.7315825291845105
+      },
+      "ldpc_bp_lsd0": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          2,
+          81,
+          214
+        ],
+        "shots_used": [
+          1000,
+          1500,
+          500
+        ],
+        "slope_beta": 9.427348200740985,
+        "slope_beta_se_propagated": 0.5057975455184615,
+        "slope_beta_se_residual": 0.42201736791774425,
+        "intercept_a": 21.32571648712343,
+        "implied_d_eff": 18.85469640148197,
+        "implied_d_eff_se_propagated": 1.011595091036923,
+        "r_squared": 0.9980000822733659,
+        "weighted_sse": 0.6961570313645278
+      },
+      "ibm_relay_bp_s1": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          4,
+          158,
+          343
+        ],
+        "shots_used": [
+          1000,
+          1500,
+          500
+        ],
+        "slope_beta": 8.590485621296958,
+        "slope_beta_se_propagated": 0.3431738656115513,
+        "slope_beta_se_residual": 0.5544060658353591,
+        "intercept_a": 19.60485354773489,
+        "implied_d_eff": 17.180971242593916,
+        "implied_d_eff_se_propagated": 0.6863477312231026,
+        "r_squared": 0.9958522228646953,
+        "weighted_sse": 2.609922029221757
+      },
+      "ibm_relay_bp_s5": {
+        "status": "ok",
+        "model": "log10(p_L) = intercept_a + slope_beta * log10(p)",
+        "weighting": "delta_method_inverse_variance: k * ln(10)^2 / (1 - p_L)",
+        "d_eff_convention": "implied_d_eff = 2 * slope_beta",
+        "n_points_used": 3,
+        "p_values_used": [
+          0.003,
+          0.004,
+          0.005
+        ],
+        "errors_used": [
+          4,
+          158,
+          343
+        ],
+        "shots_used": [
+          1000,
+          1500,
+          500
+        ],
+        "slope_beta": 8.590485621296958,
+        "slope_beta_se_propagated": 0.3431738656115513,
+        "slope_beta_se_residual": 0.5544060658353591,
+        "intercept_a": 19.60485354773489,
+        "implied_d_eff": 17.180971242593916,
+        "implied_d_eff_se_propagated": 0.6863477312231026,
+        "r_squared": 0.9958522228646953,
+        "weighted_sse": 2.609922029221757
+      }
+    }
+  },
+  "merkle_root": "04d81a130fdbaed14ca423121d379c494fb462941490b43048ceaba720e38043",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-qec-v15-two-gross",
+    "public_key_b64": "RibUW/awKA8124fCiIcVHnITEbbFOqgu1NhSAK42WNk=",
+    "payload_sha256": "dc7e3ce36790b7a850340e82cbb53b73d68d11c816672f26b591ae16ea9b509b",
+    "merkle_root": "04d81a130fdbaed14ca423121d379c494fb462941490b43048ceaba720e38043",
+    "signature_b64": "RGA3Xu0cU9fyBerWiJcVinqJ2uYPX/Cewo9otYBY94KiH3CC6ZRBbp3iA82k7fcNEE6ldY00FttYT7chv4JbCA==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}

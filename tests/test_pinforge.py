@@ -1,4 +1,4 @@
-"""Deterministic test suite for PinForge v1.4.0."""
+"""Deterministic test suite for PinForge v1.5.0."""
 
 from __future__ import annotations
 
@@ -742,7 +742,7 @@ def test_lazy_top_level_exports_stay_light() -> None:
             "-c",
             (
                 "import sys, pinforge; "
-                "assert pinforge.__version__ == '1.4.0'; "
+                "assert pinforge.__version__ == '1.5.0'; "
                 "assert 'PinForgeKVCache' in pinforge.__all__; "
                 "assert 'PinForgeSinterDecoder' in pinforge.__all__; "
                 "assert 'torch' not in sys.modules; "
@@ -885,7 +885,7 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     status, headers, health = _http_json(f"{studio_url}/api/health")
     assert status == 200
     assert headers.get("X-Content-Type-Options") == "nosniff"
-    assert health["version"] == "1.4.0"
+    assert health["version"] == "1.5.0"
     assert "cpp_native_ready" in health
     assert "gross_code_ready" in health
     assert "sinter_plugin_ready" in health
@@ -894,7 +894,9 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     assert health["kv_sota_ready"] is True
     assert health["qec_v13_ready"] is True
     assert health["qec_v14_prestige_ready"] is True
+    assert health["qec_v15_two_gross_ready"] is True
     assert health["kv_gpu_results_ready"] is True
+    assert health["kv_7b_bf16_a100_ready"] is True
     assert "papers_ready" in health
     assert "live_index_ready" in health
     assert health["sealed_benchmarks_available"]["vector_quant"] is True
@@ -904,14 +906,16 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     assert health["sealed_benchmarks_available"]["kv_sota_v12"] is True
     assert health["sealed_benchmarks_available"]["qec_v13_sota"] is True
     assert health["sealed_benchmarks_available"]["qec_v14_prestige"] is True
+    assert health["sealed_benchmarks_available"]["qec_v15_two_gross"] is True
     assert health["sealed_benchmarks_available"]["kv_v13_gpu"] is True
     assert health["sealed_benchmarks_available"]["kv_v13_7b_colab"] is True
+    assert health["sealed_benchmarks_available"]["kv_v15_7b_bf16_a100"] is True
 
 
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
     assert status == 200
-    assert sealed["version"] == "1.4.0"
+    assert sealed["version"] == "1.5.0"
     for key in (
         "stim_qec",
         "vector_quant",
@@ -921,8 +925,10 @@ def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
         "kv_sota_v12",
         "qec_v13_sota",
         "qec_v14_prestige",
+        "qec_v15_two_gross",
         "kv_v13_gpu",
         "kv_v13_7b_colab",
+        "kv_v15_7b_bf16_a100",
     ):
         assert sealed[key]["available"] is True
         assert sealed[key]["verification"]["valid"] is True
@@ -1057,7 +1063,7 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
     )
     assert p_m.returncode == 0
     info = json.loads(p_m.stdout)
-    assert info["version"] == "1.4.0"
+    assert info["version"] == "1.5.0"
 
     out_path = tmp_path / "cli_report.json"
     p_f = subprocess.run(

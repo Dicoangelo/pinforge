@@ -31,15 +31,15 @@ jobs:
 
       - name: Verify lazy top-level imports
         run: |
-          python -c 'import sys, pinforge; assert pinforge.__version__ == "1.4.0"; assert "torch" not in sys.modules and "sinter" not in sys.modules; print("Lazy import OK")'
+          python -c 'import sys, pinforge; assert pinforge.__version__ == "1.5.0"; assert "torch" not in sys.modules and "sinter" not in sys.modules; print("Lazy import OK")'
 
       - name: Lint with ruff
         run: ruff check .
 
-      - name: Run test suite (C++17 v1.4 + Sinter + IBM Gross + Google Stim + Ed25519)
+      - name: Run test suite (C++17 v1.5 + Two-Gross + Sinter + Google Stim + Ed25519)
         run: pytest -v
 
-      - name: Smoke test CLI (v1.4.0)
+      - name: Smoke test CLI (v1.5.0)
         run: |
           pinforge missions
           pinforge verify-quant --ratio 16 --n-vectors 600 --dim 128 --seed 20261222 --json > /tmp/vq.json

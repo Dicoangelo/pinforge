@@ -1,10 +1,10 @@
-# PinForge v1.4.1
+# PinForge v1.5.0
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25546559-a855f7?style=for-the-badge&logo=zenodo&logoColor=white&labelColor=0d1117)](https://doi.org/10.5281/zenodo.25546559)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00d9ff?style=for-the-badge&labelColor=0d1117)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0001--6291--7311-A6CE39?style=for-the-badge&logo=orcid&logoColor=white&labelColor=0d1117)](https://orcid.org/0009-0001-6291-7311)
 
-**Autonomous Cross-Silo R&D Compiler with Unconditional `[[144,12,12]]` Gross Code SOTA Dominance (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs IBM `RB5` at `10,000` shots), `67,608`-Column Coupled `X+Z` Decoding (`4/1,000` vs `RB1 83/1,000` at `p=0.004`, `-95.2%`), Drop-In Google `sinter` Plugin, Live NVIDIA Tesla T4 `Qwen2.5-7B-Instruct` Fused Triton CUDA (`6.70x`, `max|diff|=0`, `5/5` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader (`12.55 ms`), Drop-In `PinForgeKVCache`, `KVQuant-1%-Sparse` Evaluation, and 10 Cryptographically Sealed Ledgers.**
+**Autonomous Cross-Silo R&D Compiler with Zero-Retuning IBM Two-Gross `[[288,12,18]]` Dominance (`7/1,500` vs `IBM RB5 158/1,500` = `-95.6%`, `3.45x` 1T / `17.0x` 8T; `-91.4%` vs `LSD-0` at `1.55x` 1T; `31.4x` faster than `OSD-7` probe), `[[144,12,12]]` Gross SOTA (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs `RB5` at `10,000` shots; `67,608`-col coupled `X+Z` `-95.2%`), Live NVIDIA `A100-SXM4-40GB` Full Native `BF16` `Qwen2.5-7B-Instruct` (`4K-16K`, `10/10` 4K & 8K 2-Bit Passkey NIAH, `-46.6%` 4-Bit KL & 2-Bit PPL/KL win vs `KVQuant-1%-Sparse` at 8K, `22.9 ms` 16K Triton CUDA), `101x` Apple MLX Metal Shader, and 12 Cryptographically Sealed Ledgers.**
 
 PinForge runs a four-stage scientific evolution loop that mines disjoint-silo mechanisms from outside fields, rejects near-duplicate parameter tweaks, explores a curvature-repelled Pareto shell under strict feasibility gates, evaluates the validation winner **once** on unseen held-out data, and seals every receipt with pure-stdlib RFC 8032 **Ed25519** signatures and RFC 6962 **SHA-256 Merkle** roots.
 
@@ -38,16 +38,18 @@ pinforge verify-quant --ratio 16 --n-vectors 4000
 # 4. Live sub-10ms search over a locally built 16x/32x compressed .pfidx index
 pinforge search "quantum error correction belief propagation" --top-k 8 --index 16x
 
-# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 10 sealed benchmark receipts
+# 5. Verify Ed25519 + RFC 6962 Merkle integrity of ALL 12 sealed benchmark receipts
 pinforge verify-ledger benchmarks/stim_qec_results.json
 pinforge verify-ledger benchmarks/qec_v11_turbo_results.json
 pinforge verify-ledger benchmarks/qec_sota_v12_results.json
 pinforge verify-ledger benchmarks/qec_v13_sota_results.json
 pinforge verify-ledger benchmarks/qec_v14_prestige_results.json
+pinforge verify-ledger benchmarks/qec_v15_two_gross_results.json
 pinforge verify-ledger benchmarks/qwen_kvcache_results.json
 pinforge verify-ledger benchmarks/kv_sota_v12_results.json
 pinforge verify-ledger benchmarks/kv_v13_gpu_results.json
 pinforge verify-ledger benchmarks/kv_v13_7b_colab_results.json
+pinforge verify-ledger benchmarks/kv_v15_7b_bf16_a100_results.json
 pinforge verify-ledger benchmarks/vector_quant_results.json
 
 # 6. Run the full 4-stage compiler and emit a sealed report
@@ -56,6 +58,18 @@ pinforge forge --mission rosenbrock --generations 4 --pop-size 6 --out ledger.pi
 # 7. Launch the offline 6-workspace Black Amethyst Web Studio (serves both PDFs via /papers/<name>)
 pinforge serve --host 127.0.0.1 --port 8767
 ```
+
+---
+
+## What's New in v1.5.0: Two-Gross `[[288,12,18]]` Generalization & A100 Full Native `BF16` 7B (`4K-16K`)
+
+Receipts #11 (`benchmarks/qec_v15_two_gross_results.json`, Merkle `04d81a13...`, `9,500` unseen shots) and #12 (`benchmarks/kv_v15_7b_bf16_a100_results.json`, Merkle `58ff6b88...`, `NVIDIA A100-SXM4-40GB`) close both primary scaling objections:
+
+| Extension | Key Verified Result | Receipt |
+| --- | --- | --- |
+| **IBM `[[288,12,18]]` Two-Gross (`576` qubits, `R=18`, `2,736 x 26,208`, zero retuning)** | At `p=0.004` (`n=1,500`): `PFv13-HQ` **`7/1,500` (`0.00467`, `100.0%` exact)** vs `IBM RB5`/`RB1` `158/1,500` (`88.9%` exact, **`-95.6%`**, `151` fixed / `0` broken, `p=7.01e-46`, **`3.45x` 1T / `17.0x` 8T** vs `RB5`) and `BP+LSD-0` `81/1,500` (**`-91.4%`, `p=2.04e-21`, `1.55x` 1T**); `PFv13-Fast` (`20/1,500`) runs **`7.04x` 1T (`36.1x` 8T)** vs `RB5` and **`31.4x` 1T** vs `OSD-7` probe (`4.03 s/shot`). At `p=0.005` (`n=500`): `PFv13-HQ` `64/500` vs `RB5 343/500` (**`-81.3%`**, `279` fixed / `0` broken, `p=2.06e-84`, `1.71x` 1T). Pooled 3,000 shots: **`-85.9%`** vs `RB5` (`434` fixed / `0` broken, `p=4.51e-131`). | `benchmarks/qec_v15_two_gross_results.json` |
+| **IBM `[[108,8,10]]` (`216` qubits, `R=10`, `6,500` shots, zero retuning)** | At `p=0.004` (`n=3,000`): `PFv13-HQ` `97` (`52.9 ms`) beats `RB5 119` (`p=0.0115`, `1.23x` 1T), `OSD-7 120` (`p=0.0206`, `1.16x` 1T), `RB1 132`, `LSD-0 288`. At `p=0.005` (`n=1,500`): `PFv13-HQ` `214` and `PFv13-Fast` `258` (`41.4 ms`, `2.62x` vs `RB5`) both beat all four baselines. | `benchmarks/qec_v15_two_gross_results.json` |
+| **Full Native `BF16` `Qwen2.5-7B-Instruct` on `NVIDIA A100-SXM4-40GB` (`4K-16K`, `weights_4bit_nf4=False`)** | Layer-0 K DC bias holds at **`99.78%`** without NF4. Fused Triton CUDA (`16,384 tok x 28L`, BF16): `packed_bytes_exact_match=True`, **`22.90 ms`** 4-bit (**`4.48x`** vs PyTorch CUDA) and **`24.10 ms`** 2-bit (**`1.96x`**, `7.69 ms` decode). Live native-BF16 `PinForgeKVCache` scales `4K -> 8K -> 16K` (`899.5 -> 121.0 MB`, **`7.44x`**, saving `776 MB` peak VRAM, `86.1%` BF16 tok/s at 16K) with **`5/5` (100%)** live Passkey NIAH at **both `4K` (`~3,773` tok) and `8K` (`~7,553` tok)** across BF16, 4-bit, and 2-bit. On `8,192`-tok native-BF16 `WikiText-2` (PPL `3.5799`), `PFv13` beats `KVQuant-1%-Sparse` at **both** bit widths with `8.5%-15.3%` less RAM: 4-bit KL **`0.00380` vs `0.00712`** (**`-46.6%`, `p=1.21e-05`**) and 2-bit PPL **`3.7226` vs `3.7738`** & KL **`0.11951` vs `0.12983`** (`p=0.476` n.s.; `-52.9%` vs `PolarQuant*`, `p=5.38e-17`). | `benchmarks/kv_v15_7b_bf16_a100_results.json` |
 
 ---
 
