@@ -3,6 +3,9 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25546559-a855f7?style=for-the-badge&logo=zenodo&logoColor=white&labelColor=0d1117)](https://doi.org/10.5281/zenodo.25546559)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00d9ff?style=for-the-badge&labelColor=0d1117)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0001--6291--7311-A6CE39?style=for-the-badge&logo=orcid&logoColor=white&labelColor=0d1117)](https://orcid.org/0009-0001-6291-7311)
+[![SeamForge v0.3.0](https://img.shields.io/badge/SeamForge-v0.3.0-a855f7?style=for-the-badge&logo=github&logoColor=white&labelColor=0d1117)](https://github.com/Dicoangelo/seamforge)
+[![Horizon Issue #013](https://img.shields.io/badge/Horizon-Issue_%23013-00d9ff?style=for-the-badge&logo=rss&logoColor=white&labelColor=0d1117)](https://horizon.metaventionsai.com/horizon/2026-12-25-seamforge-v03-closing-formal-physical-seam)
+[![Horizon Issue #011](https://img.shields.io/badge/Horizon-Issue_%23011-00d9ff?style=for-the-badge&logo=rss&logoColor=white&labelColor=0d1117)](https://horizon.metaventionsai.com/horizon/2026-12-22-cross-silo-compiler-qldpc-cavity-osd-dc-kv-cache)
 
 **Autonomous Cross-Silo R&D Compiler with SeamForge v0.3.0 Lean-Verified Hook-Safe Depth-7 BB Schedule (`SEAMFORGE_V03_OPT`, `d_Z = d_X = 6/10/11`, `Pi_hook_TO = 0` on all 5 BB codes, `1.27x-5.90x` `p_L` reduction across 1,350,000 live shots under uniform depolarizing & SI1000 noise), Zero-Retuning IBM Two-Gross `[[288,12,18]]` Dominance (`7/1,500` vs `IBM RB5 158/1,500` = `-95.6%`, `3.45x` 1T / `17.0x` 8T), `[[144,12,12]]` Gross SOTA (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs `RB5` at `10,000` shots), Live NVIDIA `A100-SXM4-40GB` Full Native `BF16` `Qwen2.5-7B-Instruct` (`4K-16K`, `10/10` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader, and 12 Cryptographically Sealed Ledgers.**
 
@@ -10,11 +13,13 @@ PinForge runs a four-stage scientific evolution loop that mines disjoint-silo me
 
 Every claim below can be reproduced live on your own machine in seconds against unmodified Google `stim`, Google `pymatching`, Roffe `ldpc`, IBM `relay-bp`, native C++17 Bivariate Bicycle qLDPC matrices, and byte-packed `uint8` codecs.
 
-### Preprint PDFs & 7B/8B Colab Notebook
+### Preprint PDFs, Technical Dispatches & 7B/8B Colab Notebook
 
 - **QEC 2026 SOTA Paper:** [`papers/pinforge_qec_sota.pdf`](papers/pinforge_qec_sota.pdf) (source: [`papers/pinforge_qec_sota.tex`](papers/pinforge_qec_sota.tex))
 - **KV-Cache 2026 SOTA Paper:** [`papers/pinforge_kvcache_sota.pdf`](papers/pinforge_kvcache_sota.pdf) (source: [`papers/pinforge_kvcache_sota.tex`](papers/pinforge_kvcache_sota.tex))
 - **One-Click Colab 7B/8B Scaling Notebook:** [`notebooks/pinforge_kvcache_7b_sota_colab.ipynb`](notebooks/pinforge_kvcache_7b_sota_colab.ipynb) (`Qwen2.5-7B-Instruct` / `Llama-3.1-8B-Instruct`, `4K-16K` WikiText-2 across all 7 codecs)
+- **The Convergence Horizon Issue #013:** [SeamForge v0.3: Closing MIT FormalGen, 1.35M-Shot qLDPC Hook Errors, and Automated Dimensional Discovery](https://horizon.metaventionsai.com/horizon/2026-12-25-seamforge-v03-closing-formal-physical-seam) (companion formal-to-physical compiler: [Dicoangelo/seamforge](https://github.com/Dicoangelo/seamforge))
+- **The Convergence Horizon Issue #011:** [Compiling Across Silos: How One Autonomous Loop Beat qLDPC Decoders and 7B KV-Cache Quantizers in 24 Hours](https://horizon.metaventionsai.com/horizon/2026-12-22-cross-silo-compiler-qldpc-cavity-osd-dc-kv-cache)
 
 ---
 
@@ -64,7 +69,7 @@ pinforge serve --host 127.0.0.1 --port 8767
 
 ## What's New in v1.6.0: SeamForge v0.3.0 Hook-Safe Depth-7 BB Schedule (`d_Z = d_X = 6/10/11`)
 
-An algebraic audit with SeamForge v0.3.0 (Lean-verified time-ordered hook predicate `Pi_hook_TO = 0`) found that PinForge's original v1.2-v1.5 depth-7 Bivariate Bicycle schedule `((2,4,6),(3,5,7),(5,3,1),(6,4,2))` suffered weight-2 hook distance collapse (`d_Z = d_X = 3 / 7 / 6` on `[[72,12,6]] / [[108,8,10]] / [[144,12,12]]`). PinForge v1.6.0 back-ports the hook-safe schedule registry into `pinforge/missions/qldpc_circuit.py` without breaking any prior receipts:
+An algebraic audit with [SeamForge v0.3.0](https://github.com/Dicoangelo/seamforge) (Lean-verified time-ordered hook predicate `Pi_hook_TO = 0`, documented in [The Convergence Horizon Issue #013](https://horizon.metaventionsai.com/horizon/2026-12-25-seamforge-v03-closing-formal-physical-seam)) found that PinForge's original v1.2-v1.5 depth-7 Bivariate Bicycle schedule `((2,4,6),(3,5,7),(5,3,1),(6,4,2))` suffered weight-2 hook distance collapse (`d_Z = d_X = 3 / 7 / 6` on `[[72,12,6]] / [[108,8,10]] / [[144,12,12]]`). PinForge v1.6.0 back-ports the hook-safe schedule registry into `pinforge/missions/qldpc_circuit.py` without breaking any prior receipts:
 
 | Registry Name / CLI `--schedule` | Schedule `(tX_A, tX_B, tZ_B, tZ_A)` | `Pi_hook_TO = 0` (5 BB Codes) | Exact `d_Z = d_X` (`72 / 108 / 144`) | Role in v1.6.0 |
 | --- | --- | --- | --- | --- |
@@ -396,3 +401,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on `ubuntu-latest` (Python 3.12
 ## License
 
 MIT
+
+---
+
+Maintained by [Dico Angelo](https://github.com/Dicoangelo) / [Metaventions AI](https://www.metaventionsai.com/) | [The Convergence Horizon](https://horizon.metaventionsai.com/) ([Issue #011](https://horizon.metaventionsai.com/horizon/2026-12-22-cross-silo-compiler-qldpc-cavity-osd-dc-kv-cache) | [Issue #013](https://horizon.metaventionsai.com/horizon/2026-12-25-seamforge-v03-closing-formal-physical-seam)) | [SeamForge](https://github.com/Dicoangelo/seamforge) | [Harness Index](https://index.metaventionsai.com/) | [Command HQ](https://hq.metaventionsai.com/)
