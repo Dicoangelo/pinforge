@@ -1,16 +1,58 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pinforge"
 version = "1.6.0"
 description = "Autonomous cross-silo R&D compiler with orthogonal filtering, metastable Pareto search, and Ed25519/Merkle experiment ledgers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+authors = [
+    { name = "Dico Angelo" },
+]
+keywords = [
+    "qldpc",
+    "quantum-error-correction",
+    "kv-cache",
+    "quantization",
+    "pareto-optimization",
+    "ed25519",
+    "merkle-tree",
+    "sinter",
+    "triton",
+    "mlx",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Dicoangelo/pinforge"
+Repository = "https://github.com/Dicoangelo/pinforge"
+Issues = "https://github.com/Dicoangelo/pinforge/issues"
+Documentation = "https://github.com/Dicoangelo/pinforge#readme"
+"Zenodo Archive" = "https://doi.org/10.5281/zenodo.25546559"
+"Convergence Horizon" = "https://horizon.metaventionsai.com/horizon/2026-12-25-seamforge-v03-closing-formal-physical-seam"
 
 [project.optional-dependencies]
 qec = [
@@ -25,13 +67,23 @@ sota = [
 dev = [
     "pytest",
     "ruff",
+    "build",
+    "twine",
 ]
 
 [project.scripts]
 pinforge = "pinforge.cli:main"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 include = ["pinforge*"]
+exclude = ["tests*", "benchmarks*", "papers*", "notebooks*"]
+
+[tool.setuptools.package-data]
+pinforge = ["static/*.html"]
+"pinforge.native" = ["*.cpp"]
 
 [tool.ruff]
 line-length = 110

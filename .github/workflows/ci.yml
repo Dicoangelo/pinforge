@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install setuptools wheel numpy scipy stim pymatching sinter pytest ruff
+          python -m pip install "setuptools>=77.0.3" wheel build twine numpy scipy stim pymatching sinter pytest ruff
           python -m pip install --no-build-isolation --no-deps -e .
 
       - name: Compile native C++17 cavity_core kernel
@@ -37,7 +37,22 @@ jobs:
         run: ruff check .
 
       - name: Run test suite (C++17 v1.6 + SeamForge OPT BB + Two-Gross + Sinter + Ed25519)
-        run: pytest -v
+        run: pytest -q
+
+      - name: Verify all 12 sealed Ed25519 + Merkle benchmark ledgers
+        run: |
+          count=0
+          for f in benchmarks/*_results.json; do
+            pinforge verify-ledger "$f"
+            count=$((count + 1))
+          done
+          test "$count" -eq 12
+          echo "Verified $count/12 sealed ledgers."
+
+      - name: Build sdist/wheel and validate with twine
+        run: |
+          python -m build
+          twine check dist/*
 
       - name: Smoke test CLI (v1.6.0)
         run: |
