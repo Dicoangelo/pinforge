@@ -60,9 +60,12 @@ import run_qec_v14_prestige as v14  # noqa: E402
 
 from pinforge.crypto import seal_ledger, verify_ledger, verify_ledger_report  # noqa: E402
 from pinforge.missions.qldpc_circuit import (  # noqa: E402
-    DEFAULT_DEPTH7_SCHEDULE,
+    DEPTH7_SCHEDULES,
+    LEGACY_V15_DEPTH7_SCHEDULE,
+    Depth7Schedule,
     bits_to_u64_mask,
     compile_bb_circuit_dem,
+    resolve_depth7_schedule,
     verify_bb_circuit_noiseless,
 )
 from pinforge.native import build_native, native_info  # noqa: E402
@@ -91,9 +94,10 @@ def _run_code_suite(
     n_stat_workers: int,
     full_osd7: bool,
     osd7_probe_shots: int = 15,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
 ) -> dict[str, Any]:
     verif = verify_bb_circuit_noiseless(
-        code_name, rounds=rounds, schedule=DEFAULT_DEPTH7_SCHEDULE, noiseless_shots=1000
+        code_name, rounds=rounds, schedule=cnot_schedule, noiseless_shots=1000
     )
     total_shots = sum(n for _, n in schedule)
     print(
@@ -127,7 +131,9 @@ def _run_code_suite(
 
     for p, shots in schedule:
         t_cell = time.perf_counter()
-        dem = compile_bb_circuit_dem(code_name, p, rounds=rounds, sector="Z", verify_noiseless=False)
+        dem = compile_bb_circuit_dem(
+            code_name, p, rounds=rounds, sector="Z", schedule=cnot_schedule, verify_noiseless=False
+        )
         cseed = v13._cell_seed(base_seed, seed_tag, p)
         dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=cseed).sample(
             shots, separate_observables=True
@@ -397,8 +403,15 @@ def main() -> None:
     parser.add_argument("--base-seed", type=int, default=20261501)
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
     parser.add_argument("--out", type=str, default=str(BENCH_DIR / "qec_v15_two_gross_results.json"))
+    parser.add_argument(
+        "--schedule",
+        choices=tuple(DEPTH7_SCHEDULES.keys()),
+        default="legacy-v15",
+        help="Depth-7 BB CNOT schedule (default: legacy-v15 for exact Receipt #11 reproduction).",
+    )
     parser.add_argument("--smoke", action="store_true", help="Run tiny 20-shot smoke check")
     args = parser.parse_args()
+    _, cnot_sched = resolve_depth7_schedule(args.schedule)
 
     t_start = time.perf_counter()
     build_native(force=False)
@@ -418,6 +431,7 @@ def main() -> None:
         base_seed=args.base_seed,
         n_stat_workers=args.workers,
         full_osd7=True,
+        cnot_schedule=cnot_sched,
     )
     suite_twogross = _run_code_suite(
         code_name="two_gross_288",
@@ -430,6 +444,7 @@ def main() -> None:
         n_stat_workers=args.workers,
         full_osd7=False,
         osd7_probe_shots=probe_n,
+        cnot_schedule=cnot_sched,
     )
 
     elapsed_s = round(time.perf_counter() - t_start, 2)

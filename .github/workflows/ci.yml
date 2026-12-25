@@ -31,15 +31,15 @@ jobs:
 
       - name: Verify lazy top-level imports
         run: |
-          python -c 'import sys, pinforge; assert pinforge.__version__ == "1.5.0"; assert "torch" not in sys.modules and "sinter" not in sys.modules; print("Lazy import OK")'
+          python -c 'import sys, pinforge; assert pinforge.__version__ == "1.6.0"; assert "torch" not in sys.modules and "sinter" not in sys.modules; print("Lazy import OK")'
 
       - name: Lint with ruff
         run: ruff check .
 
-      - name: Run test suite (C++17 v1.5 + Two-Gross + Sinter + Google Stim + Ed25519)
+      - name: Run test suite (C++17 v1.6 + SeamForge OPT BB + Two-Gross + Sinter + Ed25519)
         run: pytest -v
 
-      - name: Smoke test CLI (v1.5.0)
+      - name: Smoke test CLI (v1.6.0)
         run: |
           pinforge missions
           pinforge verify-quant --ratio 16 --n-vectors 600 --dim 128 --seed 20261222 --json > /tmp/vq.json
@@ -48,3 +48,5 @@ jobs:
           python -c 'import json; d = json.load(open("/tmp/qec.json")); assert d["pinforge_cavity_mwpm"]["shots"] == 1000; assert d["pinforge_cavity_mwpm"]["backend"].startswith("cpp17_turbo")'
           pinforge verify-gross --code gross_144 --p 0.03 --shots 500 --seed 20261222 --json > /tmp/gross.json
           python -c 'import json; d = json.load(open("/tmp/gross.json")); assert d["shots"] == 500; assert d["pinforge_cavity_cpp"]["block_error_rate"] < d["naive_bp_cpp"]["block_error_rate"]'
+          pinforge verify-gross --code bb_72 --noise-model circuit --schedule seamforge-v03-opt --p 0.003 --rounds 6 --shots 100 --seed 20261222 --json > /tmp/bb72_circ.json
+          python -c 'import json; d = json.load(open("/tmp/bb72_circ.json")); assert d["schedule_name"] == "seamforge-v03-opt"; assert d["noiseless_verification"]["noiseless_detector_flips"] == 0'

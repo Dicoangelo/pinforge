@@ -60,9 +60,12 @@ import run_qec_v13_sota as v13  # noqa: E402
 
 from pinforge.crypto import seal_ledger, verify_ledger, verify_ledger_report  # noqa: E402
 from pinforge.missions.qldpc_circuit import (  # noqa: E402
-    DEFAULT_DEPTH7_SCHEDULE,
+    DEPTH7_SCHEDULES,
+    LEGACY_V15_DEPTH7_SCHEDULE,
+    Depth7Schedule,
     bits_to_u64_mask,
     compile_bb_circuit_dem,
+    resolve_depth7_schedule,
     verify_bb_circuit_noiseless,
 )
 from pinforge.native import build_native, native_info  # noqa: E402
@@ -270,9 +273,10 @@ def _run_suite1_gross_z(
     base_seed: int,
     n_stat_workers: int,
     timing_scale: float = 1.0,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
 ) -> dict[str, Any]:
     verif = verify_bb_circuit_noiseless(
-        "gross_144", rounds=12, schedule=DEFAULT_DEPTH7_SCHEDULE, noiseless_shots=1000
+        "gross_144", rounds=12, schedule=cnot_schedule, noiseless_shots=1000
     )
     total_shots = sum(n for _, n in schedule)
     print(
@@ -289,7 +293,9 @@ def _run_suite1_gross_z(
 
     for p, shots in schedule:
         t_cell = time.perf_counter()
-        dem = compile_bb_circuit_dem("gross_144", p, rounds=12, sector="Z", verify_noiseless=False)
+        dem = compile_bb_circuit_dem(
+            "gross_144", p, rounds=12, sector="Z", schedule=cnot_schedule, verify_noiseless=False
+        )
         cseed = v13._cell_seed(base_seed, 14412, p)
         dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=cseed).sample(
             shots, separate_observables=True
@@ -566,6 +572,7 @@ def _run_suite2_gross_xz(
     n_stat_workers: int,
     osd7_probe_shots: int = 5,
     timing_scale: float = 1.0,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
 ) -> dict[str, Any]:
     total_shots = sum(n for _, n in schedule)
     print(
@@ -579,7 +586,9 @@ def _run_suite2_gross_xz(
     for p, shots in schedule:
         t_cell = time.perf_counter()
         t_dem = time.perf_counter()
-        dem = compile_bb_circuit_dem("gross_144", p, rounds=12, sector="XZ", verify_noiseless=False)
+        dem = compile_bb_circuit_dem(
+            "gross_144", p, rounds=12, sector="XZ", schedule=cnot_schedule, verify_noiseless=False
+        )
         dem_s = float(time.perf_counter() - t_dem)
         cseed = v13._cell_seed(base_seed, 14499, p)
         dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=cseed).sample(
@@ -824,11 +833,18 @@ def main() -> int:
     parser.add_argument("--suite2-schedule", type=str, default=None)
     parser.add_argument("--timing-scale", type=float, default=1.0)
     parser.add_argument(
+        "--schedule",
+        choices=tuple(DEPTH7_SCHEDULES.keys()),
+        default="legacy-v15",
+        help="Depth-7 BB CNOT schedule (default: legacy-v15 for exact Receipt #10 reproduction).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=BENCH_DIR / "qec_v14_prestige_results.json",
     )
     args = parser.parse_args()
+    _, cnot_sched = resolve_depth7_schedule(args.schedule)
 
     s1_sched = _parse_schedule(args.suite1_schedule) if args.suite1_schedule else DEFAULT_SUITE1_SCHEDULE
     s2_sched = _parse_schedule(args.suite2_schedule) if args.suite2_schedule else DEFAULT_SUITE2_SCHEDULE
@@ -847,6 +863,7 @@ def main() -> int:
         base_seed=args.base_seed,
         n_stat_workers=args.workers,
         timing_scale=args.timing_scale,
+        cnot_schedule=cnot_sched,
     )
     suite2 = _run_suite2_gross_xz(
         schedule=s2_sched,
@@ -854,6 +871,7 @@ def main() -> int:
         n_stat_workers=args.workers,
         osd7_probe_shots=args.osd7_probe_shots,
         timing_scale=args.timing_scale,
+        cnot_schedule=cnot_sched,
     )
     elapsed_s = float(time.perf_counter() - t_start)
 

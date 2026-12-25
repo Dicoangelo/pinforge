@@ -3,19 +3,32 @@
 Constructs depth-7 CNOT syndrome-extraction circuits with uniform circuit-level
 depolarizing noise for IBM Bivariate Bicycle qLDPC codes:
   - [[72, 12, 6]]   (l=6,  m=6,  144 physical qubits, R=6 rounds)
+  - [[90, 8, 10]]   (l=15, m=3,  180 physical qubits, R=10 rounds)
+  - [[108, 8, 10]]  (l=9,  m=6,  216 physical qubits, R=10 rounds)
   - [[144, 12, 12]] (l=12, m=6,  288 physical qubits, R=12 rounds, "Gross Code")
+  - [[288, 12, 18]] (l=12, m=12, 576 physical qubits, R=18 rounds, "Two-Gross Code")
 
-Both circuits preserve exact pairwise CSS commutation across all 9 (A_p, B_q)
-monomial intersections at every round, yield 0 non-deterministic detectors in
-noiseless `circuit.detector_error_model()`, and encode all k=12 independent
-logical Z observables verified over GF(2):
+As of PinForge v1.6.0, ``DEFAULT_DEPTH7_SCHEDULE`` uses the SeamForge v0.3.0
+Lean-verified ``SEAMFORGE_V03_OPT_SCHEDULE`` (``Pi_hook_TO = 0`` across all 5 BB
+codes, zero mid-circuit ancilla idle, certified circuit distance
+``d_Z = d_X = 6 / 10 / 11`` on ``bb_72 / bb_108 / gross_144``). The original
+v1.2-v1.5 schedule is preserved verbatim as ``LEGACY_V15_DEPTH7_SCHEDULE``
+(``"legacy-v15"``) for exact reproducibility of sealed Receipts #1-#12, alongside
+IBM's exact Nature 2024 schedule ``IBM_BRAVYI_NATURE2024_SCHEDULE``
+(``"ibm-bravyi"``).
+
+All registered schedules preserve exact pairwise CSS commutation across all 9
+(A_p, B_q) monomial intersections at every round, yield 0 non-deterministic
+detectors in noiseless ``circuit.detector_error_model()``, and encode all k
+independent logical Z observables verified over GF(2):
   - H_X @ H_Z.T == 0 (mod 2)
   - H_X @ L_Z.T == 0 (mod 2)
-  - rank([H_Z; L_Z]) == rank(H_Z) + 12 (mod 2)
+  - rank([H_Z; L_Z]) == rank(H_Z) + k (mod 2)
 """
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -30,48 +43,108 @@ from pinforge.missions.qldpc_gross import (
     build_bb_code,
     gf2_rank,
 )
+from pinforge.missions.stim_qec import wilson_ci_95
 
-# Depth-7 CNOT schedule (tX_A, tX_B, tZ_B, tZ_A):
-#   - X-ancillas act in rounds {2..7} on L (A_1, A_2, A_3) and R (B_1, B_2, B_3), idle round 1.
-#   - Z-ancillas act in rounds {1..6} on L (B_1^T, B_2^T, B_3^T) and R (A_1^T, A_2^T, A_3^T), idle round 7.
-#   - Exact cancellation condition: (tX_A[p] < tZ_B[q]) == (tX_B[q] < tZ_A[p]) for all p, q in {0, 1, 2}.
-#   - Zero qubit collisions in every CNOT round 1..7; max DEM hyperedge degree is 8.
-DEFAULT_DEPTH7_SCHEDULE: tuple[
+Depth7Schedule = tuple[
     tuple[int, int, int],
     tuple[int, int, int],
     tuple[int, int, int],
     tuple[int, int, int],
-] = (
+]
+
+# SeamForge v0.3.0 Lean-verified hook-safe optimal depth-7 CNOT schedule (tX_A, tX_B, tZ_B, tZ_A):
+#   - X-ancillas act in rounds {2..7} (idle round 1); Z-ancillas act in rounds {1..6} (idle round 7).
+#   - Zero mid-circuit ancilla idle, zero qubit collisions, exact CSS commutation.
+#   - Pi_hook_TO = 0 across all 5 BB codes; exact circuit distance d_Z = d_X = 6 / 8 / 10 / 11
+#     on bb_72 / bb_90 / bb_108 / gross_144.
+SEAMFORGE_V03_OPT_SCHEDULE: Depth7Schedule = (
+    (4, 3, 5),  # X-check -> L via A_1, A_2, A_3
+    (6, 7, 2),  # X-check -> R via B_1, B_2, B_3
+    (2, 1, 6),  # L -> Z-check via B_1^T, B_2^T, B_3^T
+    (3, 4, 5),  # R -> Z-check via A_1^T, A_2^T, A_3^T
+)
+
+# Exact IBM Bravyi et al. (Nature 2024, arXiv:2308.07915) depth-7 schedule:
+#   - Zero mid-circuit ancilla idle (X idle round 1, Z idle round 7), Pi_hook_TO = 0 on all 5 codes.
+#   - Certified circuit distance d_Z = d_X = 6 / 8 / 8 / 10 on bb_72 / bb_90 / bb_108 / gross_144.
+IBM_BRAVYI_NATURE2024_SCHEDULE: Depth7Schedule = (
+    (6, 2, 7),  # X-check -> L via A_1, A_2, A_3
+    (4, 3, 5),  # X-check -> R via B_1, B_2, B_3
+    (3, 4, 5),  # L -> Z-check via B_1^T, B_2^T, B_3^T
+    (1, 6, 2),  # R -> Z-check via A_1^T, A_2^T, A_3^T
+)
+
+# Legacy PinForge v1.2-v1.5 default depth-7 CNOT schedule:
+#   - Preserved verbatim for 100% reproducibility of sealed Receipts #1-#12.
+#   - Note: suffers weight-2 hook collapse (d_Z = d_X = 3 / 8 / 7 / 6 on bb_72 / bb_90 / bb_108 / gross_144).
+LEGACY_V15_DEPTH7_SCHEDULE: Depth7Schedule = (
     (2, 4, 6),  # X-check -> L via A_1, A_2, A_3
     (3, 5, 7),  # X-check -> R via B_1, B_2, B_3
     (5, 3, 1),  # L -> Z-check via B_1^T, B_2^T, B_3^T
     (6, 4, 2),  # R -> Z-check via A_1^T, A_2^T, A_3^T
 )
 
-# Alternate block-interleaved depth-7 schedule kept for reference / ablation.
-BLOCK_DEPTH7_SCHEDULE: tuple[
-    tuple[int, int, int],
-    tuple[int, int, int],
-    tuple[int, int, int],
-    tuple[int, int, int],
-] = (
+# Alternate block-interleaved depth-7 schedule kept for reference / ablation (d_Z = d_X = 6 / 8 / 8 / 8).
+BLOCK_DEPTH7_SCHEDULE: Depth7Schedule = (
     (2, 6, 7),
     (3, 4, 5),
     (3, 4, 5),
     (6, 1, 2),
 )
 
+# Recommended default schedule for fresh PinForge v1.6.0 circuit generation.
+DEFAULT_DEPTH7_SCHEDULE: Depth7Schedule = SEAMFORGE_V03_OPT_SCHEDULE
 
-def verify_depth7_schedule(
-    sched: tuple[
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-    ]
-) -> dict[str, Any]:
+DEPTH7_SCHEDULES: dict[str, Depth7Schedule] = {
+    "seamforge-v03-opt": SEAMFORGE_V03_OPT_SCHEDULE,
+    "ibm-bravyi": IBM_BRAVYI_NATURE2024_SCHEDULE,
+    "legacy-v15": LEGACY_V15_DEPTH7_SCHEDULE,
+    "block": BLOCK_DEPTH7_SCHEDULE,
+}
+
+_DEPTH7_SCHEDULE_ALIASES: dict[str, str] = {
+    "default": "seamforge-v03-opt",
+    "seamforge-v03-opt": "seamforge-v03-opt",
+    "seamforge-v03": "seamforge-v03-opt",
+    "v03-opt": "seamforge-v03-opt",
+    "ibm-bravyi": "ibm-bravyi",
+    "ibm-bravyi-nature2024": "ibm-bravyi",
+    "bravyi": "ibm-bravyi",
+    "legacy-v15": "legacy-v15",
+    "v15": "legacy-v15",
+    "block": "block",
+}
+
+
+def resolve_depth7_schedule(schedule: Depth7Schedule | str) -> tuple[str, Depth7Schedule]:
+    """Resolve a canonical schedule name, alias, or raw 4-tuple into ``(name, schedule)``."""
+    if isinstance(schedule, str):
+        key = schedule.strip().lower().replace("_", "-")
+        canonical = _DEPTH7_SCHEDULE_ALIASES.get(key)
+        if canonical is None:
+            valid = ", ".join(sorted(DEPTH7_SCHEDULES))
+            raise ValueError(f"Unknown depth-7 BB schedule {schedule!r}; expected one of: {valid}")
+        return canonical, DEPTH7_SCHEDULES[canonical]
+
+    norm = tuple(tuple(int(step) for step in blk) for blk in schedule)
+    if len(norm) != 4 or any(len(blk) != 3 for blk in norm):
+        raise ValueError("Depth-7 schedule must be a 4-tuple of 3-tuples (tX_A, tX_B, tZ_B, tZ_A).")
+    sched_typed: Depth7Schedule = (
+        (norm[0][0], norm[0][1], norm[0][2]),
+        (norm[1][0], norm[1][1], norm[1][2]),
+        (norm[2][0], norm[2][1], norm[2][2]),
+        (norm[3][0], norm[3][1], norm[3][2]),
+    )
+    for name, reg_sched in DEPTH7_SCHEDULES.items():
+        if sched_typed == reg_sched:
+            return name, sched_typed
+    return "custom", sched_typed
+
+
+def verify_depth7_schedule(sched: Depth7Schedule | str) -> dict[str, Any]:
     """Algebraically verify depth-7 CNOT disjointness and CSS commutation."""
-    t_xa, t_xb, t_zb, t_za = sched
+    sched_name, resolved = resolve_depth7_schedule(sched)
+    t_xa, t_xb, t_zb, t_za = resolved
     x_rounds = set(t_xa) | set(t_xb)
     z_rounds = set(t_zb) | set(t_za)
     if len(t_xa) != 3 or len(t_xb) != 3 or len(t_zb) != 3 or len(t_za) != 3:
@@ -97,6 +170,7 @@ def verify_depth7_schedule(
 
     return {
         "valid": True,
+        "schedule_name": sched_name,
         "depth_cnot": 7,
         "t_x_a": list(t_xa),
         "t_x_b": list(t_xb),
@@ -144,12 +218,7 @@ def build_bb_memory_circuit(
     p: float,
     *,
     rounds: int | None = None,
-    schedule: tuple[
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-    ] = DEFAULT_DEPTH7_SCHEDULE,
+    schedule: Depth7Schedule | str = DEFAULT_DEPTH7_SCHEDULE,
     basis: str = "Z",
 ) -> stim.Circuit:
     """Build exact depth-7 CNOT Stim circuit for IBM BB qLDPC Z-memory.
@@ -164,7 +233,8 @@ def build_bb_memory_circuit(
         raise ValueError(f"Only Z-memory basis is currently implemented, got {basis!r}")
     if p < 0.0 or p >= 0.5:
         raise ValueError(f"Noise probability p must be in [0, 0.5), got {p}")
-    verify_depth7_schedule(schedule)
+    _, resolved_sched = resolve_depth7_schedule(schedule)
+    verify_depth7_schedule(resolved_sched)
 
     code: BivariateBicycleCode = build_bb_code(code_name)
     r_count = int(code.d_claimed if rounds is None else rounds)
@@ -180,7 +250,7 @@ def build_bb_memory_circuit(
     all_q = list(range(4 * lm))
 
     a_map, at_map, b_map, bt_map = _monomial_perm_maps(code_name)
-    t_xa, t_xb, t_zb, t_za = schedule
+    t_xa, t_xb, t_zb, t_za = resolved_sched
     layer_ops: dict[int, list[tuple[str, int]]] = {step: [] for step in range(1, 8)}
     for idx, step in enumerate(t_xa):
         layer_ops[step].append(("XA", idx))
@@ -337,16 +407,12 @@ def verify_bb_circuit_noiseless(
     code_name: str,
     *,
     rounds: int | None = None,
-    schedule: tuple[
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-    ] = DEFAULT_DEPTH7_SCHEDULE,
+    schedule: Depth7Schedule | str = DEFAULT_DEPTH7_SCHEDULE,
     noiseless_shots: int = 1000,
     seed: int = 2026,
 ) -> dict[str, Any]:
     """Verify exact GF(2) independence, noiseless DEM determinism, and 0 flips."""
+    sched_name, resolved_sched = resolve_depth7_schedule(schedule)
     code = build_bb_code(code_name)
     r_count = int(code.d_claimed if rounds is None else rounds)
     hz_rank = int(code.rank_Z)
@@ -362,7 +428,7 @@ def verify_bb_circuit_noiseless(
             f"{code_name}: rank([H_Z; L_Z])={stacked_rank} != rank(H_Z)+{code.k}={hz_rank + code.k}"
         )
 
-    c0 = build_bb_memory_circuit(code_name, 0.0, rounds=r_count, schedule=schedule)
+    c0 = build_bb_memory_circuit(code_name, 0.0, rounds=r_count, schedule=resolved_sched)
     # Raises ValueError immediately if any detector or observable is non-deterministic.
     dem0 = c0.detector_error_model()
     dets0, obs0 = c0.compile_detector_sampler(seed=int(seed)).sample(
@@ -380,6 +446,7 @@ def verify_bb_circuit_noiseless(
     return {
         "code": code_name,
         "label": code.label,
+        "schedule_name": sched_name,
         "rounds": r_count,
         "num_qubits": int(c0.num_qubits),
         "num_detectors": int(c0.num_detectors),
@@ -403,12 +470,7 @@ def compile_bb_circuit_dem(
     *,
     rounds: int | None = None,
     sector: str = "Z",
-    schedule: tuple[
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-        tuple[int, int, int],
-    ] = DEFAULT_DEPTH7_SCHEDULE,
+    schedule: Depth7Schedule | str = DEFAULT_DEPTH7_SCHEDULE,
     verify_noiseless: bool = True,
     noiseless_shots: int = 1000,
 ) -> CompiledBBCircuitDEM:
@@ -425,18 +487,19 @@ def compile_bb_circuit_dem(
     """
     if sector not in ("Z", "XZ"):
         raise ValueError(f"sector must be 'Z' or 'XZ', got {sector!r}")
+    _, resolved_sched = resolve_depth7_schedule(schedule)
     code = build_bb_code(code_name)
     r_count = int(code.d_claimed if rounds is None else rounds)
-    sched_info = verify_depth7_schedule(schedule)
+    sched_info = verify_depth7_schedule(resolved_sched)
     verif = (
         verify_bb_circuit_noiseless(
-            code_name, rounds=r_count, schedule=schedule, noiseless_shots=noiseless_shots
+            code_name, rounds=r_count, schedule=resolved_sched, noiseless_shots=noiseless_shots
         )
         if verify_noiseless
         else {}
     )
 
-    circ = build_bb_memory_circuit(code_name, float(p), rounds=r_count, schedule=schedule)
+    circ = build_bb_memory_circuit(code_name, float(p), rounds=r_count, schedule=resolved_sched)
     dem_full = circ.detector_error_model(decompose_errors=False).flattened()
     full_n_det = int(circ.num_detectors)
     full_n_err = int(dem_full.num_errors)
@@ -597,13 +660,133 @@ def bits_to_u64_mask(bits: np.ndarray) -> np.ndarray:
     return mask
 
 
+def run_live_bb_circuit_verification(
+    code_name: str = "gross_144",
+    p: float = 0.003,
+    shots: int = 500,
+    *,
+    rounds: int | None = None,
+    schedule: Depth7Schedule | str = DEFAULT_DEPTH7_SCHEDULE,
+    seed: int = 20261222,
+    n_threads: int = 8,
+) -> dict[str, Any]:
+    """Run live circuit-level depth-7 BB qLDPC verification using native C++17 PFv13-Fast."""
+    from pinforge.native import cpp_available, relay_bp_ensemble_osd_v13_batch
+
+    if not cpp_available():
+        raise RuntimeError("Native C++17 cavity_core library is required for BB circuit decoding.")
+
+    sched_name, resolved_sched = resolve_depth7_schedule(schedule)
+    code = build_bb_code(code_name)
+    r_count = int(code.d_claimed if rounds is None else rounds)
+    dem = compile_bb_circuit_dem(
+        code_name,
+        float(p),
+        rounds=r_count,
+        sector="Z",
+        schedule=resolved_sched,
+        verify_noiseless=True,
+        noiseless_shots=200,
+    )
+    dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=int(seed)).sample(
+        int(shots), separate_observables=True
+    )
+    dets_z = np.ascontiguousarray(dets_all[:, dem.detector_indices], dtype=np.uint8)
+    true_m = bits_to_u64_mask(obs_all)
+
+    t0 = time.perf_counter()
+    pred_m, status, stats = relay_bp_ensemble_osd_v13_batch(
+        dets_z,
+        dem.n_det,
+        dem.n_err,
+        dem.prior_llr,
+        dem.obs_mask,
+        dem.c_ptr,
+        dem.c_idx,
+        dem.edge_v,
+        dem.v_cptr,
+        dem.v_checks,
+        H_cols_bp=dem.H_cols_bp,
+        max_rank=dem.n_det,
+        base_order=dem.base_order,
+        n_legs=24,
+        leg0_iters=30,
+        leg_iters=24,
+        max_solutions=3,
+        scale=1.0,
+        damping=0.0,
+        gamma0=0.10,
+        gamma_low=-0.24,
+        gamma_high=0.66,
+        in_iter_mem=True,
+        energy_gate=999.0,
+        dirty_eps=0.05,
+        llr_clip=30.0,
+        use_osd_fallback=True,
+        osd_cs_order=24,
+        osd_cs_max_weight=4,
+        osd_rank_mode=1,
+        low_wt_thresh=0,
+        conv0_extra_legs=6,
+        seed=int(seed),
+        n_threads=int(n_threads),
+    )
+    us_per_shot = float((time.perf_counter() - t0) * 1e6 / max(int(shots), 1))
+    diff_m = true_m ^ pred_m
+    n_err = int(np.sum(diff_m != 0))
+    p_l = float(n_err / max(int(shots), 1))
+    lo, hi = wilson_ci_95(n_err, int(shots))
+    exact_syn_rate = float(np.mean(status > 0))
+    bp_conv_rate = float(
+        (stats["n_trivial"] + stats["n_leg0_conv"] + stats["n_relay_conv"]) / max(int(shots), 1)
+    )
+    return {
+        "code": code_name,
+        "label": code.label,
+        "noise_model": "circuit",
+        "sector": "Z",
+        "schedule_name": sched_name,
+        "schedule_info": dem.schedule_info,
+        "rounds": r_count,
+        "p": float(p),
+        "shots": int(shots),
+        "seed": int(seed),
+        "n_det": dem.n_det,
+        "n_err": dem.n_err,
+        "n_obs": dem.n_obs,
+        "noiseless_verification": dem.verification,
+        "code_info": code.summary(),
+        "pinforge_cavity_cpp": {
+            "errors": n_err,
+            "shots": int(shots),
+            "block_error_rate": p_l,
+            "wilson_95_ci": [lo, hi],
+            "exact_syndrome_rate": exact_syn_rate,
+            "bp_convergence_rate": bp_conv_rate,
+            "osd_fallback_fraction": float(stats["n_osd_called"] / max(int(shots), 1)),
+            "latency_us_per_shot": us_per_shot,
+            "n_threads": int(n_threads),
+            "backend": f"cpp17_v13_fast_{int(n_threads)}t",
+            "diagnostics": stats,
+        },
+    }
+
+
 __all__ = [
     "BLOCK_DEPTH7_SCHEDULE",
     "CompiledBBCircuitDEM",
     "DEFAULT_DEPTH7_SCHEDULE",
+    "DEPTH7_SCHEDULES",
+    "Depth7Schedule",
+    "IBM_BRAVYI_NATURE2024_SCHEDULE",
+    "LEGACY_V15_DEPTH7_SCHEDULE",
+    "SEAMFORGE_V03_OPT_SCHEDULE",
     "bits_to_u64_mask",
     "build_bb_memory_circuit",
     "compile_bb_circuit_dem",
+    "resolve_depth7_schedule",
+    "run_live_bb_circuit_verification",
     "verify_bb_circuit_noiseless",
     "verify_depth7_schedule",
+    "z_sector_detector_indices",
 ]

@@ -59,9 +59,12 @@ if str(ROOT) not in sys.path:
 
 from pinforge.crypto import seal_ledger, verify_ledger, verify_ledger_report  # noqa: E402
 from pinforge.missions.qldpc_circuit import (  # noqa: E402
-    DEFAULT_DEPTH7_SCHEDULE,
+    DEPTH7_SCHEDULES,
+    LEGACY_V15_DEPTH7_SCHEDULE,
+    Depth7Schedule,
     bits_to_u64_mask,
     compile_bb_circuit_dem,
+    resolve_depth7_schedule,
     verify_bb_circuit_noiseless,
 )
 from pinforge.missions.stim_qec import (  # noqa: E402
@@ -340,9 +343,10 @@ def _run_bb_suite(
     *,
     include_relay_s5: bool = True,
     n_stat_workers: int = 8,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
 ) -> dict[str, Any]:
     verif = verify_bb_circuit_noiseless(
-        code_name, rounds=rounds, schedule=DEFAULT_DEPTH7_SCHEDULE, noiseless_shots=1000
+        code_name, rounds=rounds, schedule=cnot_schedule, noiseless_shots=1000
     )
     print(
         f"\n[verify] {verif['label']} R={rounds} | qubits={verif['num_qubits']} "
@@ -365,7 +369,7 @@ def _run_bb_suite(
 
     for p in error_rates:
         dem = compile_bb_circuit_dem(
-            code_name, p, rounds=rounds, sector="Z", verify_noiseless=False
+            code_name, p, rounds=rounds, sector="Z", schedule=cnot_schedule, verify_noiseless=False
         )
         cseed = _cell_seed(base_seed, rounds * 100 + len(code_name), p)
         dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=cseed).sample(
@@ -675,10 +679,16 @@ def _run_surface_suite(
     }
 
 
-def _run_joint_xz_sanity_check(base_seed: int, shots: int = 200) -> dict[str, Any]:
+def _run_joint_xz_sanity_check(
+    base_seed: int,
+    shots: int = 200,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
+) -> dict[str, Any]:
     """Verify full coupled X+Z circuit-level DEM (`432 x 16,308`) head-to-head."""
     print(f"\n=== Suite D: Joint X+Z coupled DEM [[72,12,6]] R=6 p=0.003 ({shots} shots) ===", flush=True)
-    dem = compile_bb_circuit_dem("bb_72", 0.003, rounds=6, sector="XZ", verify_noiseless=False)
+    dem = compile_bb_circuit_dem(
+        "bb_72", 0.003, rounds=6, sector="XZ", schedule=cnot_schedule, verify_noiseless=False
+    )
     dets, obs = dem.circuit.compile_detector_sampler(seed=base_seed + 77).sample(
         shots, separate_observables=True
     )
@@ -767,10 +777,16 @@ def _run_joint_xz_sanity_check(base_seed: int, shots: int = 200) -> dict[str, An
     return out
 
 
-def _run_v12_ablation(base_seed: int, shots: int = 2000) -> dict[str, Any]:
+def _run_v12_ablation(
+    base_seed: int,
+    shots: int = 2000,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
+) -> dict[str, Any]:
     """Isolate gains from per-iteration disordered memory-BP and ensemble OSD-CS."""
     print(f"\n=== Suite E: v1.2 Ablation on [[72,12,6]] R=6 p=0.005 ({shots} shots) ===", flush=True)
-    dem = compile_bb_circuit_dem("bb_72", 0.005, rounds=6, sector="Z", verify_noiseless=False)
+    dem = compile_bb_circuit_dem(
+        "bb_72", 0.005, rounds=6, sector="Z", schedule=cnot_schedule, verify_noiseless=False
+    )
     dets, obs = dem.circuit.compile_detector_sampler(seed=base_seed + 555).sample(
         shots, separate_observables=True
     )
@@ -859,11 +875,18 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--no-relay-s5-gross", action="store_true")
     parser.add_argument(
+        "--schedule",
+        choices=tuple(DEPTH7_SCHEDULES.keys()),
+        default="legacy-v15",
+        help="Depth-7 BB CNOT schedule (default: legacy-v15 for exact Receipt #5 reproduction).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=Path(__file__).resolve().parent / "qec_sota_v12_results.json",
     )
     args = parser.parse_args()
+    _, cnot_sched = resolve_depth7_schedule(args.schedule)
 
     t_start = time.perf_counter()
     if build_native(force=False) is None:
@@ -879,6 +902,7 @@ def main() -> int:
         base_seed=args.seed,
         include_relay_s5=True,
         n_stat_workers=args.workers,
+        cnot_schedule=cnot_sched,
     )
     suite_b = _run_bb_suite(
         "gross_144",
@@ -888,6 +912,7 @@ def main() -> int:
         base_seed=args.seed + 10_000,
         include_relay_s5=not args.no_relay_s5_gross,
         n_stat_workers=args.workers,
+        cnot_schedule=cnot_sched,
     )
     suite_c = _run_surface_suite(
         distances=(5, 7),
@@ -896,8 +921,12 @@ def main() -> int:
         base_seed=args.seed + 20_000,
         n_stat_workers=args.workers,
     )
-    suite_d = _run_joint_xz_sanity_check(args.seed + 30_000, shots=args.xz_shots)
-    suite_e = _run_v12_ablation(args.seed + 40_000, shots=args.ablation_shots)
+    suite_d = _run_joint_xz_sanity_check(
+        args.seed + 30_000, shots=args.xz_shots, cnot_schedule=cnot_sched
+    )
+    suite_e = _run_v12_ablation(
+        args.seed + 40_000, shots=args.ablation_shots, cnot_schedule=cnot_sched
+    )
     elapsed_s = float(time.perf_counter() - t_start)
 
     payload: dict[str, Any] = {

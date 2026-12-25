@@ -1,4 +1,4 @@
-"""Unified command-line interface for PinForge v1.5.0."""
+"""Unified command-line interface for PinForge v1.6.0."""
 
 from __future__ import annotations
 
@@ -501,6 +501,35 @@ def _cmd_verify_qec(args: argparse.Namespace) -> int:
 
 
 def _cmd_verify_gross(args: argparse.Namespace) -> int:
+    if args.noise_model == "circuit":
+        from pinforge.missions.qldpc_circuit import run_live_bb_circuit_verification
+
+        res = run_live_bb_circuit_verification(
+            code_name=args.code,
+            p=args.p,
+            shots=args.shots,
+            rounds=args.rounds,
+            schedule=args.schedule,
+            seed=args.seed,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+            return 0
+        pf = res["pinforge_cavity_cpp"]
+        nv = res["noiseless_verification"]
+        print(
+            f"PinForge Live IBM Bivariate Bicycle Circuit-Level Verification\n"
+            f"  code={res['label']} ({res['code']}) | model=circuit "
+            f"(R={res['rounds']}, sector={res['sector']}) | schedule={res['schedule_name']} "
+            f"| p={res['p']} | shots={res['shots']} | seed={res['seed']}\n"
+            f"  DEM={res['n_det']}x{res['n_err']} | k={res['n_obs']} | "
+            f"noiseless_flips={nv['noiseless_detector_flips']}/{nv['noiseless_observable_flips']}\n"
+            f"  PinForge-Cavity (PFv13-Fast): block p_L={pf['block_error_rate']:.5f} "
+            f"({pf['errors']}/{pf['shots']}) | exact_syn={pf['exact_syndrome_rate']:.4f} | "
+            f"bp_conv={pf['bp_convergence_rate']:.4f} | {pf['latency_us_per_shot']:.1f} us/shot"
+        )
+        return 0
+
     from pinforge.missions.qldpc_gross import run_live_gross_code_comparison
 
     res = run_live_gross_code_comparison(
@@ -682,7 +711,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pinforge",
-        description="PinForge v1.2.0: Autonomous cross-silo R&D compiler and verifier.",
+        description="PinForge v1.6.0: Autonomous cross-silo R&D compiler and verifier.",
     )
     parser.add_argument("--version", action="version", version=f"pinforge {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -721,12 +750,26 @@ def build_parser() -> argparse.ArgumentParser:
         "verify-gross",
         help="Run live native C++17 decoding on IBM Nature 2024 BB qLDPC codes.",
     )
-    p_g.add_argument("--code", choices=("gross_144", "bb_72"), default="gross_144")
+    p_g.add_argument(
+        "--code",
+        choices=("bb_72", "bb_90", "bb_108", "gross_144", "two_gross_288"),
+        default="gross_144",
+    )
     p_g.add_argument("--p", type=float, default=0.03)
     p_g.add_argument("--shots", type=int, default=3000)
     p_g.add_argument("--seed", type=int, default=20261222)
-    p_g.add_argument("--noise-model", choices=("code_capacity", "phenomenological"), default="code_capacity")
+    p_g.add_argument(
+        "--noise-model",
+        choices=("code_capacity", "phenomenological", "circuit"),
+        default="code_capacity",
+    )
     p_g.add_argument("--rounds", type=int, default=6)
+    p_g.add_argument(
+        "--schedule",
+        choices=("seamforge-v03-opt", "ibm-bravyi", "legacy-v15", "block"),
+        default="seamforge-v03-opt",
+        help="Depth-7 BB CNOT schedule for --noise-model circuit (use legacy-v15 for v1.5 receipts).",
+    )
     p_g.add_argument("--json", action="store_true")
     p_g.set_defaults(func=_cmd_verify_gross)
 

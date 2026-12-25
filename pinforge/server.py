@@ -1,4 +1,4 @@
-"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.5.0."""
+"""Pure-stdlib live HTTP/JSON API server for PinForge Studio v1.6.0."""
 
 from __future__ import annotations
 

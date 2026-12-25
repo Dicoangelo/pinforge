@@ -1,10 +1,10 @@
-# PinForge v1.5.0
+# PinForge v1.6.0
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25546559-a855f7?style=for-the-badge&logo=zenodo&logoColor=white&labelColor=0d1117)](https://doi.org/10.5281/zenodo.25546559)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00d9ff?style=for-the-badge&labelColor=0d1117)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0001--6291--7311-A6CE39?style=for-the-badge&logo=orcid&logoColor=white&labelColor=0d1117)](https://orcid.org/0009-0001-6291-7311)
 
-**Autonomous Cross-Silo R&D Compiler with Zero-Retuning IBM Two-Gross `[[288,12,18]]` Dominance (`7/1,500` vs `IBM RB5 158/1,500` = `-95.6%`, `3.45x` 1T / `17.0x` 8T; `-91.4%` vs `LSD-0` at `1.55x` 1T; `31.4x` faster than `OSD-7` probe), `[[144,12,12]]` Gross SOTA (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs `RB5` at `10,000` shots; `67,608`-col coupled `X+Z` `-95.2%`), Live NVIDIA `A100-SXM4-40GB` Full Native `BF16` `Qwen2.5-7B-Instruct` (`4K-16K`, `10/10` 4K & 8K 2-Bit Passkey NIAH, `-46.6%` 4-Bit KL & 2-Bit PPL/KL win vs `KVQuant-1%-Sparse` at 8K, `22.9 ms` 16K Triton CUDA), `101x` Apple MLX Metal Shader, and 12 Cryptographically Sealed Ledgers.**
+**Autonomous Cross-Silo R&D Compiler with SeamForge v0.3.0 Lean-Verified Hook-Safe Depth-7 BB Schedule (`SEAMFORGE_V03_OPT`, `d_Z = d_X = 6/10/11`, `Pi_hook_TO = 0` on all 5 BB codes, `1.27x-5.90x` `p_L` reduction across 1,350,000 live shots under uniform depolarizing & SI1000 noise), Zero-Retuning IBM Two-Gross `[[288,12,18]]` Dominance (`7/1,500` vs `IBM RB5 158/1,500` = `-95.6%`, `3.45x` 1T / `17.0x` 8T), `[[144,12,12]]` Gross SOTA (`-44.1%` vs `BP+OSD-7`, `-43.2%` vs `RB5` at `10,000` shots), Live NVIDIA `A100-SXM4-40GB` Full Native `BF16` `Qwen2.5-7B-Instruct` (`4K-16K`, `10/10` 2-Bit Passkey NIAH), `101x` Apple MLX Metal Shader, and 12 Cryptographically Sealed Ledgers.**
 
 PinForge runs a four-stage scientific evolution loop that mines disjoint-silo mechanisms from outside fields, rejects near-duplicate parameter tweaks, explores a curvature-repelled Pareto shell under strict feasibility gates, evaluates the validation winner **once** on unseen held-out data, and seals every receipt with pure-stdlib RFC 8032 **Ed25519** signatures and RFC 6962 **SHA-256 Merkle** roots.
 
@@ -31,6 +31,7 @@ pinforge verify-qec --backend cpp --turbo --distance 5 --p 0.005 --shots 10000
 
 # 2. Live IBM Nature 2024 Gross Code [[144,12,12]] decoding in < 1 second (100% C++17)
 pinforge verify-gross --code gross_144 --p 0.03 --shots 3000
+pinforge verify-gross --code bb_72 --noise-model circuit --schedule seamforge-v03-opt --p 0.003 --rounds 6 --shots 500
 
 # 3. Live 16x vector / KV-cache compression head-to-head (exact packed uint8 bytes)
 pinforge verify-quant --ratio 16 --n-vectors 4000
@@ -58,6 +59,26 @@ pinforge forge --mission rosenbrock --generations 4 --pop-size 6 --out ledger.pi
 # 7. Launch the offline 6-workspace Black Amethyst Web Studio (serves both PDFs via /papers/<name>)
 pinforge serve --host 127.0.0.1 --port 8767
 ```
+
+---
+
+## What's New in v1.6.0: SeamForge v0.3.0 Hook-Safe Depth-7 BB Schedule (`d_Z = d_X = 6/10/11`)
+
+An algebraic audit with SeamForge v0.3.0 (Lean-verified time-ordered hook predicate `Pi_hook_TO = 0`) found that PinForge's original v1.2-v1.5 depth-7 Bivariate Bicycle schedule `((2,4,6),(3,5,7),(5,3,1),(6,4,2))` suffered weight-2 hook distance collapse (`d_Z = d_X = 3 / 7 / 6` on `[[72,12,6]] / [[108,8,10]] / [[144,12,12]]`). PinForge v1.6.0 back-ports the hook-safe schedule registry into `pinforge/missions/qldpc_circuit.py` without breaking any prior receipts:
+
+| Registry Name / CLI `--schedule` | Schedule `(tX_A, tX_B, tZ_B, tZ_A)` | `Pi_hook_TO = 0` (5 BB Codes) | Exact `d_Z = d_X` (`72 / 108 / 144`) | Role in v1.6.0 |
+| --- | --- | --- | --- | --- |
+| **`seamforge-v03-opt`** (`SEAMFORGE_V03_OPT_SCHEDULE`) | `((4,3,5),(6,7,2),(2,1,6),(3,4,5))` | **5/5 PASS** (zero mid-circuit idle) | **`6 / 10 / 11`** | **New `DEFAULT_DEPTH7_SCHEDULE`** |
+| **`ibm-bravyi`** (`IBM_BRAVYI_NATURE2024_SCHEDULE`) | `((6,2,7),(4,3,5),(3,4,5),(1,6,2))` | **5/5 PASS** (zero mid-circuit idle) | `6 / 8 / 10` | Exact Bravyi et al. *Nature* 2024 baseline |
+| **`legacy-v15`** (`LEGACY_V15_DEPTH7_SCHEDULE`) | `((2,4,6),(3,5,7),(5,3,1),(6,4,2))` | fails on `72 / 108 / 144` | `3 / 7 / 6` | Preserved verbatim for **Receipts #1-#12** (`12/12 VALID`) |
+| **`block`** (`BLOCK_DEPTH7_SCHEDULE`) | `((2,6,7),(3,4,5),(3,4,5),(6,1,2))` | 5/5 PASS | `6 / 8 / 8` | Reference ablation schedule |
+
+Across **1,350,000 live C++17 `PinForge-CavityOSD` (`PFv13-Fast`) shots** in a strictly identical synchronized measure-and-reset layout under both uniform circuit-level depolarizing noise and Gidney SI1000 superconducting noise, eliminating hook collapse cuts logical block error `p_L` by **`1.27x-5.90x`** relative to `LEGACY_V15_DEPTH7_SCHEDULE` (`1.28x-3.93x` for `SEAMFORGE_V03_OPT`, up to `5.90x` for `IBM_BRAVYI_NATURE2024` at `[[72,12,6]] p=0.001` uniform):
+
+- **`[[72,12,6]] R=6`:** Uniform `p=0.001` (`30,000` shots) `59 -> 15` (**`3.93x`**, `p=2.51e-7`; Bravyi `10`, **`5.90x`**); Uniform `p=0.002` (`20,000` shots) `260 -> 130` (**`2.00x`**, `p=3.48e-11`); SI1000 `p=0.001` (`30,000` shots) `110 -> 44` (**`2.50x`**, `p=1.01e-7`); SI1000 `p=0.002` (`20,000` shots) `527 -> 387` (**`1.36x`**, `p=3.17e-6`).
+- **`[[108,8,10]] R=10` (`25,000` shots/regime):** Uniform `p=0.003` `189 -> 115` (**`1.64x`**, `p=2.45e-5`; `1.27x` lower than Bravyi `146`, `p=0.062` n.s.); SI1000 `p=0.003` `915 -> 665` (**`1.38x`**, `p=1.79e-10`).
+- **`[[144,12,12]] R=12` Gross Code:** Uniform `p=0.003` (`20,000` shots) `79 -> 49` (**`1.61x`**, `p=9.97e-3`); Uniform `p=0.004` (`15,000` shots) `594 -> 442` (**`1.34x`**, `p=1.73e-6`); SI1000 `p=0.003` (`20,000` shots) `565 -> 443` (**`1.28x`**, `p=1.11e-4`); SI1000 `p=0.002` (`20,000` shots) `27 -> 18` (`1.50x`, `p=0.232` n.s.).
+- **Honest disclosure:** At finite `p`, `SEAMFORGE_V03_OPT` and `IBM_BRAVYI_NATURE2024` are statistically tied across all 10 regimes (`p >= 0.062`), while `SEAMFORGE_V03_OPT` strictly improves certified circuit distance on `[[108,8,10]]` (`10` vs `8`) and `[[144,12,12]]` (`11` vs `10`). All historical v1.2-v1.5 benchmark scripts default to `--schedule legacy-v15` so Receipts #1-#12 remain bit-for-bit reproducible.
 
 ---
 
@@ -353,7 +374,7 @@ Pure-stdlib HTTP server (`pinforge/server.py`) and zero-CDN Black Amethyst UI (`
 | `pinforge missions [--json]` | Show missions plus live `stim`, `pymatching`, `numba`, `cpp17_turbo`, `qwen_sealed`, `live_index`, and arXiv status |
 | `pinforge forge --mission <stim_qec\|vector_quant\|rosenbrock> ...` | Run 4-stage compiler and emit a sealed report |
 | `pinforge verify-qec [--distance 3\|5\|7\|9 --backend auto\|cpp\|numba --turbo --p 0.005 --shots 10000]` | Live Google `stim` + `pymatching` head-to-head |
-| `pinforge verify-gross [--code gross_144\|bb_72 --noise-model code_capacity\|phenomenological --p 0.03 --shots 3000]` | Live native C++17 IBM Bivariate Bicycle qLDPC decoding |
+| `pinforge verify-gross [--code bb_72\|bb_90\|bb_108\|gross_144\|two_gross_288 --noise-model code_capacity\|phenomenological\|circuit --schedule seamforge-v03-opt\|ibm-bravyi\|legacy-v15\|block --p 0.03 --shots 3000]` | Live native C++17 IBM Bivariate Bicycle qLDPC decoding (code-capacity, phenomenological, or depth-7 circuit-level) |
 | `pinforge verify-quant [--ratio 8\|16\|32 --n-vectors 4000 --dim 256]` | Live byte-matched vector compression head-to-head |
 | `pinforge search "<query>" [--top-k 8 --index 16x\|32x --json]` | Live search over local `~/.local/share/pinforge/antigravity_*.pfidx` |
 | `pinforge verify-ledger <path>` | Verify Ed25519 + RFC 6962 Merkle integrity (exit `0` valid, `1` invalid/tampered) |

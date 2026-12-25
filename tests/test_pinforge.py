@@ -1,4 +1,4 @@
-"""Deterministic test suite for PinForge v1.5.0."""
+"""Deterministic test suite for PinForge v1.6.0."""
 
 from __future__ import annotations
 
@@ -632,6 +632,152 @@ def test_qldpc_circuit_depth7_noiseless_dem(code_name: str, rounds: int) -> None
     dem = compile_bb_circuit_dem(code_name, p=0.003, rounds=rounds, sector="Z")
     assert dem.n_obs == 12
     assert dem.n_det > 0 and dem.n_err > 0
+    assert dem.schedule_info["schedule_name"] == "seamforge-v03-opt"
+
+
+def test_qldpc_v16_schedule_registry_and_defaults() -> None:
+    from pinforge.missions.qldpc_circuit import (
+        BLOCK_DEPTH7_SCHEDULE,
+        DEFAULT_DEPTH7_SCHEDULE,
+        DEPTH7_SCHEDULES,
+        IBM_BRAVYI_NATURE2024_SCHEDULE,
+        LEGACY_V15_DEPTH7_SCHEDULE,
+        SEAMFORGE_V03_OPT_SCHEDULE,
+        resolve_depth7_schedule,
+        verify_depth7_schedule,
+    )
+
+    assert SEAMFORGE_V03_OPT_SCHEDULE == ((4, 3, 5), (6, 7, 2), (2, 1, 6), (3, 4, 5))
+    assert IBM_BRAVYI_NATURE2024_SCHEDULE == ((6, 2, 7), (4, 3, 5), (3, 4, 5), (1, 6, 2))
+    assert LEGACY_V15_DEPTH7_SCHEDULE == ((2, 4, 6), (3, 5, 7), (5, 3, 1), (6, 4, 2))
+    assert DEFAULT_DEPTH7_SCHEDULE == SEAMFORGE_V03_OPT_SCHEDULE
+
+    assert DEPTH7_SCHEDULES["seamforge-v03-opt"] == SEAMFORGE_V03_OPT_SCHEDULE
+    assert DEPTH7_SCHEDULES["ibm-bravyi"] == IBM_BRAVYI_NATURE2024_SCHEDULE
+    assert DEPTH7_SCHEDULES["legacy-v15"] == LEGACY_V15_DEPTH7_SCHEDULE
+    assert DEPTH7_SCHEDULES["block"] == BLOCK_DEPTH7_SCHEDULE
+
+    assert resolve_depth7_schedule("default") == ("seamforge-v03-opt", SEAMFORGE_V03_OPT_SCHEDULE)
+    assert resolve_depth7_schedule("seamforge_v03_opt") == (
+        "seamforge-v03-opt",
+        SEAMFORGE_V03_OPT_SCHEDULE,
+    )
+    assert resolve_depth7_schedule("ibm-bravyi") == ("ibm-bravyi", IBM_BRAVYI_NATURE2024_SCHEDULE)
+    assert resolve_depth7_schedule("legacy-v15") == ("legacy-v15", LEGACY_V15_DEPTH7_SCHEDULE)
+    assert resolve_depth7_schedule(LEGACY_V15_DEPTH7_SCHEDULE) == (
+        "legacy-v15",
+        LEGACY_V15_DEPTH7_SCHEDULE,
+    )
+
+    with pytest.raises(ValueError, match="Unknown depth-7 BB schedule"):
+        resolve_depth7_schedule("nonexistent-schedule")
+
+    for name in ("seamforge-v03-opt", "ibm-bravyi", "legacy-v15", "block"):
+        info = verify_depth7_schedule(name)
+        assert info["valid"] is True
+        assert info["schedule_name"] == name
+        assert info["depth_cnot"] == 7
+        assert info["pairwise_commutation_ok"] is True
+
+    # Both SEAMFORGE_V03_OPT and IBM_BRAVYI_NATURE2024 have zero mid-circuit ancilla idle.
+    for opt_name in ("seamforge-v03-opt", "ibm-bravyi"):
+        info = verify_depth7_schedule(opt_name)
+        assert info["x_idle_rounds"] == [1]
+        assert info["z_idle_rounds"] == [7]
+
+
+@pytest.mark.parametrize(
+    "code_name,rounds,expected_k,expected_qubits",
+    [
+        ("bb_72", 6, 12, 144),
+        ("bb_108", 6, 8, 216),
+        ("gross_144", 6, 12, 288),
+        ("two_gross_288", 4, 12, 576),
+    ],
+)
+def test_seamforge_v03_opt_schedule_noiseless_across_bb_family(
+    code_name: str, rounds: int, expected_k: int, expected_qubits: int
+) -> None:
+    from pinforge.missions.qldpc_circuit import (
+        SEAMFORGE_V03_OPT_SCHEDULE,
+        verify_bb_circuit_noiseless,
+        verify_depth7_schedule,
+    )
+
+    sched_info = verify_depth7_schedule(SEAMFORGE_V03_OPT_SCHEDULE)
+    assert sched_info["valid"] is True
+    assert sched_info["schedule_name"] == "seamforge-v03-opt"
+    assert sched_info["x_idle_rounds"] == [1]
+    assert sched_info["z_idle_rounds"] == [7]
+
+    verif = verify_bb_circuit_noiseless(
+        code_name,
+        rounds=rounds,
+        schedule=SEAMFORGE_V03_OPT_SCHEDULE,
+        noiseless_shots=100,
+    )
+    assert verif["schedule_name"] == "seamforge-v03-opt"
+    assert verif["num_qubits"] == expected_qubits
+    assert verif["num_observables"] == expected_k
+    assert verif["noiseless_dem_errors"] == 0
+    assert verif["noiseless_detector_flips"] == 0
+    assert verif["noiseless_observable_flips"] == 0
+    assert verif["hx_hz_comm_nnz"] == 0
+    assert verif["hx_lz_nnz"] == 0
+    assert verif["independent_logicals_ok"] is True
+    assert verif["deterministic_dem_ok"] is True
+
+
+def test_ibm_bravyi_and_legacy_v15_schedule_compatibility() -> None:
+    from pinforge.missions.qldpc_circuit import (
+        IBM_BRAVYI_NATURE2024_SCHEDULE,
+        LEGACY_V15_DEPTH7_SCHEDULE,
+        compile_bb_circuit_dem,
+        verify_bb_circuit_noiseless,
+    )
+
+    # IBM Bravyi Nature 2024 schedule builds clean noiseless circuits.
+    v_bravyi = verify_bb_circuit_noiseless(
+        "bb_72", rounds=6, schedule=IBM_BRAVYI_NATURE2024_SCHEDULE, noiseless_shots=100
+    )
+    assert v_bravyi["schedule_name"] == "ibm-bravyi"
+    assert v_bravyi["noiseless_detector_flips"] == 0
+    assert v_bravyi["noiseless_observable_flips"] == 0
+
+    # Legacy v1.5 schedule remains verbatim intact for Receipts #1-#12 reproducibility.
+    v_legacy = verify_bb_circuit_noiseless(
+        "bb_72", rounds=6, schedule="legacy-v15", noiseless_shots=100
+    )
+    assert v_legacy["schedule_name"] == "legacy-v15"
+    assert v_legacy["noiseless_detector_flips"] == 0
+    assert v_legacy["noiseless_observable_flips"] == 0
+
+    dem_legacy = compile_bb_circuit_dem(
+        "bb_72", p=0.003, rounds=6, sector="Z", schedule=LEGACY_V15_DEPTH7_SCHEDULE, verify_noiseless=False
+    )
+    assert dem_legacy.schedule_info["schedule_name"] == "legacy-v15"
+    assert dem_legacy.n_det == 252
+    assert dem_legacy.n_err > 0
+    assert dem_legacy.n_obs == 12
+
+    # All 12 sealed historical receipts remain valid under v1.6.0.
+    for fname in (
+        "stim_qec_results.json",
+        "qec_v11_turbo_results.json",
+        "qec_sota_v12_results.json",
+        "qec_v13_sota_results.json",
+        "qec_v14_prestige_results.json",
+        "qec_v15_two_gross_results.json",
+        "qwen_kvcache_results.json",
+        "kv_sota_v12_results.json",
+        "kv_v13_gpu_results.json",
+        "kv_v13_7b_colab_results.json",
+        "kv_v15_7b_bf16_a100_results.json",
+        "vector_quant_results.json",
+    ):
+        receipt_path = REPO_ROOT / "benchmarks" / fname
+        assert receipt_path.is_file(), f"Missing sealed receipt: {fname}"
+        assert verify_ledger(json.loads(receipt_path.read_text(encoding="utf-8"))) is True
 
 
 def test_native_cpp17_relay_bp_ensemble_osd_exact_syndrome() -> None:
@@ -742,7 +888,7 @@ def test_lazy_top_level_exports_stay_light() -> None:
             "-c",
             (
                 "import sys, pinforge; "
-                "assert pinforge.__version__ == '1.5.0'; "
+                "assert pinforge.__version__ == '1.6.0'; "
                 "assert 'PinForgeKVCache' in pinforge.__all__; "
                 "assert 'PinForgeSinterDecoder' in pinforge.__all__; "
                 "assert 'torch' not in sys.modules; "
@@ -885,7 +1031,7 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
     status, headers, health = _http_json(f"{studio_url}/api/health")
     assert status == 200
     assert headers.get("X-Content-Type-Options") == "nosniff"
-    assert health["version"] == "1.5.0"
+    assert health["version"] == "1.6.0"
     assert "cpp_native_ready" in health
     assert "gross_code_ready" in health
     assert "sinter_plugin_ready" in health
@@ -915,7 +1061,7 @@ def test_server_serves_studio_html_and_health(studio_url: str) -> None:
 def test_server_sealed_results_and_verify_ledger(studio_url: str) -> None:
     status, _, sealed = _http_json(f"{studio_url}/api/sealed-results")
     assert status == 200
-    assert sealed["version"] == "1.5.0"
+    assert sealed["version"] == "1.6.0"
     for key in (
         "stim_qec",
         "vector_quant",
@@ -1063,7 +1209,7 @@ def test_cli_missions_and_verify_ledger(tmp_path: Path) -> None:
     )
     assert p_m.returncode == 0
     info = json.loads(p_m.stdout)
-    assert info["version"] == "1.5.0"
+    assert info["version"] == "1.6.0"
 
     out_path = tmp_path / "cli_report.json"
     p_f = subprocess.run(
@@ -1167,6 +1313,40 @@ def test_cli_verify_gross_and_qec_cpp_turbo() -> None:
     q_data = json.loads(p_q.stdout)
     assert q_data["turbo_fastpath"] is True
     assert q_data["pinforge_cavity_mwpm"]["backend"].startswith("cpp17_turbo")
+
+    for sched_name in ("seamforge-v03-opt", "legacy-v15"):
+        p_c = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pinforge.cli",
+                "verify-gross",
+                "--code",
+                "bb_72",
+                "--noise-model",
+                "circuit",
+                "--schedule",
+                sched_name,
+                "--p",
+                "0.003",
+                "--rounds",
+                "6",
+                "--shots",
+                "60",
+                "--seed",
+                "20261222",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert p_c.returncode == 0, p_c.stderr
+        c_data = json.loads(p_c.stdout)
+        assert c_data["schedule_name"] == sched_name
+        assert c_data["noiseless_verification"]["noiseless_detector_flips"] == 0
+        assert c_data["noiseless_verification"]["noiseless_observable_flips"] == 0
+        assert c_data["pinforge_cavity_cpp"]["exact_syndrome_rate"] == 1.0
 
 
 def test_pinforge_kv_cache_transformers_v5_signatures() -> None:

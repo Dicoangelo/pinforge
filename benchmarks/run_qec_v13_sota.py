@@ -53,10 +53,13 @@ if str(ROOT) not in sys.path:
 
 from pinforge.crypto import seal_ledger, verify_ledger, verify_ledger_report  # noqa: E402
 from pinforge.missions.qldpc_circuit import (  # noqa: E402
-    DEFAULT_DEPTH7_SCHEDULE,
+    DEPTH7_SCHEDULES,
+    LEGACY_V15_DEPTH7_SCHEDULE,
+    Depth7Schedule,
     bits_to_u64_mask,
     build_bb_memory_circuit,
     compile_bb_circuit_dem,
+    resolve_depth7_schedule,
     verify_bb_circuit_noiseless,
 )
 from pinforge.missions.stim_qec import (  # noqa: E402
@@ -412,9 +415,10 @@ def _run_suite1_gross_z(
     error_rates: tuple[float, ...],
     base_seed: int,
     n_stat_workers: int,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
 ) -> dict[str, Any]:
     verif = verify_bb_circuit_noiseless(
-        "gross_144", rounds=12, schedule=DEFAULT_DEPTH7_SCHEDULE, noiseless_shots=1000
+        "gross_144", rounds=12, schedule=cnot_schedule, noiseless_shots=1000
     )
     print(
         f"\n=== Suite 1: [[144,12,12]] R=12 Z-sector ({shots} shots/cell) | "
@@ -434,7 +438,9 @@ def _run_suite1_gross_z(
     }
 
     for p in error_rates:
-        dem = compile_bb_circuit_dem("gross_144", p, rounds=12, sector="Z", verify_noiseless=False)
+        dem = compile_bb_circuit_dem(
+            "gross_144", p, rounds=12, sector="Z", schedule=cnot_schedule, verify_noiseless=False
+        )
         cseed = _cell_seed(base_seed, 14412, p)
         dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=cseed).sample(
             shots, separate_observables=True
@@ -639,6 +645,7 @@ def _run_suite2_gross_xz(
     base_seed: int,
     n_stat_workers: int,
     osd7_probe_shots: int = 5,
+    cnot_schedule: Depth7Schedule | str = LEGACY_V15_DEPTH7_SCHEDULE,
 ) -> dict[str, Any]:
     print(
         f"\n=== Suite 2: Full Coupled X+Z Gross Code 1,728 x 67,608 ({shots} shots/cell) ===",
@@ -654,7 +661,9 @@ def _run_suite2_gross_xz(
 
     for p in error_rates:
         t_dem = time.perf_counter()
-        dem = compile_bb_circuit_dem("gross_144", p, rounds=12, sector="XZ", verify_noiseless=False)
+        dem = compile_bb_circuit_dem(
+            "gross_144", p, rounds=12, sector="XZ", schedule=cnot_schedule, verify_noiseless=False
+        )
         dem_s = time.perf_counter() - t_dem
         cseed = _cell_seed(base_seed, 14499, p)
         dets_all, obs_all = dem.circuit.compile_detector_sampler(seed=cseed).sample(
@@ -814,7 +823,7 @@ def _run_suite3_sinter_plugin(
         before_measure_flip_probability=0.005,
         before_round_data_depolarization=0.005,
     )
-    bb72_circ = build_bb_memory_circuit("bb_72", 0.003, rounds=6)
+    bb72_circ = build_bb_memory_circuit("bb_72", 0.003, rounds=6, schedule=LEGACY_V15_DEPTH7_SCHEDULE)
 
     # Confirm honestly that PyMatching rejects the non-graphlike qLDPC circuit.
     pymatching_bb72_error: str | None = None
@@ -931,11 +940,18 @@ def main() -> int:
     parser.add_argument("--sinter-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=20261301)
     parser.add_argument(
+        "--schedule",
+        choices=tuple(DEPTH7_SCHEDULES.keys()),
+        default="legacy-v15",
+        help="Depth-7 BB CNOT schedule (default: legacy-v15 for exact Receipt #7 reproduction).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=Path(__file__).resolve().parent / "qec_v13_sota_results.json",
     )
     args = parser.parse_args()
+    _, cnot_sched = resolve_depth7_schedule(args.schedule)
 
     t_start = time.perf_counter()
     if build_native(force=False) is None:
@@ -948,6 +964,7 @@ def main() -> int:
         error_rates=(0.003, 0.004),
         base_seed=args.seed,
         n_stat_workers=args.workers,
+        cnot_schedule=cnot_sched,
     )
     suite2 = _run_suite2_gross_xz(
         shots=args.gross_xz_shots,
@@ -955,6 +972,7 @@ def main() -> int:
         base_seed=args.seed + 50_000,
         n_stat_workers=args.workers,
         osd7_probe_shots=args.osd7_probe_shots,
+        cnot_schedule=cnot_sched,
     )
     suite3 = _run_suite3_sinter_plugin(
         surface_shots=args.sinter_surface_shots,
