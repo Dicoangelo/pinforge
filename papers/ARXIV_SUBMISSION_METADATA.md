@@ -30,26 +30,41 @@ Decoding quantum low-density parity-check (qLDPC) codes under circuit-level depo
 
 ---
 
-## Paper 2: KV-Cache (`cs.LG`) - Ready to Upload Immediately (Includes Live A100 Native BF16 4K-16K + T4 + MLX)
+## Paper 2: KV-Cache (`cs.LG`) - Ready for arXiv & OpenReview (Includes Live A100 Native BF16 4K-16K + T4 + MLX + Proposition 1)
 
-- **Upload URL:** https://arxiv.org/submit
+- **arXiv Upload URL:** https://arxiv.org/submit/8576340/preview
 - **Source Tarball:** `/Users/dicoangelo/projects/apps/pinforge/papers/arxiv_kvcache_v15_source.tar.gz` (`pinforge_kvcache_sota.tex` + 4 vector figures)
-- **Reference PDF (preview only):** `/Users/dicoangelo/projects/apps/pinforge/papers/pinforge_kvcache_sota.pdf` (11 pages)
+- **Reference PDF (preview only):** `/Users/dicoangelo/projects/apps/pinforge/papers/pinforge_kvcache_sota.pdf`
 - **Primary Category:** `cs.LG` (Machine Learning)
-- **Secondary Cross-Lists:** `cs.CL` (Computation and Language), `cs.AR` (Hardware Architecture)
+- **Secondary Cross-Lists (post-announcement / optional if endorsed):** `cs.CL` (Computation and Language), `cs.AR` (Hardware Architecture)
 - **Authors:** `Dico Angelo`
-- **Affiliation (optional):** `Independent Researcher, Metaventions AI`
+- **Affiliation:** `Independent Researcher, Metaventions AI`
 - **ORCID iD:** `https://orcid.org/0009-0001-6291-7311`
 - **Google Scholar:** `https://scholar.google.com/citations?user=zT3WqY8AAAAJ`
+- **Zenodo Concept DOI:** `10.5281/zenodo.25546558` (v1.6.0 DOI: `10.5281/zenodo.25626403`)
+- **PyPI Package:** `pip install pinforge-qec` (`https://pypi.org/project/pinforge-qec/1.6.0/`)
 - **License:** `arXiv.org perpetual, non-exclusive license` (or `CC BY 4.0`)
-- **Comments:** `11 pages, 4 figures. Includes live NVIDIA A100-SXM4-40GB full native BF16 (4K-16K) and Tesla T4 Qwen2.5-7B-Instruct + Triton CUDA + Apple MLX Metal benchmarks, PinForgeKVCache (transformers 4.x/5.x), and six Ed25519 + RFC 6962 Merkle receipts at https://github.com/Dicoangelo/pinforge`
+- **arXiv Comments:** `12 pages, 4 figures, 9 tables. Live NVIDIA A100-SXM4-40GB full native BF16 (4K-16K) and Tesla T4 Qwen2.5-7B-Instruct + Triton CUDA + Apple MLX Metal benchmarks, PinForgeKVCache (transformers 4.x/5.x), PyPI (pip install pinforge-qec), Zenodo DOI 10.5281/zenodo.25546558, and six Ed25519 + RFC 6962 Merkle receipts at https://github.com/Dicoangelo/pinforge`
 
-### Title
+### Title (Identical Across PDF, arXiv, and OpenReview)
 ```text
-PinForge-QuasiQuant v1.3: GPU-Native DC-Centered Hadamard Lloyd-Max KV-Cache, Live 4K transformers.Cache, and 36/36-Win Vector Compression
+PinForge-QuasiQuant: GPU-Native DC-Centered Hadamard Lloyd-Max KV-Cache, Live 4K-16K transformers.Cache, and 36/36-Win Vector Compression
 ```
 
-### Plain-Text Abstract (1810 / 1,920 chars)
+### Plain-Text Abstract (Verbatim Match with PDF; <= 1,920 chars)
 ```text
-Key-value (KV) caches bound memory capacity and bandwidth during long-context LLM decoding. Auditing live prefill caches reveals an extreme static channel bias in Layer 0 keys of Qwen/Qwen2.5-1.5B (99.95% DC energy vs 53.04% median) and Qwen/Qwen2.5-7B-Instruct (99.78% DC energy in both NF4 and full native BF16 weights vs 47.63% median) that degrades rotation-only quantizers unless removed. We present PinForge-QuasiQuant v1.3, a strictly byte-packed, zero-training KV-cache codec combining prompt-local FP16 per-channel key mean subtraction (mu_K, 2 B/head/ch), two-round staggered FWHT, Panter-Dite Gaussian Lloyd-Max quantization, and a per-token FP16 MMSE scale, accelerated by PyTorch MPS/CUDA, K-tiled zero-reshape Triton CUDA, and Apple MLX Metal shaders, plus drop-in PinForgeKVCache (transformers 4.x/5.x). On live NVIDIA A100-SXM4-40GB with full unquantized native BF16 Qwen2.5-7B-Instruct weights (weights_4bit_nf4=False), fused Triton CUDA achieves packed_bytes_exact_match=True across FP16 and BF16 and runs 16,384 tok x 28L in 22.90 ms at 4-bit (4.48x vs PyTorch CUDA) and 24.10 ms at 2-bit (1.96x; 7.69 ms decode). Live native-BF16 PinForgeKVCache scales from 4K to 16,384 tokens, shrinking KV bytes from 899.45 MB to 233.17 MB (4-bit, 3.86x) and 120.96 MB (2-bit, 7.44x, 776 MB peak VRAM saved, 86.1% BF16 speed) while scoring 5/5 (100%) live Passkey NIAH at both 4K (~3,773 tok) and 8K (~7,553 tok) across BF16, 4-bit, and 2-bit. On native-BF16 8,192-tok WikiText-2 (PPL 3.5799), PFv13 beats KVQuant-1%-Sparse at both bit widths with 8.5%-15.3% less RAM: 4-bit KL drops -46.6% (0.00380 vs 0.00712, p=1.21e-5) and 2-bit wins both PPL (3.7226 vs 3.7738) and KL (0.11951 vs 0.12983, p=0.476, n.s.; -52.9% vs PolarQuant*, p=5.38e-17). We retain T4 NF4, 1.5B MLX (101.4x, 75.0% RULER), 36/36 vector wins, and all caveats across six Ed25519 + Merkle receipts.
+Key-value (KV) caches dominate memory capacity and bandwidth during long-context LLM decoding. On real WikiText-2 prose, we identify an extreme static channel bias in Layer 0 keys of both Qwen/Qwen2.5-1.5B (99.95% DC mean energy vs 53.04% median) and Qwen/Qwen2.5-7B-Instruct (99.78% in NF4 and native BF16 vs 47.63% median), and prove that subtracting the per-channel mean mu_K before orthogonal rotation reduces expected rotated key MSE by (1-f_DC)^-1 (450x-2,000x at Layer 0). We present PinForge-QuasiQuant, a strictly byte-packed, zero-training KV-cache codec pairing prompt-local FP16 mu_K subtraction (2 B/head/ch, half of KIVI's 4 B metadata), two-round staggered FWHT, Panter-Dite Gaussian Lloyd-Max quantization, and per-token FP16 MMSE scaling, accelerated by PyTorch MPS/CUDA, single-launch K-tiled Triton CUDA, and fused Apple MLX Metal kernels inside drop-in PinForgeKVCache(transformers.Cache). On live NVIDIA A100-SXM4-40GB with full native BF16 Qwen2.5-7B-Instruct weights, fused Triton CUDA achieves bit-exact packed parity across FP16/BF16 and processes 16,384 tok x 28 layers in 22.90 ms at 4-bit (4.48x vs PyTorch CUDA) and 24.10 ms at 2-bit (1.96x). Live native-BF16 PinForgeKVCache scales from 4K to 16,384 tokens, shrinking KV bytes from 899.45 MB to 233.17 MB (4-bit, 3.86x) and 120.96 MB (2-bit, 7.44x, saving 776.1 MB peak VRAM at 86.1% BF16 speed) with 5/5 (100%) live Passkey NIAH at 4K and 8K. On 8K native-BF16 WikiText-2, PinForge beats NeurIPS 2024 KVQuant-1%-Sparse at both bit widths using 8.5%-15.3% less RAM (4-bit KL -46.6%, p=1.21e-5; 2-bit PPL 3.72 vs 3.77) and cuts PolarQuant* KL by -52.9% (p=5.38e-17). We also report Tesla T4 7B (6.70x Triton), Apple MLX (101.4x, 75.0% vs 68.8% 2-bit RULER), 36/36 vector wins, a 0.908 ms live 16x index over 28,187 vectors, honest caveats, and six Ed25519 + RFC 6962 Merkle receipts.
 ```
+
+### OpenReview Submission Packet (ICLR / ICML / NeurIPS / TMLR Ready)
+- **TL;DR (<= 250 chars):**
+  `Removing Layer-0 key DC channel bias (99.78%-99.95% energy) before randomized FWHT + Gaussian Lloyd-Max cuts rotated key MSE by 450x-2,000x, beating KVQuant-1%-Sparse on native-BF16 8K Qwen2.5-7B with 7.44x live 16K compression and 4.48x Triton speedup.`
+- **Keywords:** `KV-cache quantization, long-context LLM inference, Hadamard transform, Lloyd-Max quantization, Triton CUDA, Apple MLX, vector compression, cryptographic reproducibility`
+- **Primary Area:** `Efficient Machine Learning / Systems for Machine Learning / Large Language Models`
+- **Code & Data Availability:** MIT GitHub (`https://github.com/Dicoangelo/pinforge`), PyPI (`pip install pinforge-qec`), Zenodo Concept DOI (`10.5281/zenodo.25546558`), Colab A100/T4 reproduction notebook (`notebooks/pinforge_kvcache_7b_sota_colab.ipynb`), and offline Ed25519 + RFC 6962 receipt verifier (`pinforge verify-ledger`).
+- **Reproducibility & Ethics Checklist Status:**
+  - Formal Proposition 1 + proof included (Section 2.1, Eq. 2).
+  - Exact statistical tests reported (paired two-sided Wilcoxon signed-rank, exact two-sided McNemar, IEEE-754 underflow noted as `<10^-300`).
+  - Honest negative findings disclosed (1-bit PolarQuant* reversal, QJL-hybrid ablation degradation, 1.5B 2-bit NIAH dilution, 1.5B 512-tok KVQuant-1%-Sparse PPL edge).
+  - Full hardware/software compute specs and Broader Impact / Ethics statement included (Section 5).
+  - *Note for double-blind venues (ICML/NeurIPS/ICLR):* For double-blind submission, strip author block, ORCID, GitHub/PyPI/Zenodo links, and Metaventions affiliation to an anonymized repo link before uploading; keep full non-anonymous camera-ready/arXiv/TMLR version for arXiv `cs.LG`.
