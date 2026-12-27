@@ -1,0 +1,520 @@
+{
+  "mission": "pinforge_v2_icml2027_oral_3family_flashdecode",
+  "gpu": {
+    "name": "NVIDIA L4",
+    "vram_gb": 22.03,
+    "cc": "8.9",
+    "torch": "2.14.1+cu130"
+  },
+  "theorem3_flash_decode_gqa8": {
+    "device": "cuda",
+    "triton_flash_active": true,
+    "num_q_heads": 32,
+    "num_kv_heads": 8,
+    "head_dim": 128,
+    "cells": [
+      {
+        "seq_len": 4096,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.0392995400000018,
+        "v13_materialize_sdpa_ms": 0.3411721800000578,
+        "pinforge_flash_decode_ms": 0.46373041999913767,
+        "speedup_vs_v13_materialize": 0.7357123132027703,
+        "speedup_vs_bf16_sdpa": 0.08474652148132719,
+        "parity_max_abs_err": 0.00048828125,
+        "parity_cosine": 0.9999938011169434,
+        "packed_kv_mb": 4.126953125,
+        "bf16_kv_mb": 16.0
+      },
+      {
+        "seq_len": 4096,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.0392995400000018,
+        "v13_materialize_sdpa_ms": 0.3385113799993178,
+        "pinforge_flash_decode_ms": 0.5235590600000251,
+        "speedup_vs_v13_materialize": 0.6465581552524401,
+        "speedup_vs_bf16_sdpa": 0.07506228619174295,
+        "parity_max_abs_err": 0.00048828125,
+        "parity_cosine": 0.999994158744812,
+        "packed_kv_mb": 2.126953125,
+        "bf16_kv_mb": 16.0
+      },
+      {
+        "seq_len": 8192,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.0423797000007653,
+        "v13_materialize_sdpa_ms": 0.8119466599998759,
+        "pinforge_flash_decode_ms": 0.4419734199996128,
+        "speedup_vs_v13_materialize": 1.8370938686778657,
+        "speedup_vs_bf16_sdpa": 0.09588744047278323,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999938011169434,
+        "packed_kv_mb": 8.251953125,
+        "bf16_kv_mb": 32.0
+      },
+      {
+        "seq_len": 8192,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.0423797000007653,
+        "v13_materialize_sdpa_ms": 0.825396359999786,
+        "pinforge_flash_decode_ms": 0.5125135399998726,
+        "speedup_vs_v13_materialize": 1.610486934647602,
+        "speedup_vs_bf16_sdpa": 0.08268991293532622,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999937415122986,
+        "packed_kv_mb": 4.251953125,
+        "bf16_kv_mb": 32.0
+      },
+      {
+        "seq_len": 16384,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.26533689999951093,
+        "v13_materialize_sdpa_ms": 1.9019432999994024,
+        "pinforge_flash_decode_ms": 0.45562580000023445,
+        "speedup_vs_v13_materialize": 4.174353822804643,
+        "speedup_vs_bf16_sdpa": 0.582357057039734,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.999993085861206,
+        "packed_kv_mb": 16.501953125,
+        "bf16_kv_mb": 64.0
+      },
+      {
+        "seq_len": 16384,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.26533689999951093,
+        "v13_materialize_sdpa_ms": 1.8209174599996913,
+        "pinforge_flash_decode_ms": 0.6709565400001338,
+        "speedup_vs_v13_materialize": 2.7139126775622877,
+        "speedup_vs_bf16_sdpa": 0.3954606359444056,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999935626983643,
+        "packed_kv_mb": 8.501953125,
+        "bf16_kv_mb": 64.0
+      },
+      {
+        "seq_len": 32768,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.52149735999933,
+        "v13_materialize_sdpa_ms": 3.987531880000006,
+        "pinforge_flash_decode_ms": 0.7391090800001621,
+        "speedup_vs_v13_materialize": 5.395051945511387,
+        "speedup_vs_bf16_sdpa": 0.7055756370889337,
+        "parity_max_abs_err": 0.0001220703125,
+        "parity_cosine": 0.9999934434890747,
+        "packed_kv_mb": 33.001953125,
+        "bf16_kv_mb": 128.0
+      },
+      {
+        "seq_len": 32768,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.52149735999933,
+        "v13_materialize_sdpa_ms": 3.9096500400000878,
+        "pinforge_flash_decode_ms": 1.115053139999418,
+        "speedup_vs_v13_materialize": 3.5062454871003985,
+        "speedup_vs_bf16_sdpa": 0.46768834712182616,
+        "parity_max_abs_err": 0.0001220703125,
+        "parity_cosine": 0.9999940991401672,
+        "packed_kv_mb": 17.001953125,
+        "bf16_kv_mb": 128.0
+      }
+    ]
+  },
+  "theorem3_flash_decode_gqa4": {
+    "device": "cuda",
+    "triton_flash_active": true,
+    "num_q_heads": 28,
+    "num_kv_heads": 4,
+    "head_dim": 128,
+    "cells": [
+      {
+        "seq_len": 4096,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.04307688000039889,
+        "v13_materialize_sdpa_ms": 0.22849932000099216,
+        "pinforge_flash_decode_ms": 0.4410431199994491,
+        "speedup_vs_v13_materialize": 0.518088390090469,
+        "speedup_vs_bf16_sdpa": 0.09767045000147082,
+        "parity_max_abs_err": 0.00048828125,
+        "parity_cosine": 0.9999938011169434,
+        "packed_kv_mb": 2.0634765625,
+        "bf16_kv_mb": 8.0
+      },
+      {
+        "seq_len": 4096,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.04307688000039889,
+        "v13_materialize_sdpa_ms": 0.2222706999998536,
+        "pinforge_flash_decode_ms": 0.5211396600009266,
+        "speedup_vs_v13_materialize": 0.4265088939871865,
+        "speedup_vs_bf16_sdpa": 0.08265899394477537,
+        "parity_max_abs_err": 0.00048828125,
+        "parity_cosine": 0.9999939203262329,
+        "packed_kv_mb": 1.0634765625,
+        "bf16_kv_mb": 8.0
+      },
+      {
+        "seq_len": 8192,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.0425130199994328,
+        "v13_materialize_sdpa_ms": 0.34302892000027896,
+        "pinforge_flash_decode_ms": 0.45209559999989324,
+        "speedup_vs_v13_materialize": 0.7587530601942597,
+        "speedup_vs_bf16_sdpa": 0.09403546506412104,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999936819076538,
+        "packed_kv_mb": 4.1259765625,
+        "bf16_kv_mb": 16.0
+      },
+      {
+        "seq_len": 8192,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.0425130199994328,
+        "v13_materialize_sdpa_ms": 0.3467840000007527,
+        "pinforge_flash_decode_ms": 0.5228687399994669,
+        "speedup_vs_v13_materialize": 0.663233376700061,
+        "speedup_vs_bf16_sdpa": 0.0813072512223166,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999936819076538,
+        "packed_kv_mb": 2.1259765625,
+        "bf16_kv_mb": 16.0
+      },
+      {
+        "seq_len": 16384,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.0430637600004502,
+        "v13_materialize_sdpa_ms": 0.8010925999997198,
+        "pinforge_flash_decode_ms": 0.44846779999943465,
+        "speedup_vs_v13_materialize": 1.7862878895669425,
+        "speedup_vs_bf16_sdpa": 0.09602419616414933,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999935626983643,
+        "packed_kv_mb": 8.2509765625,
+        "bf16_kv_mb": 32.0
+      },
+      {
+        "seq_len": 16384,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.0430637600004502,
+        "v13_materialize_sdpa_ms": 0.8299655999996958,
+        "pinforge_flash_decode_ms": 0.6181351999998697,
+        "speedup_vs_v13_materialize": 1.342692666587942,
+        "speedup_vs_bf16_sdpa": 0.06966721843450961,
+        "parity_max_abs_err": 0.000244140625,
+        "parity_cosine": 0.9999938607215881,
+        "packed_kv_mb": 4.2509765625,
+        "bf16_kv_mb": 32.0
+      },
+      {
+        "seq_len": 32768,
+        "bits": 4,
+        "bf16_sdpa_ms": 0.2683297600003698,
+        "v13_materialize_sdpa_ms": 1.878432899999325,
+        "pinforge_flash_decode_ms": 0.6491557799995462,
+        "speedup_vs_v13_materialize": 2.893655048408624,
+        "speedup_vs_bf16_sdpa": 0.4133518768030647,
+        "parity_max_abs_err": 0.0001220703125,
+        "parity_cosine": 0.9999939799308777,
+        "packed_kv_mb": 16.5009765625,
+        "bf16_kv_mb": 64.0
+      },
+      {
+        "seq_len": 32768,
+        "bits": 2,
+        "bf16_sdpa_ms": 0.2683297600003698,
+        "v13_materialize_sdpa_ms": 1.838591619999761,
+        "pinforge_flash_decode_ms": 1.0133643200003917,
+        "speedup_vs_v13_materialize": 1.814344144264967,
+        "speedup_vs_bf16_sdpa": 0.2647910082331161,
+        "parity_max_abs_err": 0.0001220703125,
+        "parity_cosine": 0.9999937415122986,
+        "packed_kv_mb": 8.5009765625,
+        "bf16_kv_mb": 64.0
+      }
+    ]
+  },
+  "theorem2_3family_wikitext2_4k": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "elapsed_s": 374.7,
+      "n_layers": 28,
+      "n_kv_heads": 4,
+      "has_k_proj_bias": true,
+      "oracle_ppl": 3.9679,
+      "layer0_f_dc": 0.997832,
+      "median_f_dc": 0.47626,
+      "sink_safe_head_fraction": 0.2768,
+      "sink_norm_ratio_median": 2.513,
+      "sink_norm_ratio_max": 28.298,
+      "by_bits": {
+        "4bit": {
+          "kivi_2024": {
+            "bpd": 4.1289,
+            "ppl": 4.0334,
+            "mean_kl": 0.018785
+          },
+          "kvquant_1pct_sparse": {
+            "bpd": 4.5135,
+            "ppl": 4.0025,
+            "mean_kl": 0.00951
+          },
+          "polar_hadamard_2025": {
+            "bpd": 4.125,
+            "ppl": 5.0355,
+            "mean_kl": 0.247149
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 4.127,
+            "ppl": 3.9316,
+            "mean_kl": 0.008946
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 4.1255,
+            "ppl": 3.9738,
+            "mean_kl": 0.005971
+          }
+        },
+        "2bit": {
+          "kivi_2024": {
+            "bpd": 2.1289,
+            "ppl": 9.6256,
+            "mean_kl": 0.996011
+          },
+          "kvquant_1pct_sparse": {
+            "bpd": 2.5134,
+            "ppl": 4.7853,
+            "mean_kl": 0.199972
+          },
+          "polar_hadamard_2025": {
+            "bpd": 2.125,
+            "ppl": 5.9069,
+            "mean_kl": 0.496335
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 2.127,
+            "ppl": 4.747,
+            "mean_kl": 0.213094
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 2.1255,
+            "ppl": 4.4289,
+            "mean_kl": 0.158566
+          }
+        },
+        "1bit": {
+          "kivi_2024": {
+            "bpd": 1.1289,
+            "ppl": 121311.824,
+            "mean_kl": 10.665137
+          },
+          "polar_hadamard_2025": {
+            "bpd": 1.125,
+            "ppl": 31.165,
+            "mean_kl": 2.175153
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 1.127,
+            "ppl": 14.3344,
+            "mean_kl": 1.371117
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 1.1255,
+            "ppl": 15.813,
+            "mean_kl": 1.422299
+          }
+        }
+      }
+    },
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": {
+      "elapsed_s": 782.6,
+      "n_layers": 32,
+      "n_kv_heads": 8,
+      "has_k_proj_bias": false,
+      "oracle_ppl": 12.0352,
+      "layer0_f_dc": 0.451371,
+      "median_f_dc": 0.49363,
+      "sink_safe_head_fraction": 0.0488,
+      "sink_norm_ratio_median": 4.315,
+      "sink_norm_ratio_max": 11.469,
+      "by_bits": {
+        "4bit": {
+          "kivi_2024": {
+            "bpd": 4.1289,
+            "ppl": 12.1041,
+            "mean_kl": 0.007246
+          },
+          "kvquant_1pct_sparse": {
+            "bpd": 4.5134,
+            "ppl": 12.0754,
+            "mean_kl": 0.004447
+          },
+          "polar_hadamard_2025": {
+            "bpd": 4.125,
+            "ppl": 11.9937,
+            "mean_kl": 0.002598
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 4.127,
+            "ppl": 12.0293,
+            "mean_kl": 0.004986
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 4.1251,
+            "ppl": 12.0215,
+            "mean_kl": 0.002712
+          }
+        },
+        "2bit": {
+          "kivi_2024": {
+            "bpd": 2.1289,
+            "ppl": 21.1163,
+            "mean_kl": 0.616508
+          },
+          "kvquant_1pct_sparse": {
+            "bpd": 2.5134,
+            "ppl": 13.4883,
+            "mean_kl": 0.128178
+          },
+          "polar_hadamard_2025": {
+            "bpd": 2.125,
+            "ppl": 12.9419,
+            "mean_kl": 0.050419
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 2.127,
+            "ppl": 13.9301,
+            "mean_kl": 0.147538
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 2.1251,
+            "ppl": 12.8679,
+            "mean_kl": 0.053722
+          }
+        },
+        "1bit": {
+          "kivi_2024": {
+            "bpd": 1.1289,
+            "ppl": 20092.5256,
+            "mean_kl": 7.670333
+          },
+          "polar_hadamard_2025": {
+            "bpd": 1.125,
+            "ppl": 121.617,
+            "mean_kl": 2.319928
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 1.127,
+            "ppl": 276.0029,
+            "mean_kl": 3.354199
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 1.1251,
+            "ppl": 103.9873,
+            "mean_kl": 2.210492
+          }
+        }
+      }
+    },
+    "mistralai/Mistral-7B-Instruct-v0.3": {
+      "elapsed_s": 1079.5,
+      "n_layers": 32,
+      "n_kv_heads": 8,
+      "has_k_proj_bias": false,
+      "oracle_ppl": 7.4111,
+      "layer0_f_dc": 0.595728,
+      "median_f_dc": 0.464142,
+      "sink_safe_head_fraction": 0.0352,
+      "sink_norm_ratio_median": 3.341,
+      "sink_norm_ratio_max": 9.686,
+      "by_bits": {
+        "4bit": {
+          "kivi_2024": {
+            "bpd": 4.1289,
+            "ppl": 7.4827,
+            "mean_kl": 0.004596
+          },
+          "kvquant_1pct_sparse": {
+            "bpd": 4.5134,
+            "ppl": 7.3918,
+            "mean_kl": 0.002977
+          },
+          "polar_hadamard_2025": {
+            "bpd": 4.125,
+            "ppl": 7.442,
+            "mean_kl": 0.001727
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 4.127,
+            "ppl": 7.4189,
+            "mean_kl": 0.002966
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 4.1251,
+            "ppl": 7.4392,
+            "mean_kl": 0.001743
+          }
+        },
+        "2bit": {
+          "kivi_2024": {
+            "bpd": 2.1289,
+            "ppl": 9.642,
+            "mean_kl": 0.23496
+          },
+          "kvquant_1pct_sparse": {
+            "bpd": 2.5134,
+            "ppl": 7.5998,
+            "mean_kl": 0.057125
+          },
+          "polar_hadamard_2025": {
+            "bpd": 2.125,
+            "ppl": 7.7865,
+            "mean_kl": 0.041541
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 2.127,
+            "ppl": 7.8789,
+            "mean_kl": 0.076659
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 2.1251,
+            "ppl": 7.7819,
+            "mean_kl": 0.041256
+          }
+        },
+        "1bit": {
+          "kivi_2024": {
+            "bpd": 1.1289,
+            "ppl": 10408.6068,
+            "mean_kl": 7.431132
+          },
+          "polar_hadamard_2025": {
+            "bpd": 1.125,
+            "ppl": 14.5281,
+            "mean_kl": 0.737681
+          },
+          "pinforge_quasiquant_v12": {
+            "bpd": 1.127,
+            "ppl": 16.4008,
+            "mean_kl": 0.970201
+          },
+          "pinforge_quasiquant_v2": {
+            "bpd": 1.1251,
+            "ppl": 13.0012,
+            "mean_kl": 0.656871
+          }
+        }
+      }
+    }
+  },
+  "merkle_root": "4ddb9f32c5279a966fd4add43de79a0b1541941a06d824694fe7bf4b1650f2c5",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "key_id": "pinforge-v2-icml2027-l4",
+    "public_key_b64": "RVFasgJCMkkqskObMd2WY9pL0yE4Zg2ahy+yOf9g/HY=",
+    "payload_sha256": "4d103df7942baaec985bf0a89c95d046780056cafd0efc72137918804921d68a",
+    "merkle_root": "4ddb9f32c5279a966fd4add43de79a0b1541941a06d824694fe7bf4b1650f2c5",
+    "signature_b64": "80+5/4iG2lgqKGLyuGyQjJePgn/3alY7X2jFXMT7ZNqN0XIaz3au6Ji2+zch4If1K9AVnGS0hNiu24HHowAzAA==",
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_pub_key_ref": null,
+    "pqc_sig": null,
+    "attestation_level": "self_signed"
+  }
+}
