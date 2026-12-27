@@ -394,11 +394,17 @@ def quasiquant_encode(
     rounds: int = 2,
     seed: int = 20261222,
     center_channels: bool = False,
+    sink_safe_gate: bool = False,
     anchor_mean: torch.Tensor | None = None,
     beta: float = 1.0,
     transform: str = "auto",
 ) -> PackedQuasiQuantTensor:
-    """Encode tensor `x` of shape (..., T, D) into a bit-packed uint8 QuasiQuant container."""
+    """Encode tensor `x` of shape (..., T, D) into a bit-packed uint8 QuasiQuant container.
+
+    When `sink_safe_gate=True` (Theorem 2, PinForge v2.0), per-head channel centering is
+    enabled strictly for heads satisfying ||k_0 - mu_K||_2^2 < ||k_0||_2^2 (0 hyperparameters),
+    eliminating attention-sink norm inflation on bias-free architectures and 1-bit regimes.
+    """
     if bits not in (1, 2, 4):
         raise ValueError(f"Unsupported bit width {bits}; expected 1, 2, or 4")
     d = int(x.shape[-1])
@@ -413,8 +419,21 @@ def quasiquant_encode(
         mu_fp16 = anchor_mean.to(device=x.device, dtype=torch.float16)
         xn = x_f - mu_fp16.float()
     elif center_channels:
-        mu_fp16 = x_f.mean(dim=-2, keepdim=True).to(torch.float16)
-        xn = x_f - mu_fp16.float()
+        mu_raw = x_f.mean(dim=-2, keepdim=True)
+        if sink_safe_gate and x_f.shape[-2] >= 1:
+            k0 = x_f[..., :1, :]
+            n0_raw = torch.sum(k0 * k0, dim=-1, keepdim=True)
+            n0_cen = torch.sum((k0 - mu_raw) * (k0 - mu_raw), dim=-1, keepdim=True)
+            gate_mask = n0_cen < n0_raw
+            if bool(torch.any(gate_mask).item()):
+                mu_fp16 = torch.where(gate_mask, mu_raw, torch.zeros_like(mu_raw)).to(torch.float16)
+                xn = x_f - mu_fp16.float()
+            else:
+                mu_fp16 = None
+                xn = x_f
+        else:
+            mu_fp16 = mu_raw.to(torch.float16)
+            xn = x_f - mu_fp16.float()
     else:
         mu_fp16 = None
         xn = x_f

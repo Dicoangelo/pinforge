@@ -560,6 +560,30 @@ def compress_kv_layer_sota(
         plan_v = _get_fwht_plan(d, _FWHT_ROUNDS, seed + layer_idx * 31 + 1009)
         kh, bk, qk, dk = _pack_fwht_lloyd_max_fast(k_f, bits=bits, plan=plan_k, center_channels=True)
         vh, bv, qv, dv = _pack_fwht_lloyd_max_fast(v_f, bits=bits, plan=plan_v, center_channels=False)
+    elif method == "pinforge_quasiquant_v2":
+        # Theorem 2 (Parameter-Free Sink-Safe DC Gate): center head h iff ||k_{h,0} - mu_h||^2 < ||k_{h,0}||^2
+        # Equivalently 2 <k_{h,0}, mu_h> > ||mu_h||^2. Stores mu_h ONLY for centered heads (+1 B gate mask).
+        plan_k = _get_fwht_plan(d, _FWHT_ROUNDS, seed + layer_idx * 31)
+        plan_v = _get_fwht_plan(d, _FWHT_ROUNDS, seed + layer_idx * 31 + 1009)
+        h_cnt = int(k_f.shape[0])
+        kh = np.empty_like(k_f)
+        bk = (h_cnt + 7) // 8  # exact bitmask bytes recording which heads carry mu_K
+        qk = 0.0
+        dk = 0.0
+        for hi in range(h_cnt):
+            k_head = k_f[hi : hi + 1]
+            mu_h = k_head.mean(axis=1, keepdims=True)
+            n0_raw = float(np.sum(k_head[:, 0, :] ** 2))
+            n0_cen = float(np.sum((k_head[:, 0, :] - mu_h[:, 0, :]) ** 2))
+            do_center = bool(n0_cen < n0_raw)
+            kh_i, bk_i, qk_i, dk_i = _pack_fwht_lloyd_max_fast(
+                k_head, bits=bits, plan=plan_k, center_channels=do_center
+            )
+            kh[hi : hi + 1] = kh_i
+            bk += bk_i
+            qk += qk_i
+            dk += dk_i
+        vh, bv, qv, dv = _pack_fwht_lloyd_max_fast(v_f, bits=bits, plan=plan_v, center_channels=False)
     elif method == "pinforge_v12_qjl_hybrid":
         plan_k = _get_fwht_plan(d, _FWHT_ROUNDS, seed + layer_idx * 31)
         plan_v = _get_fwht_plan(d, _FWHT_ROUNDS, seed + layer_idx * 31 + 1009)
